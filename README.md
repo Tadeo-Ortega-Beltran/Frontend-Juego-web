@@ -8,7 +8,7 @@ Este proyecto es la interfaz del sistema. Está construido con **Vite + React**.
 
 Antes de comenzar, asegúrate de tener instalados:
 
-- [Node.js] (v18 o superior recomendado)  
+- [Node.js] (v20.19 o superior recomendado)  
 - [npm] (v9 o superior)
 
 Verificar con:
