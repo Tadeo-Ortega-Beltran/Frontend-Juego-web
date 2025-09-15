@@ -1,1 +1,33 @@
 # Frontend
+
+Este proyecto es la interfaz del sistema. Está construido con **Vite + React**.
+
+---
+
+## Requisitos previos
+
+Antes de comenzar, asegúrate de tener instalados:
+
+- [Node.js] (v18 o superior recomendado)  
+- [npm] (v9 o superior)
+
+Verificar con:
+
+```bash
+node -v
+npm -v
+```
+
+instalar dependencias:
+
+```bash
+npm install
+```
+
+correr servidor:
+
+```bash
+npm run dev
+```
+
+ir a la url mostrada en terminal.
