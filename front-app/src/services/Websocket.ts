@@ -30,7 +30,7 @@ export const connectWebSocket = (): void => {
   };
 
   socket.onclose = () => {
-    console.log("⚠️ Conexión WebSocket cerrada");
+    console.log("Conexión WebSocket cerrada");
     socket = null;
   };
 
