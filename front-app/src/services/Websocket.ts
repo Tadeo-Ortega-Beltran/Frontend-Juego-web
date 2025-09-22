@@ -1,59 +1,85 @@
-let socket: WebSocket | null = null;
-
-// Lista de callbacks registrados por los componentes
-let listeners: ((data: WSMessage) => void)[] = [];
-
+// Tipo de mensaje que viaja por el WebSocket
 export type WSMessage = {
   type: string;
   content?: string;
   [key: string]: any;
 };
 
-// Conectar el WebSocket (solo una vez)
-export const connectWebSocket = (): void => {
-  if (socket) return; // Ya existe una conexión
+// Interfaz de cliente WebSocket
+export type WebSocketClient = {
+  connect: () => void;
+  send: (message: WSMessage) => void;
+  subscribe: (cb: (data: WSMessage) => void) => void;
+  unsubscribe: (cb: (data: WSMessage) => void) => void;
+  close: () => void;
+};
 
-  socket = new WebSocket("ws://localhost:8000/ws");
+// Fábrica de clientes WebSocket (independientes)
+export const createWebSocketClient = (url: string): WebSocketClient => {
+  let socket: WebSocket | null = null;
+  let listeners: ((data: WSMessage) => void)[] = [];
 
-  socket.onopen = () => {
-    console.log("Conectado al WebSocket");
+  const connect = () => {
+    if (socket) return; // ya conectado
+
+    socket = new WebSocket(url);
+
+    socket.onopen = () => {
+      console.log(`Conectado a ${url}`);
+    };
+
+    socket.onmessage = (event: MessageEvent) => {
+      try {
+        const data: WSMessage = JSON.parse(event.data);
+        listeners.forEach((cb) => cb(data));
+      } catch (err) {
+        console.error("Error parseando mensaje:", err);
+      }
+    };
+
+    socket.onclose = () => {
+      console.log(`Conexión cerrada: ${url}`);
+      socket = null;
+    };
+
+    socket.onerror = (error) => {
+      console.error("Error WebSocket:", error);
+    };
   };
 
-  socket.onmessage = (event: MessageEvent) => {
-    try {
-      const data: WSMessage = JSON.parse(event.data);
-      // Notificar a todos los que están escuchando
-      listeners.forEach((cb) => cb(data));
-    } catch (err) {
-      console.error("Error parseando mensaje:", err);
+  const send = (message: WSMessage) => {
+    if (socket && socket.readyState === WebSocket.OPEN) {
+      socket.send(JSON.stringify(message));
+    } else {
+      console.error("WebSocket no conectado:", url);
     }
   };
 
-  socket.onclose = () => {
-    console.log("Conexión WebSocket cerrada");
-    socket = null;
+  const subscribe = (cb: (data: WSMessage) => void) => {
+    listeners.push(cb);
   };
 
-  socket.onerror = (error) => {
-    console.error("Error WebSocket:", error);
+  const unsubscribe = (cb: (data: WSMessage) => void) => {
+    listeners = listeners.filter((listener) => listener !== cb);
   };
+
+  const close = () => {
+    if (socket) {
+      socket.close();
+      socket = null;
+    }
+  };
+
+  return { connect, send, subscribe, unsubscribe, close };
 };
 
-// Enviar mensaje al backend
-export const sendWebSocketMessage = (message: WSMessage): void => {
-  if (socket && socket.readyState === WebSocket.OPEN) {
-    socket.send(JSON.stringify(message));
-  } else {
-    console.error("⚠️ WebSocket no está conectado");
-  }
-};
+// =====================
+// Instancias específicas
+// =====================
 
-// Permitir que un componente escuche mensajes
-export const subscribe = (callback: (data: WSMessage) => void): void => {
-  listeners.push(callback);
-};
+// Conexión al lobby
+export const listSocket = createWebSocketClient("ws://localhost:8000/ws/partidas");
 
-// Dejar de escuchar mensajes (ej. al desmontar un componente)
-export const unsubscribe = (callback: (data: WSMessage) => void): void => {
-  listeners = listeners.filter((cb) => cb !== callback);
-};
+// Conexión a una partida (se crea por partida)
+export const partidaSocket = (gameId: string) =>
+  createWebSocketClient(`ws://localhost:8000/ws/partida/${gameId}`);

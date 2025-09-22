@@ -32,7 +32,7 @@ function Homepage( {setScreen} ) {
 
         <div className="list_container">
             <h2 className="title_list">Partidas</h2>
-            {/* Componente ListGame */}
+            {/* Componente GameList */}
         </div>
     </div>
   );
