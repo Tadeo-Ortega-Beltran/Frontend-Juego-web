@@ -1,85 +1,72 @@
-// Tipo de mensaje que viaja por el WebSocket
+let socket: WebSocket | null = null;
+
+// Diccionario de listeners agrupados por evento
+let listeners: Record<string, ((datos: any) => void)[]> = {};
+
 export type WSMessage = {
-  type: string;
-  content?: string;
+  titulo: string;
+  datos?: any;
   [key: string]: any;
 };
 
-// Interfaz de cliente WebSocket
-export type WebSocketClient = {
-  connect: () => void;
-  send: (message: WSMessage) => void;
-  subscribe: (cb: (data: WSMessage) => void) => void;
-  unsubscribe: (cb: (data: WSMessage) => void) => void;
-  close: () => void;
-};
+// Conectar el WebSocket (solo una vez)
+export const connectWebSocket = (): void => {
+  if (socket) return; // Ya existe una conexión
 
-// Fábrica de clientes WebSocket (independientes)
-export const createWebSocketClient = (url: string): WebSocketClient => {
-  let socket: WebSocket | null = null;
-  let listeners: ((data: WSMessage) => void)[] = [];
+  socket = new WebSocket("ws://localhost:8000/ws/partidas");
 
-  const connect = () => {
-    if (socket) return; // ya conectado
+  socket.onopen = () => {
+    console.log("Conectado al WebSocket");
+  };
 
-    socket = new WebSocket(url);
+  socket.onmessage = (event: MessageEvent) => {
+    try {
+      const data: WSMessage = JSON.parse(event.data);
 
-    socket.onopen = () => {
-      console.log(`Conectado a ${url}`);
-    };
-
-    socket.onmessage = (event: MessageEvent) => {
-      try {
-        const data: WSMessage = JSON.parse(event.data);
-        listeners.forEach((cb) => cb(data));
-      } catch (err) {
-        console.error("Error parseando mensaje:", err);
+      if (data.titulo && listeners[data.titulo]) {
+        // Notificar solo a los listeners de ese evento
+        listeners[data.titulo].forEach((cb) => cb(data.datos));
+      } else {
+        console.warn("Evento no manejado:", data);
       }
-    };
-
-    socket.onclose = () => {
-      console.log(`Conexión cerrada: ${url}`);
-      socket = null;
-    };
-
-    socket.onerror = (error) => {
-      console.error("Error WebSocket:", error);
-    };
-  };
-
-  const send = (message: WSMessage) => {
-    if (socket && socket.readyState === WebSocket.OPEN) {
-      socket.send(JSON.stringify(message));
-    } else {
-      console.error("WebSocket no conectado:", url);
+    } catch (err) {
+      console.error("Error parseando mensaje:", err);
     }
   };
 
-  const subscribe = (cb: (data: WSMessage) => void) => {
-    listeners.push(cb);
+  socket.onclose = () => {
+    console.log("Conexión WebSocket cerrada");
+    socket = null;
   };
 
-  const unsubscribe = (cb: (data: WSMessage) => void) => {
-    listeners = listeners.filter((listener) => listener !== cb);
+  socket.onerror = (error) => {
+    console.error("Error WebSocket:", error);
   };
-
-  const close = () => {
-    if (socket) {
-      socket.close();
-      socket = null;
-    }
-  };
-
-  return { connect, send, subscribe, unsubscribe, close };
 };
 
-// =====================
-// Instancias específicas
-// =====================
+// Enviar mensaje al backend
+export const sendWebSocketMessage = (message: WSMessage): void => {
+  if (socket && socket.readyState === WebSocket.OPEN) {
+    socket.send(JSON.stringify(message));
+  } else {
+    console.error("⚠️ WebSocket no está conectado");
+  }
+};
 
-// Conexión al lobby
-export const listSocket = createWebSocketClient("ws://localhost:8000/ws/partidas");
+// Permitir que un componente escuche mensajes
+export const on = (evento: string, callback: (datos: any) => void): void => {
+  if (!listeners[evento]) {
+    listeners[evento] = [];
+  }
+  listeners[evento].push(callback);
+};
 
-// Conexión a una partida (se crea por partida)
-export const partidaSocket = (gameId: string) =>
-  createWebSocketClient(`ws://localhost:8000/ws/partida/${gameId}`);
+// Dejar de escuchar mensajes (ej. al desmontar un componente)
+export const off = (evento: string, callback: (datos: any) => void): void => {
+  if (!listeners[evento]) return;
+  listeners[evento] = listeners[evento].filter((cb) => cb !== callback);
+
+  if (listeners[evento].length === 0) {
+    delete listeners[evento];
+  }
+};
