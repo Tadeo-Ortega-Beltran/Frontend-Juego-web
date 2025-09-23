@@ -1,35 +1,60 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState, useEffect } from 'react';
+import { connectWebSocket, subscribe, unsubscribe } from './services/Websocket';
+import InterfazPartida from './interfaz_partida/InterfazPartida';
+import PantallaVictoria from './interfaz_partida/PantallaVictoria'
+import './App.css';
 
 function App() {
-  const [count, setCount] = useState(0)
+  // constantes
+  const [screen, setScreen] = useState("victory"); // constante que aloja que pantalla se debe mostrar
+  const [playerId, setPlayerId] = useState<string | null>(null); // constante que aloja el playerID y comienza en null 
+  const [ganador, setGanador] = useState<string>(""); // constante que a los ganadores
+
+  // previsualización: SOLO PARA TESTEO
+  useEffect(() => {
+    setScreen('victory');
+    setGanador("Valentín");
+  }, []); // solo se ejecuta una vez al montar
+
+
+  // manejo de Eventos WS
+  useEffect(() => {
+    connectWebSocket();
+
+    const handleWSMessage = (data: any) => {
+      if (data.type === "jugador_entro" && data.payload?.player_id) { // para conseguir el id del player
+        setPlayerId(data.payload.player_id);
+      }
+      if (data.type === "partida_termino") {
+      setScreen('victory');
+      setGanador(data.payload.player_id);
+      }
+      // Puedes guardar más datos del jugador si lo necesitas
+    };
+
+    subscribe(handleWSMessage);
+    return () => unsubscribe(handleWSMessage);
+  }, []);
+
+  // manejador de pantallas
+  const screenRender = () => {
+    switch(screen) {
+      case 'partida_iniciada':
+        return playerId ? <InterfazPartida miPlayerId={playerId}/> : <p>Esperando...</p>
+
+      case 'victory':
+        return <PantallaVictoria ganador={ganador} />
+
+      default:
+        return <p>Pantalla desconocida</p>
+    }
+  };
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    <div>
+      {screenRender()}
+    </div>
+  );
 }
 
-export default App
+export default App;
