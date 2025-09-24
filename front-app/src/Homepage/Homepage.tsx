@@ -34,7 +34,7 @@ function Homepage( {setScreen} ) {
         <div className="list_container">
             <h2 className="title_list">Partidas</h2>
             {/* Componente GameList */}
-            <GameList />
+            <GameList setScreen={setScreen} />
         </div>
     </div>
   );

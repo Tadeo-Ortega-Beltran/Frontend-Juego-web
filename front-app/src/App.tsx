@@ -10,7 +10,6 @@ function App() {
   useEffect(() => {
     // 1. Conectar al WebSocket
     connectWebSocket();
-
     // 2. Handler que se ejecuta cuando llega el ws_id
     const handleWsId = (datos: any) => {
       if (datos?.ws_id) {

@@ -3,18 +3,26 @@ import "./GameList.css"
 import { on, off } from "../services/Websocket";
 import Api from "../services/Api";
 
-function GameList () {
+interface Game {
+    game_id: number;
+    name: string;
+    cant_players: number;
+    max_players: number;
+    min_players: number;
+}
 
-    const [games, setGames] = useState([{id: 0, name: "", cant_players: 0}]);
+function GameList ( {setScreen} ) {
 
-    let partidas = [{id: 1, name: "partida 1", cant_players: 3},
-                {id: 2, name: "partida 2", cant_players: 2},
-                {id: 3, name: "partida 3", cant_players: 6}
-    ]
+    const [games, setGames] = useState<Game[]>([]);
+
+    /*let partidas = [{game_id: 1, name: "partida 1", cant_players: 3, max_players: 2, min_players: 2},
+                {game_id: 2, name: "partida 2", cant_players: 2, max_players: 5, min_players: 2},
+                {game_id: 3, name: "partida 3", cant_players: 6, max_players: 6, min_players: 2}
+    ]*/
 
     const getGames = async () => {
         try {
-            const data = await Api.getData("partidas", {}); // Usando getData
+            const data = await Api.getData("partidas");
             setGames(data);
         } catch (err) {
             console.error("Error al traer partidas:", err);
@@ -24,14 +32,15 @@ function GameList () {
     useEffect(() => {
         getGames()
 
-        const handleMessage = (datos: any) => {
-            console.log("mensaje recibido", datos);
+        const handleMessage = (datos) => {
+            // console.log("mensaje recibido", datos);
             // agregar nueva paritda
+            setGames((prev) => [...prev, datos]);
         }
         // Escuchar websocket
         on("partida_creada",handleMessage);
 
-        setGames(partidas);
+        //setGames(partidas);
 
         return () => {
             off("partida_creada", handleMessage);
@@ -39,8 +48,8 @@ function GameList () {
     }, []);
 
     const joinGame = (gameId) => {
-        console.log(`Unirse a la partida con id: ${gameId}`);
-        // usar endpoint de unir a partida
+        // console.log(`Unirse a la partida con id: ${gameId}`);
+        setScreen("form_unirse_partida")
     };
 
     return (
@@ -49,11 +58,11 @@ function GameList () {
             <div className="game_buttons">
                 {games.map((game) => (
                 <button
-                    key={game.id}
-                    onClick={() => joinGame(game.id)}
+                    key={game.game_id}
+                    onClick={() => joinGame(game.game_id)}
                     className="game_button"
                 >
-                    {game.name} players: {game.cant_players}/6
+                    nombre: {game.name} | jugadores: {game.cant_players}/{game.max_players}
                 </button>
                 ))}
             </div>
