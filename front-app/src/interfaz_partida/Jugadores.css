@@ -1,0 +1,100 @@
+#jugadores {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    background-color: #271a16;
+    width: 100vw;
+    height: 30vh;
+}
+
+.jugadores-grid {
+  display: grid;
+  gap: 1vw;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(1, 1fr);
+  width: 99%;
+  
+}
+
+.jugador {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0%;
+  padding: 0%;
+  width: 15vw;
+  height: 96%;
+  color: white;
+  font-size: large;
+  border: 2px solid #220303;
+  border-radius: 5px;
+  background-color: #ae3e2d;
+}
+
+.jugador-vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 15vw;
+  height: 96%;
+  color: black;
+  font-size: large;
+  border-radius: 5px;
+  background-color: #ae3e2d;
+}
+
+.jugador-turno {
+  border: 3px solid yellow;
+  color: yellow;
+}
+
+.tag-y-avatar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  height: 50%;
+  width: 80%;
+  gap: 0.7em;
+  margin-top: -2vh;
+  margin-bottom: 1vh;    
+}
+
+.jugador-avatar {
+  height: 80%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #333;
+  margin: 0%;
+  padding: 0%;
+}
+
+.jugador-nick {
+    font-size: large;
+    font-weight: 500;
+    margin: 0%;
+    padding: 0%;
+    height: 10%;
+    margin-bottom: 1vh;
+
+}
+
+.secretos_jugadores {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    width: 90%;
+    height: 40%;
+    gap: 5%;
+    margin:0%;
+    padding: 0%;
+}
+
+.secreto_jugadores {
+    height: 100%;
+    width: 25%;
+    border: 2px solid black;
+}
