@@ -1,0 +1,26 @@
+#main {
+    display: flex;
+    flex-direction: column; /* fuerza apilado vertical */
+    /*justify-content: center;
+    text-align: center;*/
+    width: 100vw;
+    height: 100vh;
+    background-color: whitesmoke;
+    padding: 0;
+    margin: 0;
+}
+
+#jugadores {
+    width: 100vw;
+    height: 30vh;
+}
+
+#barajas {
+    width: 100vw;
+    height: 35vh;
+}
+
+#panel_jugador {
+    width: 100vw;
+    height: 35vh;
+}

@@ -1,36 +1,52 @@
 import { useState, useEffect } from 'react';
-import { connectWebSocket, subscribe, unsubscribe } from '../services/Websocket';
-import type { WSMessage } from '../services/Websocket';
+import { connectWebSocket, on, off } from '../services/Websocket';
 import './InterfazPartida.css';
 
-type InterfazPartidaProps = { // parametros de InterfaPartida
-  miPlayerId: string; // para detectar de quien es el turno -> mostrar o no el boton de jugar turno
-};
 
-function InterfazPartida({ miPlayerId }: InterfazPartidaProps) {
-  const [isPlayerTurn, setIsPlayerTurn] = useState(false);
+  // COSAS A TRAER
+    // [1 sola vez] 
+      //  miplayerID
+      //  jugadores
+        //  (nombres (string) e imagenes)
+      //  cartas que me tocan de primera (secretos y cartas) -> si soy asesino/complice: noto los roles
+    // [cada vez que ocurre] con el WS ya lo puedo hacer
+      //  de quien es el turno actual
 
-  // Websocket: cambio de turno
-  useEffect(() => { 
-    connectWebSocket();
-    const handleWSMessage = (data: WSMessage) => {
-      if (data.type === "cambio_de_turno" && data.payload?.player_id) {
-        setIsPlayerTurn(data.payload.player_id === miPlayerId);
-      }
+
+
+function InterfazPartida( { setScreen }: { setScreen: (screen: string) => void } ) {
+
+  // SI TERMINÓ LA PARTIDA CAMBIO A LA PANTALLA DE VICTORIA
+  useEffect(() => {
+    // Handler para el evento partida_termino
+    const handlePartidaTermino = (payload: any) => {
+      setScreen("victory");
     };
-    subscribe(handleWSMessage);
-    return () => {
-      unsubscribe(handleWSMessage);
-    };
+
+    on("partida_termino", handlePartidaTermino);
+
+    return () => off("partida_termino", handlePartidaTermino);
   }, []);
+  
+  /*const tu_turno : boolean;
+  const sos_killer : boolean;
+    const tu_complice : string;
+  */
 
-  // Contenido de la interfaz
   return (
-    <div>
-      {isPlayerTurn && <button>Jugar turno</button>}
-      {/* Otros componentes */}
+    <div id='main'>
+      <div id='jugadores'></div>
+      <div id='barajas'>
+        <div id='draw'></div>
+        <div id='descarte'></div>
+      </div>
+      <div id='panel_jugador'>
+        <div id='turnero'></div>
+        <div id='mano'></div>
+        <div id='secretos'></div>
+      </div>
     </div>
-  );
+  )
 }
 
 export default InterfazPartida;

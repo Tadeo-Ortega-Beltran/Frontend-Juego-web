@@ -1,60 +1,46 @@
-import { useState, useEffect } from 'react';
-import { connectWebSocket, subscribe, unsubscribe } from './services/Websocket';
-import InterfazPartida from './interfaz_partida/InterfazPartida';
-import PantallaVictoria from './interfaz_partida/PantallaVictoria'
-import './App.css';
+import { useState, useEffect } from 'react'
+import { connectWebSocket, on, off } from "./services/Websocket";
+import InterfazPartida from './interfaz_partida/InterfazPartida'
+
+import './App.css'
 
 function App() {
-  // constantes
-  const [screen, setScreen] = useState("victory"); // constante que aloja que pantalla se debe mostrar
-  const [playerId, setPlayerId] = useState<string | null>(null); // constante que aloja el playerID y comienza en null 
-  const [ganador, setGanador] = useState<string>(""); // constante que a los ganadores
+  const [screen, setScreen] = useState("interfaz_partida");
+  const [wsId, setWsId] = useState<string | null>(null);
 
-  // previsualización: SOLO PARA TESTEO
   useEffect(() => {
-    setScreen('victory');
-    setGanador("Valentín");
-  }, []); // solo se ejecuta una vez al montar
-
-
-  // manejo de Eventos WS
-  useEffect(() => {
+    // 1. Conectar al WebSocket
     connectWebSocket();
 
-    const handleWSMessage = (data: any) => {
-      if (data.type === "jugador_entro" && data.payload?.player_id) { // para conseguir el id del player
-        setPlayerId(data.payload.player_id);
+    // 2. Handler que se ejecuta cuando llega el ws_id
+    const handleWsId = (datos: any) => {
+      if (datos?.ws_id) {
+        setWsId(datos.ws_id);
+        console.log("🆔 ID WebSocket recibido ws_id:", datos.ws_id);
       }
-      if (data.type === "partida_termino") {
-      setScreen('victory');
-      setGanador(data.payload.player_id);
-      }
-      // Puedes guardar más datos del jugador si lo necesitas
     };
 
-    subscribe(handleWSMessage);
-    return () => unsubscribe(handleWSMessage);
-  }, []);
+    // 3. Escuchar el evento "ws_id" que manda el back
+    on("websocket id", handleWsId);
 
-  // manejador de pantallas
-  const screenRender = () => {
+    // 4. Limpieza al desmontar
+    return () => {
+      off("ws_id", handleWsId);
+    };
+  })
+
+  const screenRender = () => {  
     switch(screen) {
-      case 'partida_iniciada':
-        return playerId ? <InterfazPartida miPlayerId={playerId}/> : <p>Esperando...</p>
-
-      case 'victory':
-        return <PantallaVictoria ganador={ganador} />
-
-      default:
-        return <p>Pantalla desconocida</p>
+      case "interfaz_partida":
+        return <InterfazPartida setScreen={setScreen} />
     }
   };
 
   return (
-    <div>
-      {screenRender()}
-    </div>
-  );
+    <>
+      <div className='App'>{screenRender()}</div>
+    </>
+  )
 }
 
-export default App;
+export default App

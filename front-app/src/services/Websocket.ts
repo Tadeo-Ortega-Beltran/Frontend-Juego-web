@@ -1,11 +1,11 @@
 let socket: WebSocket | null = null;
 
-// Lista de callbacks registrados por los componentes
-let listeners: ((data: WSMessage) => void)[] = [];
+// Diccionario de listeners agrupados por evento
+let listeners: Record<string, ((datos: any) => void)[]> = {};
 
 export type WSMessage = {
-  type: string;
-  content?: string;
+  titulo: string;
+  datos?: any;
   [key: string]: any;
 };
 
@@ -13,7 +13,7 @@ export type WSMessage = {
 export const connectWebSocket = (): void => {
   if (socket) return; // Ya existe una conexión
 
-  socket = new WebSocket("ws://localhost:8000/ws");
+  socket = new WebSocket("ws://localhost:8000/ws/partidas");
 
   socket.onopen = () => {
     console.log("Conectado al WebSocket");
@@ -22,8 +22,13 @@ export const connectWebSocket = (): void => {
   socket.onmessage = (event: MessageEvent) => {
     try {
       const data: WSMessage = JSON.parse(event.data);
-      // Notificar a todos los que están escuchando
-      listeners.forEach((cb) => cb(data));
+
+      if (data.titulo && listeners[data.titulo]) {
+        // Notificar solo a los listeners de ese evento
+        listeners[data.titulo].forEach((cb) => cb(data.datos));
+      } else {
+        console.warn("Evento no manejado:", data);
+      }
     } catch (err) {
       console.error("Error parseando mensaje:", err);
     }
@@ -49,11 +54,19 @@ export const sendWebSocketMessage = (message: WSMessage): void => {
 };
 
 // Permitir que un componente escuche mensajes
-export const subscribe = (callback: (data: WSMessage) => void): void => {
-  listeners.push(callback);
+export const on = (evento: string, callback: (datos: any) => void): void => {
+  if (!listeners[evento]) {
+    listeners[evento] = [];
+  }
+  listeners[evento].push(callback);
 };
 
 // Dejar de escuchar mensajes (ej. al desmontar un componente)
-export const unsubscribe = (callback: (data: WSMessage) => void): void => {
-  listeners = listeners.filter((cb) => cb !== callback);
+export const off = (evento: string, callback: (datos: any) => void): void => {
+  if (!listeners[evento]) return;
+  listeners[evento] = listeners[evento].filter((cb) => cb !== callback);
+
+  if (listeners[evento].length === 0) {
+    delete listeners[evento];
+  }
 };
