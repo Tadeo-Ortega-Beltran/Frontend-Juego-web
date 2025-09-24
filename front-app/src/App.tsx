@@ -26,7 +26,7 @@ function App() {
     return () => {
       off("ws_id", handleWsId);
     };
-  })
+  }, []);
 
   const screenRender = () => {  
     switch(screen) {

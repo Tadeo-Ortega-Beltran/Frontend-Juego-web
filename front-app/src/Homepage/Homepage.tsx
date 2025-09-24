@@ -1,5 +1,6 @@
 import "./Homepage.css";
 import img_homepage from "../assets/homepage.png";
+import GameList from "../GameList/GameList";
 
 function Homepage( {setScreen} ) {
 
@@ -33,6 +34,7 @@ function Homepage( {setScreen} ) {
         <div className="list_container">
             <h2 className="title_list">Partidas</h2>
             {/* Componente GameList */}
+            <GameList />
         </div>
     </div>
   );
