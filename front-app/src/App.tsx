@@ -1,33 +1,44 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
+import { useState, useEffect } from 'react'
+import { connectWebSocket, on, off } from "./services/Websocket";
+import PantallaVictoria from './pantalla_victoria/PantallaVictoria';
+
 import './App.css'
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [screen, setScreen] = useState("victory");
+  const [wsId, setWsId] = useState<string | null>(null);
+
+  useEffect(() => {
+    // 1. Conectar al WebSocket
+    connectWebSocket();
+
+    // 2. Handler que se ejecuta cuando llega el ws_id
+    const handleWsId = (datos: any) => {
+      if (datos?.ws_id) {
+        setWsId(datos.ws_id);
+        console.log("🆔 ID WebSocket recibido ws_id:", datos.ws_id);
+      }
+    };
+
+    // 3. Escuchar el evento "ws_id" que manda el back
+    on("websocket id", handleWsId);
+
+    // 4. Limpieza al desmontar
+    return () => {
+      off("ws_id", handleWsId);
+    };
+  })
+
+  const screenRender = () => {  
+    switch(screen) {
+      case "victory":
+        return <PantallaVictoria />
+    }
+  };
 
   return (
     <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
+      <div className='App'>{screenRender()}</div>
     </>
   )
 }
