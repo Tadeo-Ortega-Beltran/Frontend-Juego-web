@@ -15,8 +15,10 @@ function App() {
     // 2. Handler que se ejecuta cuando llega el ws_id
     const handleWsId = (datos: any) => {
       if (datos?.ws_id) {
-        setWsId(datos.ws_id);
-        console.log("🆔 ID WebSocket recibido ws_id:", datos.ws_id);
+        setTimeout(() => {
+          setWsId(datos.ws_id);
+        }, 1000);
+        console.log("🆔 ID WebSocket recibido ws_id:", wsId);
       }
     };
 
@@ -27,7 +29,13 @@ function App() {
     return () => {
       off("websocket id", handleWsId);
     };
-  })
+  }, []);
+
+  useEffect(() => {
+    if (wsId) {
+    console.log("Estado actualizado, wsId ahora es:", wsId);
+    }
+  }, [wsId]);
 
   const screenRender = () => {  
     switch(screen) {
@@ -35,7 +43,7 @@ function App() {
         return <Homepage setScreen={setScreen} />
 
       case "form_create_game":
-        return <FormularioCrearPartida wsID = {wsId}/>
+        return <FormularioCrearPartida wsId = {wsId}/>
     }
   };
 

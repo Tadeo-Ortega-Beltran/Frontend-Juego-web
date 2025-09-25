@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import './formularioCrearPartida.css';
 import Api from "../services/Api";
 
-const FormularioCrearPartida: React.FC = () => {
-    const [mostrarFormulario, setMostrarFormulario] = useState<boolean>(false);
+const FormularioCrearPartida: React.FC = ( { wsId } ) => {
+    const [mostrarFormulario, setMostrarFormulario] = useState<boolean>(true);
     const [nombre, setNombre] = useState<string>('');
     const [fechaNacimiento, setFechaNacimiento] = useState<Date | null>(null);
     const [minJugadores, setMinJugadores] = useState<number>(2);
@@ -67,7 +67,7 @@ const FormularioCrearPartida: React.FC = () => {
             }
             
         };
-        await Api.postData('crear_partida/${wsId}', datosPartida );
+        await Api.postData(`crear_partida/${wsId}`, datosPartida );
         setMostrarFormulario(false);
         limpiarFormulario();
         
