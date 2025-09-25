@@ -23,7 +23,7 @@ function App() {
 
     // 4. Limpieza al desmontar
     return () => {
-      off("ws_id", handleWsId);
+      off("websocket id", handleWsId);
     };
   }, []);
 

@@ -3,7 +3,7 @@ import { render, screen, waitFor, act } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import GameList from "./GameList";
 import Api from "../services/Api";
-import { on, off } from "../services/Websocket";
+import { on } from "../services/Websocket";
 
 // Mock de Api y Websocket
 vi.mock("../services/Api", () => ({
