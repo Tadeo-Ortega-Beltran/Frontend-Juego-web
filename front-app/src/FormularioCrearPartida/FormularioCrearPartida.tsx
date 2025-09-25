@@ -8,8 +8,14 @@ const FormularioCrearPartida: React.FC = () => {
     const [fechaNacimiento, setFechaNacimiento] = useState<Date | null>(null);
     const [minJugadores, setMinJugadores] = useState<number>(2);
     const [maxJugadores, setMaxJugadores] = useState<number>(6);
-    const[avatarSeleccionado, setAvatarSeleccionado] = useState<string>('images/avatar1.png');
-    const[cargado, setCargado] = useState<boolean>(false);
+    const [avatarSeleccionado, setAvatarSeleccionado] = useState<string>('images/avatar1.png');
+    const [cargado, setCargado] = useState<boolean>(false);
+    const [idJugador, setIdJugador] = useState<number>(0);
+    const [idGame, setIdGame] = useState<number>(0);
+    const [asesino, setAsesino] = useState<boolean>(false);
+    const [cantJugadores, setCantJugadores] = useState<number>(0);
+    const [estado, setEstado] = useState<string>('waiting');
+    const [idHost, setIdHost] = useState<number>(0);
 
     const avatares = [
         'images/avatar1.png',
@@ -42,11 +48,24 @@ const FormularioCrearPartida: React.FC = () => {
 
     try {
         const datosPartida = {
-            name: nombre,
-            birthday: fechaNacimiento ? fechaNacimiento.toISOString().split('T')[0] : null,
-            min_players: minJugadores,
-            max_players: maxJugadores,
-            avatar: avatarSeleccionado
+            
+            game : {
+                game_id: idGame,
+                cant_players: cantJugadores,
+                state: estado,
+                max_players: maxJugadores,
+                min_players: minJugadores,
+                host_id: idHost
+            },
+            player : {
+                player_id: idJugador,
+                game_id: idGame,
+                name: nombre,
+                birthday: fechaNacimiento ? fechaNacimiento.toISOString().split('T')[0] : null,
+                avatar: avatarSeleccionado,
+                murderer: asesino,
+            }
+            
         };
         await Api.postData('crear_partida/${wsId}', datosPartida );
         setMostrarFormulario(false);
@@ -63,7 +82,9 @@ const FormularioCrearPartida: React.FC = () => {
 
   return (
     <div>
-        
+        <button className='boton-unirse' onClick={() => setMostrarFormulario(true)}>
+            Crear
+        </button>
         {mostrarFormulario && (
             <div className="modal">
                 <div className="modal-content">
