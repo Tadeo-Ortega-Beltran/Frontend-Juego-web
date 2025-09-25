@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import Homepage from './Homepage/Homepage'
+import FormularioCrearPartida from './FormularioCrearPartida/FormularioCrearPartida'
 import { connectWebSocket, on, off } from "./services/Websocket";
 import './App.css'
 
@@ -24,7 +25,7 @@ function App() {
 
     // 4. Limpieza al desmontar
     return () => {
-      off("ws_id", handleWsId);
+      off("websocket id", handleWsId);
     };
   })
 
@@ -34,7 +35,7 @@ function App() {
         return <Homepage setScreen={setScreen} />
 
       case "form_create_game":
-        return "formulario crear partida"
+        return <FormularioCrearPartida wsID = {wsId}/>
     }
   };
 
