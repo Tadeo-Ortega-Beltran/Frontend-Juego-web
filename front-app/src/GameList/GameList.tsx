@@ -62,7 +62,7 @@ function GameList ( {setScreen} ) {
                     onClick={() => joinGame(game.game_id)}
                     className="game_button"
                 >
-                    nombre: {game.name} | jugadores: {game.cant_players}/{game.max_players}
+                    Partida {game.game_id} | jugadores: {game.cant_players}/{game.max_players}
                 </button>
                 ))}
             </div>

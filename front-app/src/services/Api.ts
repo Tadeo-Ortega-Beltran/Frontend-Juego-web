@@ -1,6 +1,6 @@
 let API_URL = "http://localhost:8000";
 
-async function getData(endpoint) {
+async function getData(endpoint: any) {
   const response = await fetch(`${API_URL}/${endpoint}`, {
     method: "GET",
     headers: {
@@ -14,7 +14,7 @@ async function getData(endpoint) {
   return data;
 }
 
-async function postData(endpoint, payload) {
+async function postData(endpoint: any, payload: any) {
   const response = await fetch(`${API_URL}/${endpoint}`, {
     method: "POST",
     headers: {
@@ -29,7 +29,8 @@ async function postData(endpoint, payload) {
   return data;
 }
 
-async function putData(endpoint, payload) {
+
+async function putData(endpoint: any, payload: any) {
   const response = await fetch(`${API_URL}/${endpoint}`, {
     method: "PUT",
     headers: {

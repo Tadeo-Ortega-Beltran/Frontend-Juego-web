@@ -70,3 +70,5 @@ export const off = (evento: string, callback: (datos: any) => void): void => {
     delete listeners[evento];
   }
 };
+
+export { socket }; // solo para test

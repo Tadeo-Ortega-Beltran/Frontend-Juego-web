@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import Homepage from './Homepage/Homepage'
+import FormularioCrearPartida from './FormularioCrearPartida/FormularioCrearPartida'
 import { connectWebSocket, on, off } from "./services/Websocket";
 import './App.css'
 
@@ -13,8 +14,10 @@ function App() {
     // 2. Handler que se ejecuta cuando llega el ws_id
     const handleWsId = (datos: any) => {
       if (datos?.ws_id) {
-        setWsId(datos.ws_id);
-        console.log("🆔 ID WebSocket recibido ws_id:", datos.ws_id);
+        setTimeout(() => {
+          setWsId(datos.ws_id);
+        }, 1000);
+        console.log("🆔 ID WebSocket recibido ws_id:", wsId);
       }
     };
 
@@ -27,13 +30,19 @@ function App() {
     };
   }, []);
 
+  useEffect(() => {
+    if (wsId) {
+    console.log("Estado actualizado, wsId ahora es:", wsId);
+    }
+  }, [wsId]);
+
   const screenRender = () => {  
     switch(screen) {
       case "homepage":
         return <Homepage setScreen={setScreen} />
 
       case "form_create_game":
-        return "formulario crear partida"
+        return <FormularioCrearPartida wsId = {wsId}/>
     }
   };
 

@@ -34,8 +34,8 @@ describe("GameList component", () => {
 
     // Esperamos a que cargue
     await waitFor(() => {
-      expect(screen.getByText(/Partida 1/)).toBeInTheDocument();
-      expect(screen.getByText(/Partida 2/)).toBeInTheDocument();
+      expect(screen.getByText(/Partida 1 \| jugadores: 2\/4/i)).toBeInTheDocument();
+      expect(screen.getByText(/Partida 2 \| jugadores: 3\/5/i)).toBeInTheDocument();
     });
   });
 
@@ -70,7 +70,7 @@ describe("GameList component", () => {
 
     // esperar a que se renderice
     await waitFor(() => {
-        expect(screen.getByText(/nombre: Nueva partida/i)).toBeInTheDocument();
+        expect(screen.getByText(/Partida 99 \| jugadores: 1\/2/i)).toBeInTheDocument();
     });
   });
 });
