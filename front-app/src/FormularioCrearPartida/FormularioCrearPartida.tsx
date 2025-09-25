@@ -82,9 +82,6 @@ const FormularioCrearPartida: React.FC = () => {
 
   return (
     <div>
-        <button className='boton-unirse' onClick={() => setMostrarFormulario(true)}>
-            Crear
-        </button>
         {mostrarFormulario && (
             <div className="modal">
                 <div className="modal-content">
