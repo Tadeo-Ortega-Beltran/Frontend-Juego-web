@@ -29,6 +29,7 @@ async function postData(endpoint: any, payload: any) {
   return data;
 }
 
+
 async function putData(endpoint: any, payload: any) {
   const response = await fetch(`${API_URL}/${endpoint}`, {
     method: "PUT",

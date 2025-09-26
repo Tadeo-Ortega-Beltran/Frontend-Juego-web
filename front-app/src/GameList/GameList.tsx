@@ -1,0 +1,74 @@
+import { useEffect, useState } from "react";
+import "./GameList.css"
+import { on, off } from "../services/Websocket";
+import Api from "../services/Api";
+
+interface Game {
+    game_id: number;
+    name: string;
+    cant_players: number;
+    max_players: number;
+    min_players: number;
+}
+
+function GameList ( {setScreen} ) {
+
+    const [games, setGames] = useState<Game[]>([]);
+
+    /*let partidas = [{game_id: 1, name: "partida 1", cant_players: 3, max_players: 2, min_players: 2},
+                {game_id: 2, name: "partida 2", cant_players: 2, max_players: 5, min_players: 2},
+                {game_id: 3, name: "partida 3", cant_players: 6, max_players: 6, min_players: 2}
+    ]*/
+
+    const getGames = async () => {
+        try {
+            const data = await Api.getData("partidas");
+            setGames(data);
+        } catch (err) {
+            console.error("Error al traer partidas:", err);
+        }
+    };
+
+    useEffect(() => {
+        getGames()
+
+        const handleMessage = (datos) => {
+            // console.log("mensaje recibido", datos);
+            // agregar nueva paritda
+            setGames((prev) => [...prev, datos]);
+        }
+        // Escuchar websocket
+        on("partida_creada",handleMessage);
+
+        //setGames(partidas);
+
+        return () => {
+            off("partida_creada", handleMessage);
+        }
+    }, []);
+
+    const joinGame = (gameId) => {
+        // console.log(`Unirse a la partida con id: ${gameId}`);
+        setScreen("form_unirse_partida")
+    };
+
+    return (
+        <div className="listgame_container">
+            {games.length === 0 && <p className="notGames">No hay partidas disponibles</p>}
+            <div className="game_buttons">
+                {games.map((game) => (
+                <button
+                    key={game.game_id}
+                    onClick={() => joinGame(game.game_id)}
+                    className="game_button"
+                >
+                    Partida {game.game_id} | jugadores: {game.cant_players}/{game.max_players}
+                </button>
+                ))}
+            </div>
+        </div>
+
+    )
+}
+
+export default GameList;

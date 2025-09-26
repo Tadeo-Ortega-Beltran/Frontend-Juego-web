@@ -3,6 +3,11 @@ import { describe, it, expect, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
 import Homepage from "./Homepage.tsx";
 
+// Mock de GameList
+vi.mock("../GameList/GameList", () => ({
+  default: (props: any) => <div>Mock GameList</div>,
+}));
+
 describe("Homepage component", () => {
   it("renderiza títulos y botón", async () => {
     const mockSetScreen = vi.fn();
@@ -12,6 +17,9 @@ describe("Homepage component", () => {
     // Verificar títulos
     expect(screen.getByText("AGATHA CHRISTIE'S")).toBeInTheDocument();
     expect(screen.getByText("DEATH ON THE CARDS")).toBeInTheDocument();
+
+    // Verificar que el GameList mockeado se renderizó
+    expect(screen.getByText("Mock GameList")).toBeInTheDocument();
 
     // Verificar botón
     const button = screen.getByRole("button", { name: /crear partida/i });

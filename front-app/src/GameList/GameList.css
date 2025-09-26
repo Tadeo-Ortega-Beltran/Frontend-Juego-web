@@ -1,0 +1,21 @@
+.game_buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 1vh;
+    margin-bottom: 1vh;
+    width: 75vw;
+}
+
+.game_button {
+    width: 100%;
+    transition: 0.5s;
+}
+
+.game_button:hover {
+    background-color: #2d2d2d;
+    transform: scale(1.05);
+}
+
+.notGames {
+    text-align: center;
+}
