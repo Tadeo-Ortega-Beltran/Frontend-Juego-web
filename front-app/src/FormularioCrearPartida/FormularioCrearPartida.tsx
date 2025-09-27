@@ -1,14 +1,20 @@
 import React, { useState } from 'react';
 import './formularioCrearPartida.css';
 import Api from "../services/Api";
+import poirot from '../assets/avatar/poirot.png'
+import marple from '../assets/avatar/marple.png'
+import quin from '../assets/avatar/quin.png'
+import tommy from '../assets/avatar/tommyberesford.png'
+import brent from '../assets/avatar/brent.png'
+import satter from '../assets/avatar/satterthwaite.png'
 
-const FormularioCrearPartida: React.FC = ( { wsId } ) => {
+const FormularioCrearPartida: React.FC = ( { wsId, setGameId, setPlayer } ) => {
     const [mostrarFormulario, setMostrarFormulario] = useState<boolean>(true);
     const [nombre, setNombre] = useState<string>('');
     const [fechaNacimiento, setFechaNacimiento] = useState<Date | null>(null);
     const [minJugadores, setMinJugadores] = useState<number>(2);
     const [maxJugadores, setMaxJugadores] = useState<number>(6);
-    const [avatarSeleccionado, setAvatarSeleccionado] = useState<string>('images/avatar1.png');
+    const [avatarSeleccionado, setAvatarSeleccionado] = useState<string>(poirot);
     const [cargado, setCargado] = useState<boolean>(false);
     const [idJugador, setIdJugador] = useState<number>(0);
     const [idGame, setIdGame] = useState<number>(0);
@@ -16,13 +22,9 @@ const FormularioCrearPartida: React.FC = ( { wsId } ) => {
     const [cantJugadores, setCantJugadores] = useState<number>(0);
     const [estado, setEstado] = useState<string>('waiting');
     const [idHost, setIdHost] = useState<number>(0);
+    const [idTurno, setIdTurno] = useState<number>(0);
 
-    const avatares = [
-        'images/avatar1.png',
-        'images/avatar2.png',
-        'images/avatar3.png',
-        'images/avatar4.png',
-    ]
+    const avatares = [poirot, marple, quin, tommy, brent, satter]
 
     const limpiarFormulario = () => {
     setMostrarFormulario(false);
@@ -30,7 +32,7 @@ const FormularioCrearPartida: React.FC = ( { wsId } ) => {
     setFechaNacimiento(null);
     setMinJugadores(2);
     setMaxJugadores(6);
-    setAvatarSeleccionado('images/avatar1.png');
+    setAvatarSeleccionado('../assets/images/poirot.png');
     };
 
     const handleFechaChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -55,7 +57,8 @@ const FormularioCrearPartida: React.FC = ( { wsId } ) => {
                 state: estado,
                 max_players: maxJugadores,
                 min_players: minJugadores,
-                host_id: idHost
+                host_id: idHost,
+                turn_player_id: idTurno
             },
             player : {
                 player_id: idJugador,
@@ -67,7 +70,14 @@ const FormularioCrearPartida: React.FC = ( { wsId } ) => {
             }
             
         };
-        await Api.postData(`crear_partida/${wsId}`, datosPartida );
+        const respuesta_partida = await Api.postData(`crear_partida/${wsId}`, datosPartida );
+        setGameId(respuesta_partida.game_id);
+        const player_object = {
+            player_id: respuesta_partida.player_id,
+            name : respuesta_partida.player_name,
+            avatar: respuesta_partida.avatar
+        }
+        setPlayer(player_object);
         setMostrarFormulario(false);
         limpiarFormulario();
         
@@ -86,7 +96,7 @@ const FormularioCrearPartida: React.FC = ( { wsId } ) => {
             <div className="modal">
                 <div className="modal-content">
                     <h2 className='titulo'>Crear Partida</h2>
-                    <form onSubmit={handleSubmit}>
+                    <form data-testid="form-partida" onSubmit={handleSubmit}>
 
                         <div className='campo-formulario'>
                             <label>

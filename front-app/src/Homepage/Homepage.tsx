@@ -2,7 +2,7 @@ import "./Homepage.css";
 import img_homepage from "../assets/homepage.png";
 import GameList from "../GameList/GameList";
 
-function Homepage( {setScreen} ) {
+function Homepage( {setScreen, setGameId} ) {
 
     const setScreenFormCreateGame = () => {
         setScreen("form_create_game");
@@ -34,7 +34,7 @@ function Homepage( {setScreen} ) {
         <div className="list_container">
             <h2 className="title_list">Partidas</h2>
             {/* Componente GameList */}
-            <GameList setScreen={setScreen} />
+            <GameList setScreen={setScreen} setGameId={setGameId}/>
         </div>
     </div>
   );

@@ -4,9 +4,30 @@ import FormularioCrearPartida from './FormularioCrearPartida/FormularioCrearPart
 import { connectWebSocket, on, off } from "./services/Websocket";
 import './App.css'
 
+interface Player {
+  player_id: number
+  name: string
+  avatar: string
+}
+
+interface GameInfo {
+  game_id: number
+  cant_players: number
+  max_players: number
+  min_players: number
+  host_id: number
+}
+
+interface JoinResponse {
+  game: GameInfo
+  player: Player
+}
+
 function App() {
   const [screen, setScreen] = useState("homepage");
   const [wsId, setWsId] = useState<string | null>(null);
+  const [gameId, setGameId] = useState<number | null>(null);
+  const [player, setPlayer] = useState<Player | null>(null);
 
   useEffect(() => {
     // 1. Conectar al WebSocket
@@ -39,10 +60,12 @@ function App() {
   const screenRender = () => {  
     switch(screen) {
       case "homepage":
-        return <Homepage setScreen={setScreen} />
+        return <Homepage setScreen={setScreen} setGameId={setGameId}/>
 
       case "form_create_game":
-        return <FormularioCrearPartida wsId = {wsId}/>
+        return <FormularioCrearPartida wsId = {wsId} setGameId={setGameId} setPlayer={setPlayer}/>
+      case "form_unirse_partida":
+        return <FormularioUnirse wsId = {wsId} setPlayer={setPlayer} gameId={gameId} setScreen={setScreen}/>
     }
   };
 
