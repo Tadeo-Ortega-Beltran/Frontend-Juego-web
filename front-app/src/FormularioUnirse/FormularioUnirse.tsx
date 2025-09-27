@@ -24,7 +24,7 @@ const FormularioUnirse: React.FC = ({wsId, gameId, setPlayer, setScreen}) => {
     setMostrarFormulario(false);
     setNombre('');
     setFechaNacimiento(null);
-    setAvatarSeleccionado('images/avatar1.png');
+    setAvatarSeleccionado(poirot);
     };
 
     const handleFechaChange = (e: React.ChangeEvent<HTMLInputElement>) => {

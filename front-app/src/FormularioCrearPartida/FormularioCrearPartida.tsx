@@ -32,7 +32,7 @@ const FormularioCrearPartida: React.FC = ( { wsId, setGameId, setPlayer } ) => {
     setFechaNacimiento(null);
     setMinJugadores(2);
     setMaxJugadores(6);
-    setAvatarSeleccionado('../assets/images/poirot.png');
+    setAvatarSeleccionado(poirot);
     };
 
     const handleFechaChange = (e: React.ChangeEvent<HTMLInputElement>) => {
