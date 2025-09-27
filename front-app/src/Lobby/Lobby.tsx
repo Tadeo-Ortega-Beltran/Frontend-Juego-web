@@ -6,31 +6,36 @@ import "./Lobby.css";
 const avatars = import.meta.glob("../assets/avatar/*.{png,jpg,jpeg,svg}", { eager: true });
 
 function Lobby({player, gameId, setScreen}) {
-    const [players, setPlayers] = useState<[object]>([{}]);
+    const [players, setPlayers] = useState<any[]>([]);
     const [max, setMax] = useState(6);
     const [min, setMin] = useState(2);
     const [hostId, setHostId] = useState(0);
 
-    const getGame = () => {
+    const getGame = async () => {
         try{
-            const data = Api.getData(`partida/${gameId}/lobby`);
+            const data = await Api.getData(`partida/${gameId}/lobby`);
+            console.log("data lobby:", data);
             setPlayers(data.players);
             setMax(data.max_players);
             setMin(data.min_players);
-            setHostId(data.host);
+            setHostId(data.host_id);
         } catch (err) {
             console.log("error al traer datos lobby:", err);
         }
     }
 
     const iniciarPartida = (() => {
-        Api.putData(`iniciar_partida/${game.game_id}`, {});
-        setScreen("lobby");
+        try {
+            Api.putData(`iniciar_partida/${gameId}`, {});
+            setScreen("lobby");
+        } catch (err) {
+            console.log("error al iniciar:", err);
+        }
     });
 
     useEffect(() => {
-        setPlayers([player]);
-        // getGame();
+        // setPlayers([player]);
+        getGame();
 
         console.log("player:",player);
 
@@ -64,8 +69,10 @@ function Lobby({player, gameId, setScreen}) {
                         <div key={index} className="player_perfil">
                             <div className="avatar">
                                 <img
-                                    src={ avatars[`../assets/avatar/` + player_i.avatar.split("/").pop()]?.default || 
-                                          avatars["../assets/avatar/0.jpg"].default } 
+                                    src={ player_i.avatar 
+                                          ? avatars[`../assets/avatar/` + player_i.avatar.split("/").pop()]?.default || 
+                                            avatars["../assets/avatar/0.jpg"].default
+                                          : avatars["../assets/avatar/0.jpg"].default } 
                                     alt={player_i.name}
                                 />
                             </div>
