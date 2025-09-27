@@ -1,19 +1,26 @@
 #panel {
     background-color: #ae3e2d;
     box-sizing: border-box;
-    border: 5px solid rgb(158, 154, 151);
-    border-bottom: none;
     width: 100vw;
-    height: 40vh;
+    height: 45vh;
     display: flex;
     flex-direction: row;
+    align-items:center;
+    border-top: 2px solid #220303;
+}
+#turno_holder {
+    background-color: #ae3e2d;
+    width: 10%;
+    height: 95%;
 }
 
 #controles {
+    background-color: #ae3e2d;
     display: flex;
     flex-direction: column;
-    width: 15%;
-
+    width: 100%;
+    height: 100%;
+    align-items: flex-end;
 }
 
 #aviso_turno {
@@ -21,19 +28,39 @@
     text-align: center;
     font-size: larger;
     font-weight: bolder;
-    box-sizing: border-box;
-    border: 5px solid yellow;
-    background-color: yellow;
-    color: black;
+    color: yellow;
+    background-color: #220303;
 }
 
 #controles button {
     height: 45%;
+    width: 100%;
+    color: yellow;
+    border-radius: 0%;
+    border: 2px solid yellow;
 }
 
 
 #cartas_mano {
     display: flex;
     flex-direction: row;
-    width: 60%;
+    width: 80%;
+    height: 95%;
+    background-color: blueviolet;
+    align-items: center;
+}
+
+.carta_mano {
+    box-sizing: border-box;
+    border: 1px solid black;
+    width: 100%;
+    height: 100%;
+    transform-origin: bottom center;
+}
+
+.carta_mano:hover {
+  transform: scale(1.5);
+  border: 2px solid black;
+  z-index: 10;
+  position: relative;
 }
