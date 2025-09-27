@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import Homepage from './Homepage/Homepage'
 import FormularioCrearPartida from './FormularioCrearPartida/FormularioCrearPartida'
+import FormularioUnirse from './FormularioUnirse/FormularioUnirse'
 import { connectWebSocket, on, off } from "./services/Websocket";
 import './App.css'
 
@@ -10,18 +11,6 @@ interface Player {
   avatar: string
 }
 
-interface GameInfo {
-  game_id: number
-  cant_players: number
-  max_players: number
-  min_players: number
-  host_id: number
-}
-
-interface JoinResponse {
-  game: GameInfo
-  player: Player
-}
 
 function App() {
   const [screen, setScreen] = useState("homepage");
