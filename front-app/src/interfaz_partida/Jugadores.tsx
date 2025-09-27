@@ -8,7 +8,8 @@ const MAX_PLAYERS = 6;
 
 
 // COMPONENTE JUGADORES
-function Jugadores({ players }: { players: { id: string; avatar: number }[] }) {
+function Jugadores({players, soyAsesino}: {players: { id: string; avatar: number }[]; soyAsesino: boolean;}) {
+  
   // Completa el array con slots vacíos
   const slots: ({ id: string; avatar: number } | null)[] = [...players];
   while (slots.length < MAX_PLAYERS) {
@@ -57,9 +58,9 @@ function Jugadores({ players }: { players: { id: string; avatar: number }[] }) {
                 <p className="jugador-nick">{player.id}</p>
               </div>
               <div className="secretos_jugadores">
-                <img className="secreto_jugadores" src="src/assets/cartas/0.png" />
-                <img className="secreto_jugadores" src="src/assets/cartas/0.png" />
-                <img className="secreto_jugadores" src="src/assets/cartas/0.png" />
+                <img className="secreto_jugadores" src="src/assets/cartas/05-secret_front.png" />
+                <img className="secreto_jugadores" src="src/assets/cartas/05-secret_front.png" />
+                <img className="secreto_jugadores" src="src/assets/cartas/05-secret_front.png" />
               </div>
             </>
           )}

@@ -1,0 +1,39 @@
+#panel {
+    background-color: #ae3e2d;
+    box-sizing: border-box;
+    border: 5px solid rgb(158, 154, 151);
+    border-bottom: none;
+    width: 100vw;
+    height: 40vh;
+    display: flex;
+    flex-direction: row;
+}
+
+#controles {
+    display: flex;
+    flex-direction: column;
+    width: 15%;
+
+}
+
+#aviso_turno {
+    width: 100%;
+    text-align: center;
+    font-size: larger;
+    font-weight: bolder;
+    box-sizing: border-box;
+    border: 5px solid yellow;
+    background-color: yellow;
+    color: black;
+}
+
+#controles button {
+    height: 45%;
+}
+
+
+#cartas_mano {
+    display: flex;
+    flex-direction: row;
+    width: 60%;
+}

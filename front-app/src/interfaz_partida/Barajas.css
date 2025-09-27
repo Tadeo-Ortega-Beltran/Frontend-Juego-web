@@ -1,0 +1,21 @@
+#barajas {
+    background-color: #271a16;
+    width: 100vw;
+    height: 30vh;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: 18vw;
+}
+
+img {
+    height: 100%;
+}
+
+
+
+#last_card {
+    margin-top: 2vh;
+    height: 85%;
+    border: 2px solid white;
+}
