@@ -71,7 +71,7 @@ const FormularioUnirse: React.FC = ({wsId, gameId, setPlayer, setScreen}) => {
             <div className="modal">
                 <div className="modal-content">
                     <h2 className='titulo'>Unirse</h2>
-                    <form onSubmit={handleSubmit}>
+                    <form onSubmit={handleSubmit} data-testid="form-unirse">
 
                         <div className='campo-formulario'>
                             <label>
