@@ -1,12 +1,21 @@
 import { useState, useEffect } from 'react'
 import Homepage from './Homepage/Homepage'
 import FormularioCrearPartida from './FormularioCrearPartida/FormularioCrearPartida'
+import Lobby from './Lobby/Lobby';
 import { connectWebSocket, on, off } from "./services/Websocket";
 import './App.css'
+
+interface Player {
+  player_id: number
+  name: string
+  avatar: string
+}
 
 function App() {
   const [screen, setScreen] = useState("homepage");
   const [wsId, setWsId] = useState<string | null>(null);
+  const [player, setPlayer] = useState<Player>({});
+  const [gameId, setGameId] = useState<number>(0);
 
   useEffect(() => {
     // 1. Conectar al WebSocket
@@ -42,7 +51,10 @@ function App() {
         return <Homepage setScreen={setScreen} />
 
       case "form_create_game":
-        return <FormularioCrearPartida wsId = {wsId}/>
+        return <FormularioCrearPartida wsId = {wsId} setGameId={setGameId} setPlayer={setPlayer} setScreen={setScreen} />
+
+      case "lobby":
+        return <Lobby player={player} gameId={gameId} setScreen={setScreen} />
     }
   };
 

@@ -1,8 +1,14 @@
 import React, { useState } from 'react';
 import './formularioCrearPartida.css';
 import Api from "../services/Api";
+import poirot from '../assets/avatar/poirot.png'
+import marple from '../assets/avatar/marple.png'
+import quin from '../assets/avatar/quin.png'
+import tommy from '../assets/avatar/tommyberesford.png'
+import brent from '../assets/avatar/brent.png'
+import satter from '../assets/avatar/satterthwaite.png'
 
-const FormularioCrearPartida: React.FC = ( { wsId } ) => {
+const FormularioCrearPartida: React.FC = ( { wsId, setScreen, setGameId, setPlayer } ) => {
     const [mostrarFormulario, setMostrarFormulario] = useState<boolean>(true);
     const [nombre, setNombre] = useState<string>('');
     const [fechaNacimiento, setFechaNacimiento] = useState<Date | null>(null);
@@ -17,12 +23,7 @@ const FormularioCrearPartida: React.FC = ( { wsId } ) => {
     const [estado, setEstado] = useState<string>('waiting');
     const [idHost, setIdHost] = useState<number>(0);
 
-    const avatares = [
-        'images/avatar1.png',
-        'images/avatar2.png',
-        'images/avatar3.png',
-        'images/avatar4.png',
-    ]
+    const avatares = [poirot, marple, quin, tommy, brent, satter]
 
     const limpiarFormulario = () => {
     setMostrarFormulario(false);
@@ -67,7 +68,14 @@ const FormularioCrearPartida: React.FC = ( { wsId } ) => {
             }
             
         };
-        await Api.postData(`crear_partida/${wsId}`, datosPartida );
+        const respuesta_partida = await Api.postData(`crear_partida/${wsId}`, datosPartida );
+        setGameId(respuesta_partida.game_id);
+        const player_object = {
+            player_id: respuesta_partida.player_id,
+            name : respuesta_partida.player_name,
+            avatar: respuesta_partida.avatar
+        }
+        setPlayer(player_object);
         setMostrarFormulario(false);
         limpiarFormulario();
         
@@ -77,6 +85,7 @@ const FormularioCrearPartida: React.FC = ( { wsId } ) => {
     } finally {
         setCargado(false);
     }
+    setScreen("lobby");
   };
 
 
