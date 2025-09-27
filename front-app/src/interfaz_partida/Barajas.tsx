@@ -5,6 +5,7 @@ import './Barajas.css';
 
 
 function Barajas() {
+    // MOCKING DE TODAS LA DATA NECESARIA ---------------
     const [ultimaCarta, setUltimaCarta] = useState('01');
 
     // aca iria la escucha del WS para actualizar la ultima carta

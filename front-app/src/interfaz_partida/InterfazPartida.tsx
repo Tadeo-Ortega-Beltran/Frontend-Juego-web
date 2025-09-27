@@ -13,18 +13,22 @@ function InterfazPartida( { setScreen }: { setScreen: (screen: string) => void }
 
   // MOCKING DE TODAS LA DATA NECESARIA ----------------------------------------------
   const [players, setPlayers] = useState([
-  {id: "Ramiro", avatar: 0},
-  {id: "Emiliano", avatar: 0},
-  {id: "Pablo", avatar: 0},
-  {id: "Tadeo", avatar: 0},
-  {id: "Martin", avatar: 0},
-  {id: "Renzo", avatar: 0}
+  { id: "Ramiro", avatar: "brent", secretos: ["05", "05", "05"] },
+  { id: "Emiliano", avatar: "marple", secretos: ["05", "03", "05"] },
+  { id: "Pablo", avatar: "poirot", secretos: ["05", "05", "05"] },
+  { id: "Tadeo", avatar: "quin", secretos: ["05", "05", "05"] },
+  { id: "Martin", avatar: "satterthwaite", secretos: ["05", "04", "05"] },
+  { id: "Renzo", avatar: "tommyberesford", secretos: ["05", "05", "05"] }
   ]);
+  const myPlayerID = "Emiliano"
   const [myCards, setMyCards] = useState(['07', '18', '21', '10', '27', '13'])
   const [mySecrets, setMySecrets] = useState(['03', '05', '05'])
   const [miTurno, setMiTurno] = useState(true);
-  const [soyAsesino, setSoyAsesino] = useState(mySecrets.includes('03'));
-  const [soyComplice, setSoyComplice] = useState(mySecrets.includes('04'));
+  const asesinoPlayer = players.find(player => player.secretos.includes("03"));
+  const complicePlayer = players.find(player => player.secretos.includes("04"));
+
+  const asesino = asesinoPlayer ? asesinoPlayer.id : "";
+  const complice = complicePlayer ? complicePlayer.id : "";
 
   // --------------------------------------------------------------------------------
 
@@ -41,7 +45,7 @@ function InterfazPartida( { setScreen }: { setScreen: (screen: string) => void }
   // HTML
   return (
     <div id='main'>
-      <Jugadores players={players} soyAsesino soyComplice/> {/* TO DO: 1) implementar caso vista "yo asesino/complice" => ver al otro */}
+      <Jugadores players={players} myPlayerID={myPlayerID} asesino={asesino} complice={complice}/> {/* TO DO: 1) implementar caso vista "yo asesino/complice" => ver al otro */}
       <Barajas/>
       <PanelJugador miTurno={miTurno} myCards={myCards} mySecrets={mySecrets}/>
     </div>

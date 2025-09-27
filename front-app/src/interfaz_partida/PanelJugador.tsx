@@ -15,7 +15,7 @@ function PanelJugador({
 }) {
 
     const [descarteCompleto, setDescarteCompleto] = useState(false);
-
+    const tieneAsesinoComplice = mySecrets.includes("03") || mySecrets.includes("04");
 
     // aca iria la escucha del WS para ver las siguientes cosas
         // si es mi turno
@@ -25,7 +25,7 @@ function PanelJugador({
         <div id="panel">
             <div id="turno_holder">
                 {miTurno && <div id="controles">
-                    <div id="aviso_turno"><p>ES TU TURNO</p></div>
+                    <div id="aviso_turno"><p>ES TU TURNO:</p></div>
                     {!descarteCompleto! && <button>DESCARTAR</button>}
                     {descarteCompleto &&<button id="boton_terminar_turno">TERMINAR TURNO</button>}
                 </div>}
@@ -44,9 +44,9 @@ function PanelJugador({
             {mySecrets.map(id => (
                 <img
                 key={id}
-                src={`${id}.png`}
+                src={`src/assets/cartas/${id}.png`}
                 alt={`Secreto ${id}`}
-                className={id === '03' || id === '04' ? 'asesino_complice' : ''}
+                className={`carta_secreto${id === '03' || id === '04' ? ' asesino_complice' : ''}`}
                 />
             ))}
             </div>

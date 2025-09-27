@@ -45,9 +45,19 @@
   background-color: #ae3e2d;
 }
 
+.jugador_asesino_complice {
+  background-color: rgb(41, 34, 34);
+  color: red;
+  font-size: large;
+}
+
+.jugador_asesino_complice .jugador-avatar {
+  /* Tus estilos aquí */
+  border: 3px solid red;
+}
+
 .jugador-turno {
   border: 3px solid yellow;
-  color: yellow;
 }
 
 .tag-y-avatar {
@@ -70,6 +80,7 @@
   margin: 0%;
   padding: 0%;
 }
+
 
 .jugador-nick {
     font-size: large;

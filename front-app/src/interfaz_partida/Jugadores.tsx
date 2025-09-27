@@ -10,16 +10,18 @@ const MAX_PLAYERS = 6;
 // COMPONENTE JUGADORES
 function Jugadores({
   players,
-  soyAsesino,
-  soyComplice
+  myPlayerID,
+  asesino,
+  complice
 }: {
-  players: { id: string; avatar: number }[];
-  soyAsesino: boolean;
-  soyComplice: boolean
+  players: { id: string; avatar: string }[];
+  myPlayerID: string;
+  asesino: string;
+  complice: string
 }) {
   
   // Completa el array con slots vacíos
-  const slots: ({ id: string; avatar: number } | null)[] = [...players];
+  const slots: ({ id: string; avatar: string } | null)[] = [...players];
   while (slots.length < MAX_PLAYERS) {
     slots.push(null);
   }
@@ -52,7 +54,15 @@ function Jugadores({
           key={player ? player.id : `empty_${i}`}
           id={`player_${i}`}
           className={
-            `jugador${player ? "" : " jugador-vacio"}${player && player.id === turnoActual ? " jugador-turno" : ""}`
+            `jugador` +
+            (player ? "" : " jugador-vacio") +
+            (player && player.id === turnoActual ? " jugador-turno" : "") +
+            (
+              // Si miPlayerID es asesino o complice, marco a ambos (asesino y complice)
+              (myPlayerID === asesino || myPlayerID === complice) && player && (player.id === asesino || player.id === complice)
+                ? " jugador_asesino_complice"
+                : ""
+            )
           }
         >
           {player && (
@@ -60,7 +70,7 @@ function Jugadores({
               <div className="tag-y-avatar">
                 <img
                   className="jugador-avatar"
-                  src={`src/assets/avatar/${player.avatar}.jpg`}
+                  src={`src/assets/avatar/${player.avatar}.png`}
                   alt={`Avatar de ${player.id}`}
                 />
                 <p className="jugador-nick">{player.id}</p>
