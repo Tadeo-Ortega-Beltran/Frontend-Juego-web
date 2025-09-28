@@ -4,12 +4,23 @@ import type { Card, Secret } from './InterfazPartida';
 import './PanelJugador.css';
 
 
-
-function PanelJugador({ miTurno, myCards, mySecrets}: {
+function PanelJugador({
+  myPlayerID,
+  miTurno,
+  setMiTurno,
+  myCards,
+  setMyCards,
+  mySecrets,
+  setMySecrets,
+}: {
+  myPlayerID: string;
   miTurno: boolean;
+  setMiTurno: React.Dispatch<React.SetStateAction<boolean>>;
   myCards: Card[];
+  setMyCards: React.Dispatch<React.SetStateAction<Card[]>>;
   mySecrets: Secret[];
-}) {
+  setMySecrets: React.Dispatch<React.SetStateAction<Secret[]>>;
+}){
 
     const [descarteCompleto, setDescarteCompleto] = useState(false);
     
@@ -17,9 +28,38 @@ function PanelJugador({ miTurno, myCards, mySecrets}: {
     secret => secret.secret_id === 3 || secret.secret_id === 4
     );
 
-    // aca iria la escucha del WS para ver las siguientes cosas
-        // si es mi turno
-        // si ya descarté cartas
+    // ESCUCHA A EVENTOS DEL WEBSOCKET
+    useEffect(() => {
+    // Handler para el evento jugador_repone
+    const handleJugadorRepone = (payload: any) => {
+        if (payload.player_id === myPlayerID) {
+        setMyCards(payload.deck_r);
+        }
+    };
+
+    // Handler para el evento jugador_descarto
+    const handleJugadorDescarto = (payload: any) => {
+        if (payload.player_id === myPlayerID) {
+        setDescarteCompleto(true);
+        }
+    };
+
+    // Handler para el evento cambio_de_turno
+    const handleCambioDeTurno = (payload: any) => {
+        if (payload.player_id === myPlayerID) {
+        setMiTurno(true);
+        }
+    };
+
+    on("jugador_repone", handleJugadorRepone);
+    on("jugador_descarto", handleJugadorDescarto);
+    on("cambio_de_turno", handleCambioDeTurno);
+
+    return () => {
+        off("jugador_repone", handleJugadorRepone);
+        off("jugador_descarto", handleJugadorDescarto);
+    };
+    }, [myPlayerID, setMyCards, setDescarteCompleto]);
         
     return (
         <div id="panel">

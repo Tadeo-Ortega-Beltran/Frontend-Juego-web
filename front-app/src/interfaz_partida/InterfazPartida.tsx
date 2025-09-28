@@ -30,7 +30,7 @@ function InterfazPartida( { setScreen, gameId, player }: { setScreen: (screen: s
   const [players, setPlayers] = useState<Player[]>([]);
   const [myCards, setMyCards] = useState<Card[]>([]);
   const [mySecrets, setMySecrets] = useState<Secret[]>([]); 
-  const [miTurno, setMiTurno] = useState<boolean>(false); // o true según el contexto
+  const [miTurno, setMiTurno] = useState<boolean>(false);
   const [primerTurno, setPrimerTurno] = useState<string>("");
   let asesino: string = "";      // O null si prefieres
   let complice: string = "";     // O null si prefieres
@@ -83,7 +83,8 @@ function InterfazPartida( { setScreen, gameId, player }: { setScreen: (screen: s
     <div id='main'>
       <Jugadores players={players} myPlayerID={myPlayerID} asesino={asesino} complice={complice} primerTurno={primerTurno}/> {/* TO DO: 1) implementar caso vista "yo asesino/complice" => ver al otro */}
       <Barajas/>
-      <PanelJugador miTurno={miTurno} myCards={myCards} mySecrets={mySecrets}/>
+      <PanelJugador myPlayerID={myPlayerID} miTurno={miTurno} setMiTurno={setMiTurno} myCards={myCards} setMyCards={setMyCards} mySecrets={mySecrets} setMySecrets={setMySecrets}
+/>
     </div>
   )
 }
