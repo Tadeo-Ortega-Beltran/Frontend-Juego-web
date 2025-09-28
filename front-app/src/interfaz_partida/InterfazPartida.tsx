@@ -6,33 +6,63 @@ import Barajas from "./Barajas";
 import PanelJugador from "./PanelJugador";
 import './InterfazPartida.css';
 
+export interface Secret {
+  secret_id: number;      // o number, según tu estructura real
+  secret_type?: number;
+  revelado: boolean;
+  }
+  export interface Card {
+    card_id: number;
+  }
+  export interface Player {
+  player_id: number;
+  player_name: string;
+  player_avatar: string;
+  player_secrets: Secret[];
+  player_cards: Card[];
+  }
 
-function InterfazPartida( { setScreen }: { setScreen: (screen: string) => void } ) {
+function InterfazPartida( { setScreen, gameId, player }: { setScreen: (screen: string) => void ; gameId:number ; player: any} ) {
 
-  // TO DO: obtener estos datos de la partida con API y actualizarlos con el WS
+  // INICIALIZACION DE VARIABLES
 
-  // MOCKING DE TODAS LA DATA NECESARIA ----------------------------------------------
-  const [players, setPlayers] = useState([
-  { id: "Ramiro", avatar: "brent", secretos: ["05", "05", "05"] },
-  { id: "Emiliano", avatar: "marple", secretos: ["05", "03", "05"] },
-  { id: "Pablo", avatar: "poirot", secretos: ["05", "05", "05"] },
-  { id: "Tadeo", avatar: "quin", secretos: ["05", "05", "05"] },
-  { id: "Martin", avatar: "satterthwaite", secretos: ["05", "04", "05"] },
-  { id: "Renzo", avatar: "tommyberesford", secretos: ["05", "05", "05"] }
-  ]);
-  const myPlayerID = "Emiliano"
-  const [myCards, setMyCards] = useState(['07', '18', '21', '10', '27', '13'])
-  const [mySecrets, setMySecrets] = useState(['03', '05', '05'])
-  const [miTurno, setMiTurno] = useState(true);
-  const asesinoPlayer = players.find(player => player.secretos.includes("03"));
-  const complicePlayer = players.find(player => player.secretos.includes("04"));
+  const myPlayerID = player.name
+  const [players, setPlayers] = useState<Player[]>([]);
+  const [myCards, setMyCards] = useState<Card[]>([]);
+  const [mySecrets, setMySecrets] = useState<Secret[]>([]); 
+  const [miTurno, setMiTurno] = useState<boolean>(false); // o true según el contexto
+  const [primerTurno, setPrimerTurno] = useState<string>("");
+  let asesino: string = "";      // O null si prefieres
+  let complice: string = "";     // O null si prefieres
 
-  const asesino = asesinoPlayer ? asesinoPlayer.id : "";
-  const complice = complicePlayer ? complicePlayer.id : "";
+  // API: para buscar en el back toda la información
 
-  // --------------------------------------------------------------------------------
+  const getDataPartida = async () => {
+        try{
+            const data = await Api.getData(`partida/${gameId}/iniciada`);
+            console.log("data partida iniciada:", data);
+            setPlayers(data.players);
+            setPrimerTurno(data.turno);
+            setMyCards((players.find(player => player.player_name === myPlayerID) || {}).player_cards || []);
+            setMySecrets((players.find(player => player.player_name === myPlayerID) || {}).player_secrets || []);
+            setMiTurno(data.turno === myPlayerID);
 
-  // Si la partida termina --> cambiamos la pantalla
+            // Búsqueda de asesino y cómplice (ahora tipados y con comparación numérica)
+            const asesinoPlayer = data.players.find((player: Player) =>
+              player.player_secrets.some((secret: Secret) => secret.secret_id === 3)
+            );
+            const complicePlayer = data.players.find((player: Player) =>
+              player.player_secrets.some((secret: Secret) => secret.secret_id === 4)
+            );
+            asesino = asesinoPlayer ? asesinoPlayer.player_name : "";
+            complice = complicePlayer ? complicePlayer.player_name : "";
+        } catch (err) {
+            console.log("error al traer datos partida iniciada:", err);
+        }
+  }
+
+  // HANDLER DE FINALIZACION PARTIDA
+
   useEffect(() => {
     // Handler para el evento partida_termino
     const handlePartidaTermino = (payload: any) => {
@@ -42,10 +72,11 @@ function InterfazPartida( { setScreen }: { setScreen: (screen: string) => void }
     return () => off("partida_termino", handlePartidaTermino);
   }, []);
 
-  // HTML
+  // HTML MODULO
+
   return (
     <div id='main'>
-      <Jugadores players={players} myPlayerID={myPlayerID} asesino={asesino} complice={complice}/> {/* TO DO: 1) implementar caso vista "yo asesino/complice" => ver al otro */}
+      <Jugadores players={players} myPlayerID={myPlayerID} asesino={asesino} complice={complice} primerTurno={primerTurno}/> {/* TO DO: 1) implementar caso vista "yo asesino/complice" => ver al otro */}
       <Barajas/>
       <PanelJugador miTurno={miTurno} myCards={myCards} mySecrets={mySecrets}/>
     </div>

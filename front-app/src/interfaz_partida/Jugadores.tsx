@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { connectWebSocket, on, off } from '../services/Websocket';
+import type { Player } from './InterfazPartida';
 import './Jugadores.css';
 
 const MAX_PLAYERS = 6;
@@ -12,22 +13,25 @@ function Jugadores({
   players,
   myPlayerID,
   asesino,
-  complice
+  complice,
+  primerTurno,
 }: {
-  players: { id: string; avatar: string }[];
+  players: Player[];
   myPlayerID: string;
   asesino: string;
-  complice: string
+  complice: string;
+  primerTurno: string;
 }) {
   
   // Completa el array con slots vacíos
-  const slots: ({ id: string; avatar: string } | null)[] = [...players];
+  
+  const slots: ({ player_name: string; player_avatar: string } | null)[] = [...players];
   while (slots.length < MAX_PLAYERS) {
     slots.push(null);
   }
 
   // ESCUCHO EL TURNO ACTUAL
-  const [turnoActual, setTurnoActual] = useState<string | null>("Emiliano");
+  const [turnoActual, setTurnoActual] = useState<string | null>(primerTurno);
 
   useEffect(() => {
     connectWebSocket(); // Asegura la conexión
@@ -51,15 +55,15 @@ function Jugadores({
     <div id="jugadores" className="jugadores-grid">
       {slots.map((player, i) => (
         <div
-          key={player ? player.id : `empty_${i}`}
+          key={player ? player.player_name : `empty_${i}`}
           id={`player_${i}`}
           className={
             `jugador` +
             (player ? "" : " jugador-vacio") +
-            (player && player.id === turnoActual ? " jugador-turno" : "") +
+            (player && player.player_name === turnoActual ? " jugador-turno" : "") +
             (
               // Si miPlayerID es asesino o complice, marco a ambos (asesino y complice)
-              (myPlayerID === asesino || myPlayerID === complice) && player && (player.id === asesino || player.id === complice)
+              (myPlayerID === asesino || myPlayerID === complice) && player && (player.player_name === asesino || player.player_name === complice)
                 ? " jugador_asesino_complice"
                 : ""
             )
@@ -70,10 +74,10 @@ function Jugadores({
               <div className="tag-y-avatar">
                 <img
                   className="jugador-avatar"
-                  src={`src/assets/avatar/${player.avatar}.png`}
-                  alt={`Avatar de ${player.id}`}
+                  src={`src/assets/avatar/${player.player_avatar}.png`}
+                  alt={`Avatar de ${player.player_name}`}
                 />
-                <p className="jugador-nick">{player.id}</p>
+                <p className="jugador-nick">{player.player_name}</p>
               </div>
               <div className="secretos_jugadores">
                 <img className="secreto_jugadores" src="src/assets/cartas/05.png" />

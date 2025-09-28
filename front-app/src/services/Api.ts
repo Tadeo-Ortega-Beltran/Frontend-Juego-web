@@ -1,20 +1,20 @@
 let API_URL = "http://localhost:8000";
 
-async function getData(endpoint : string) {
+async function getData(endpoint: any) {
   const response = await fetch(`${API_URL}/${endpoint}`, {
     method: "GET",
     headers: {
-        "Content-Type": "application/json",
+        "Content-Type": "aplication/json",
     },
   });
   if (!response.ok) {
     throw new Error("Network response was not ok");
-  } 
+  }
   const data = await response.json();
   return data;
 }
 
-async function postData(endpoint : string, payload : any) {
+async function postData(endpoint: any, payload: any) {
   const response = await fetch(`${API_URL}/${endpoint}`, {
     method: "POST",
     headers: {
@@ -29,7 +29,8 @@ async function postData(endpoint : string, payload : any) {
   return data;
 }
 
-async function putData(endpoint : string, payload : any) {
+
+async function putData(endpoint: any, payload: any) {
   const response = await fetch(`${API_URL}/${endpoint}`, {
     method: "PUT",
     headers: {

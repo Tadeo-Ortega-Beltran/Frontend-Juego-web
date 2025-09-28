@@ -1,21 +1,21 @@
 import { useState, useEffect } from 'react';
 import { connectWebSocket, on, off } from '../services/Websocket';
+import type { Card, Secret } from './InterfazPartida';
 import './PanelJugador.css';
 
 
 
-function PanelJugador({
-  miTurno,
-  myCards,
-  mySecrets
-}: {
+function PanelJugador({ miTurno, myCards, mySecrets}: {
   miTurno: boolean;
-  myCards: string[];
-  mySecrets: string[];
+  myCards: Card[];
+  mySecrets: Secret[];
 }) {
 
     const [descarteCompleto, setDescarteCompleto] = useState(false);
-    const tieneAsesinoComplice = mySecrets.includes("03") || mySecrets.includes("04");
+    
+    const tieneAsesinoComplice = mySecrets.some(
+    secret => secret.secret_id === 3 || secret.secret_id === 4
+    );
 
     // aca iria la escucha del WS para ver las siguientes cosas
         // si es mi turno
@@ -23,34 +23,38 @@ function PanelJugador({
         
     return (
         <div id="panel">
-            <div id="turno_holder">
-                {miTurno && <div id="controles">
-                    <div id="aviso_turno"><p>ES TU TURNO:</p></div>
-                    {!descarteCompleto! && <button>DESCARTAR</button>}
-                    {descarteCompleto &&<button id="boton_terminar_turno">TERMINAR TURNO</button>}
-                </div>}
+        <div id="turno_holder">
+        {miTurno && (
+            <div id="controles">
+            <div id="aviso_turno">
+                <p>ES TU TURNO:</p>
             </div>
-            <div id="cartas_mano">
-            {myCards.map(id => (
-                <img
-                key={id}
-                className={`carta_mano${miTurno ? " carta_mano_mi_turno" : ""}`}
-                src={`src/assets/cartas/${id}.png`}
-                alt={`Carta ${id}`}
-                />
-            ))}
+            {!descarteCompleto && <button>DESCARTAR</button>}
+            {descarteCompleto && <button id="boton_terminar_turno">TERMINAR TURNO</button>}
             </div>
-            <div id="secretos">
-            {mySecrets.map(id => (
-                <img
-                key={id}
-                src={`src/assets/cartas/${id}.png`}
-                alt={`Secreto ${id}`}
-                className={`carta_secreto${id === '03' || id === '04' ? ' asesino_complice' : ''}`}
-                />
-            ))}
-            </div>
+        )}
         </div>
+        <div id="cartas_mano">
+        {myCards.map(card => (
+            <img
+            key={card.card_id}
+            className={`carta_mano${miTurno ? " carta_mano_mi_turno" : ""}`}
+            src={`src/assets/cartas/${card.card_id}.png`}
+            alt={`Carta ${card.card_id}`}
+            />
+        ))}
+        </div>
+        <div id="secretos">
+        {mySecrets.map(secret => (
+            <img
+            key={secret.secret_id}
+            src={`src/assets/cartas/${secret.secret_id}.png`}
+            alt={`Secreto ${secret.secret_id}`}
+            className={`carta_secreto${secret.secret_id === 3 || secret.secret_id === 4 ? " asesino_complice" : ""}`}
+            />
+        ))}
+        </div>
+    </div>
     )
 }
 

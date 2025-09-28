@@ -32,7 +32,7 @@ function App() {
   const screenRender = () => {  
     switch(screen) {
       case "interfaz_partida":
-        return <InterfazPartida setScreen={setScreen} />
+        return <InterfazPartida setScreen={setScreen} gameId={gameId} player={player}/>
     }
   };
 
