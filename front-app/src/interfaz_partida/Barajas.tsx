@@ -3,9 +3,8 @@ import { connectWebSocket, on, off } from '../services/Websocket';
 import './Barajas.css';
 
 
-
 function Barajas() {
-    // MOCKING DE TODAS LA DATA NECESARIA ---------------
+
     const [ultimaCarta, setUltimaCarta] = useState(1);
 
     useEffect(() => {

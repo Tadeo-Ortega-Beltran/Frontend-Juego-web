@@ -83,8 +83,7 @@ function InterfazPartida( { setScreen, gameId, player }: { setScreen: (screen: s
     <div id='main'>
       <Jugadores players={players} myPlayerID={myPlayerID} asesino={asesino} complice={complice} primerTurno={primerTurno}/> {/* TO DO: 1) implementar caso vista "yo asesino/complice" => ver al otro */}
       <Barajas/>
-      <PanelJugador myPlayerID={myPlayerID} miTurno={miTurno} setMiTurno={setMiTurno} myCards={myCards} setMyCards={setMyCards} mySecrets={mySecrets} setMySecrets={setMySecrets}
-/>
+      <PanelJugador myPlayerID={myPlayerID} miTurno={miTurno} setMiTurno={setMiTurno} myCards={myCards} setMyCards={setMyCards} mySecrets={mySecrets} setMySecrets={setMySecrets}/>
     </div>
   )
 }
