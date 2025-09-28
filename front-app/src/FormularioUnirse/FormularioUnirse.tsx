@@ -40,24 +40,31 @@ const FormularioUnirse: React.FC = ({wsId, gameId, setPlayer, setScreen}) => {
     e.preventDefault();
     setCargado(true);
 
+    const avatarFinal = avatarSeleccionado;
     try {
         const player = {
                 player_id: idJugador,
                 game_id: idGame,
                 name: nombre,
                 birthday: fechaNacimiento ? fechaNacimiento.toISOString().split('T')[0] : null,
-                avatar: avatarSeleccionado,
+                avatar: avatarFinal,
                 murderer: asesino,
+                accomplice: false,
             }
         const respuesta_unirse = await Api.postData(`unirse_partida/${gameId}/${wsId}`, player );
-        setPlayer(respuesta_unirse.player);
+        let playerSet = {
+                player_id: respuesta_unirse.player_id,
+                name: respuesta_unirse.player_name,
+                avatar: respuesta_unirse.avatar,
+        }
+        setPlayer(playerSet);
         setScreen('lobby');
         setMostrarFormulario(false);
         limpiarFormulario();
         
     } catch (error) {
         console.error('Error:', error);
-        alert('Error al crear partida');
+        alert('Error al unirse a partida');
     } finally {
         setCargado(false);
     }
