@@ -6,9 +6,23 @@ import './Barajas.css';
 
 function Barajas() {
     // MOCKING DE TODAS LA DATA NECESARIA ---------------
-    const [ultimaCarta, setUltimaCarta] = useState('01');
+    const [ultimaCarta, setUltimaCarta] = useState(1);
 
-    // aca iria la escucha del WS para actualizar la ultima carta
+    useEffect(() => {
+    // Handler para el evento jugador_descarta
+    const handleJugadorDescarta = (payload: any) => {
+        if (payload.deck_d && payload.deck_d.length > 0) {
+        const ultimaCarta = payload.deck_d[payload.deck_d.length - 1];
+        setUltimaCarta(ultimaCarta);
+        }
+    };
+    // Suscribirse al evento
+    on("jugador_descarta", handleJugadorDescarta);
+    // Cleanup al desmontar
+    return () => {
+        off("jugador_descarta", handleJugadorDescarta);
+    };
+    }, [setUltimaCarta]);
     
     return (
         <div id="barajas">

@@ -5,9 +5,6 @@ import './Jugadores.css';
 
 const MAX_PLAYERS = 6;
 
-// TO DO: 1) implementar caso vista "yo asesino/complice" => ver al otro , 2) probar conexiones
-
-
 // COMPONENTE JUGADORES
 function Jugadores({
   players,

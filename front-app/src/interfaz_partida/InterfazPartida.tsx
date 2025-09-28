@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { connectWebSocket, on, off } from '../services/Websocket';
+import { on, off } from '../services/Websocket';
 import Api from "../services/Api";
 import Jugadores from "./Jugadores";
 import Barajas from "./Barajas";
@@ -42,7 +42,10 @@ function InterfazPartida( { setScreen, gameId, player }: { setScreen: (screen: s
             const data = await Api.getData(`partida/${gameId}/iniciada`);
             console.log("data partida iniciada:", data);
             setPlayers(data.players);
-            setPrimerTurno(data.turno);
+            const player = players.find(p => p.player_id === data.turno);
+            if (player) {
+              setPrimerTurno(player.player_name);
+            }
             setMyCards((players.find(player => player.player_name === myPlayerID) || {}).player_cards || []);
             setMySecrets((players.find(player => player.player_name === myPlayerID) || {}).player_secrets || []);
             setMiTurno(data.turno === myPlayerID);
@@ -64,6 +67,8 @@ function InterfazPartida( { setScreen, gameId, player }: { setScreen: (screen: s
   // HANDLER DE FINALIZACION PARTIDA
 
   useEffect(() => {
+    getDataPartida();
+
     // Handler para el evento partida_termino
     const handlePartidaTermino = (payload: any) => {
       setScreen("victory");
