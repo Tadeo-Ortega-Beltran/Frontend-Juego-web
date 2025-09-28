@@ -37,13 +37,23 @@ function GameList ( {setScreen, setGameId} ) {
             // agregar nueva paritda
             setGames((prev) => [...prev, datos]);
         }
-        // Escuchar websocket
-        on("partida_creada",handleMessage);
 
-        //setGames(partidas);
+        const handleUnirse = (datos) => {
+            setGames((prev) =>
+                prev.map((game) =>
+                    game.game_id === datos.game_id
+                    ? { ...game, cant_players: datos.player_count }
+                    : game
+                )
+            );
+        }
+        // Escuchar websocket
+        on("partida_creada", handleMessage);
+        on("jugador_entro_lista", handleUnirse);
 
         return () => {
             off("partida_creada", handleMessage);
+            off("jugador_entro_lista", handleUnirse);
         }
     }, []);
 

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import Homepage from './Homepage/Homepage'
 import FormularioCrearPartida from './FormularioCrearPartida/FormularioCrearPartida'
+import Lobby from './Lobby/Lobby';
 import FormularioUnirse from './FormularioUnirse/FormularioUnirse'
 import { connectWebSocket, on, off } from "./services/Websocket";
 import './App.css'
@@ -10,7 +11,6 @@ interface Player {
   name: string
   avatar: string
 }
-
 
 function App() {
   const [screen, setScreen] = useState("homepage");
@@ -52,7 +52,9 @@ function App() {
         return <Homepage setScreen={setScreen} setGameId={setGameId}/>
 
       case "form_create_game":
-        return <FormularioCrearPartida wsId = {wsId} setGameId={setGameId} setPlayer={setPlayer}/>
+        return <FormularioCrearPartida wsId = {wsId} setGameId={setGameId} setPlayer={setPlayer} setScreen={setScreen} />
+      case "lobby":
+        return <Lobby player={player} gameId={gameId} setScreen={setScreen} />
       case "form_unirse_partida":
         return <FormularioUnirse wsId = {wsId} setPlayer={setPlayer} gameId={gameId} setScreen={setScreen}/>
     }

@@ -8,7 +8,7 @@ import tommy from '../assets/avatar/tommyberesford.png'
 import brent from '../assets/avatar/brent.png'
 import satter from '../assets/avatar/satterthwaite.png'
 
-const FormularioCrearPartida: React.FC = ( { wsId, setGameId, setPlayer } ) => {
+const FormularioCrearPartida: React.FC = ( { wsId, setScreen, setGameId, setPlayer } ) => {
     const [mostrarFormulario, setMostrarFormulario] = useState<boolean>(true);
     const [nombre, setNombre] = useState<string>('');
     const [fechaNacimiento, setFechaNacimiento] = useState<Date | null>(null);
@@ -32,7 +32,7 @@ const FormularioCrearPartida: React.FC = ( { wsId, setGameId, setPlayer } ) => {
     setFechaNacimiento(null);
     setMinJugadores(2);
     setMaxJugadores(6);
-    setAvatarSeleccionado(poirot);
+    setAvatarSeleccionado('');
     };
 
     const handleFechaChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -42,12 +42,15 @@ const FormularioCrearPartida: React.FC = ( { wsId, setGameId, setPlayer } ) => {
 
     const seleccionarAvatar = (avatarUrl: string) => {
         setAvatarSeleccionado(avatarUrl);
+        console.log("avatar:", avatarSeleccionado);
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setCargado(true);
-
+    
+    const avatarFinal = avatarSeleccionado;
+    console.log("avatar final:", avatarFinal);
     try {
         const datosPartida = {
             
@@ -65,12 +68,13 @@ const FormularioCrearPartida: React.FC = ( { wsId, setGameId, setPlayer } ) => {
                 game_id: idGame,
                 name: nombre,
                 birthday: fechaNacimiento ? fechaNacimiento.toISOString().split('T')[0] : null,
-                avatar: avatarSeleccionado,
+                avatar: avatarFinal,
                 murderer: asesino,
             }
             
         };
         const respuesta_partida = await Api.postData(`crear_partida/${wsId}`, datosPartida );
+        console.log("respuesta:", respuesta_partida);
         setGameId(respuesta_partida.game_id);
         const player_object = {
             player_id: respuesta_partida.player_id,
@@ -87,6 +91,7 @@ const FormularioCrearPartida: React.FC = ( { wsId, setGameId, setPlayer } ) => {
     } finally {
         setCargado(false);
     }
+    setScreen("lobby");
   };
 
 
