@@ -11,7 +11,7 @@ interface Game {
     min_players: number;
 }
 
-function GameList ( {setScreen} ) {
+function GameList ( {setScreen, setGameId} ) {
 
     const [games, setGames] = useState<Game[]>([]);
 
@@ -57,7 +57,8 @@ function GameList ( {setScreen} ) {
         }
     }, []);
 
-    const joinGame = (gameId) => {
+    const joinGame = (gameID) => {
+        setGameId(gameID);
         // console.log(`Unirse a la partida con id: ${gameId}`);
         setScreen("form_unirse_partida")
     };

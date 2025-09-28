@@ -14,7 +14,7 @@ const FormularioCrearPartida: React.FC = ( { wsId, setScreen, setGameId, setPlay
     const [fechaNacimiento, setFechaNacimiento] = useState<Date | null>(null);
     const [minJugadores, setMinJugadores] = useState<number>(2);
     const [maxJugadores, setMaxJugadores] = useState<number>(6);
-    const [avatarSeleccionado, setAvatarSeleccionado] = useState<string>('images/avatar1.png');
+    const [avatarSeleccionado, setAvatarSeleccionado] = useState<string>(poirot);
     const [cargado, setCargado] = useState<boolean>(false);
     const [idJugador, setIdJugador] = useState<number>(0);
     const [idGame, setIdGame] = useState<number>(0);
@@ -22,6 +22,7 @@ const FormularioCrearPartida: React.FC = ( { wsId, setScreen, setGameId, setPlay
     const [cantJugadores, setCantJugadores] = useState<number>(0);
     const [estado, setEstado] = useState<string>('waiting');
     const [idHost, setIdHost] = useState<number>(0);
+    const [idTurno, setIdTurno] = useState<number>(0);
 
     const avatares = [poirot, marple, quin, tommy, brent, satter]
 
@@ -59,7 +60,8 @@ const FormularioCrearPartida: React.FC = ( { wsId, setScreen, setGameId, setPlay
                 state: estado,
                 max_players: maxJugadores,
                 min_players: minJugadores,
-                host_id: idHost
+                host_id: idHost,
+                turn_player_id: idTurno
             },
             player : {
                 player_id: idJugador,
@@ -99,7 +101,7 @@ const FormularioCrearPartida: React.FC = ( { wsId, setScreen, setGameId, setPlay
             <div className="modal">
                 <div className="modal-content">
                     <h2 className='titulo'>Crear Partida</h2>
-                    <form onSubmit={handleSubmit}>
+                    <form data-testid="form-partida" onSubmit={handleSubmit}>
 
                         <div className='campo-formulario'>
                             <label>
