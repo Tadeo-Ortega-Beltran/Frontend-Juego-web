@@ -49,13 +49,14 @@ function Lobby({player, gameId, setScreen}) {
         });
 
         const handleIniciar = ((data) => {
-            setScreen("partida_iniciada");
+            console.log("iniciarrrr");
+            setScreen("interfaz_partida");
         })
 
-        on("jugador_entro", handleJugadorSeUnio);
+        on("jugador_entro_lobby", handleJugadorSeUnio);
         on("partida_empieza", handleIniciar);
         return () => {
-            off("jugador_entro", handleJugadorSeUnio);
+            off("jugador_entro_lobby", handleJugadorSeUnio);
             off("partida_empieza", handleIniciar);
         }
     }, []);
@@ -80,7 +81,7 @@ function Lobby({player, gameId, setScreen}) {
                         </div>
                     ))}
                 </div>
-                <h2 className="lobby_info"> Jugadores Conentados: {players.length}/{max} </h2>
+                <h2 className="lobby_info"> Jugadores Conectados: {players.length}/{max} </h2>
                 <h2> Minimo de Jugadores: {min} </h2>
                 { player.player_id == hostId ? (
                     <button className="iniciar_partida_btn" onClick={() => iniciarPartida()}> Iniciar Partida </button>
