@@ -6,14 +6,17 @@ import { describe, expect, it, vi } from 'vitest'
 
 
 vi.mock('../services/Api', () => ({
-  default: { postData: vi.fn() }
+  default: { postData: vi.fn().mockResolvedValue({ game_id: 1 }) }
 }))
 
 describe('FormularioCrearPartida', () => {
-  const wsId = 'abc123'
+  const wsId = 'abc123';
+  const mockSetGameId = vi.fn();
+  const mockSetPlayer = vi.fn();
+  window.alert = vi.fn()
 
   it('envía los datos correctos al crear una partida', async () => {
-    render(<FormularioCrearPartida wsId={wsId} />)
+    render(<FormularioCrearPartida wsId={wsId} setGameId={mockSetGameId} setPlayer={mockSetPlayer} />)
 
     fireEvent.change(screen.getByLabelText(/nombre/i), { target: { value: 'Juan' } })
     fireEvent.change(screen.getByLabelText(/fecha de nacimiento/i), { target: { value: '2000-01-01' } })

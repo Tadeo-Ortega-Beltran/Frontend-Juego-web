@@ -17,18 +17,15 @@ describe('FormularioUnirse', () => {
     const mockSetScreen = vi.fn()
 
     const mockResponse = {
-      player: {
-        player_id: 99,
-        name: 'Juan',
-        avatar: '/avatar/marple.png'
-      },
-      game: {
-        game_id: gameId,
-        cant_players: 3,
-        max_players: 5,
-        min_players: 2,
-        host_id: 1
-      }
+    
+      player_id: 99,
+      player_name: 'Juan',
+      avatar: '/avatar/marple.png',
+      game_id: gameId,
+      cant_players: 3,
+      max_players: 5,
+      min_players: 2,
+      host_id: 1
     }
     ;(Api.postData as any).mockResolvedValueOnce(mockResponse)
 
@@ -57,7 +54,11 @@ describe('FormularioUnirse', () => {
       expect(payload.name).toBe('Juan')
       expect(payload.avatar).toContain('.png')
 
-      expect(mockSetPlayer).toHaveBeenCalledWith(mockResponse.player)
+      expect(mockSetPlayer).toHaveBeenCalledWith({
+        player_id: 99,
+        name: 'Juan',
+        avatar: '/avatar/marple.png'
+      })
       expect(mockSetScreen).toHaveBeenCalledWith('lobby')
     })
   })
