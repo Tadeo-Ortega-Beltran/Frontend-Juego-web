@@ -1,10 +1,9 @@
 import { useState, useEffect } from 'react'
-import { connectWebSocket, on, off } from "./services/Websocket";
 import Homepage from './Homepage/Homepage'
 import FormularioCrearPartida from './FormularioCrearPartida/FormularioCrearPartida'
 import Lobby from './Lobby/Lobby';
 import FormularioUnirse from './FormularioUnirse/FormularioUnirse'
-import InterfazPartida from './interfaz_partida/InterfazPartida'
+import { connectWebSocket, on, off } from "./services/Websocket";
 import './App.css'
 
 interface Player {
@@ -16,7 +15,7 @@ interface Player {
 function App() {
   const [screen, setScreen] = useState("homepage");
   const [wsId, setWsId] = useState<string | null>(null);
-  const [gameId, setGameId] = useState<number>(0);
+  const [gameId, setGameId] = useState<number | null>(null);
   const [player, setPlayer] = useState<Player | null>(null);
 
   useEffect(() => {
@@ -51,14 +50,13 @@ function App() {
     switch(screen) {
       case "homepage":
         return <Homepage setScreen={setScreen} setGameId={setGameId}/>
+
       case "form_create_game":
         return <FormularioCrearPartida wsId = {wsId} setGameId={setGameId} setPlayer={setPlayer} setScreen={setScreen} />
       case "lobby":
         return <Lobby player={player} gameId={gameId} setScreen={setScreen} />
       case "form_unirse_partida":
         return <FormularioUnirse wsId = {wsId} setPlayer={setPlayer} gameId={gameId} setScreen={setScreen}/>
-      case "interfaz_partida":
-        return <InterfazPartida setScreen={setScreen} gameId={gameId} player={player}/>
     }
   };
 
