@@ -80,8 +80,8 @@ function PanelJugador({
             <img
             key={card.card_id}
             className={`carta_mano${miTurno ? " carta_mano_mi_turno" : ""}`}
-            src={`/cartas/${card.card_id}.png`}
-            alt={`Carta ${card.card_id}`}
+            src={`/cartas/${card.description}.png`}
+            alt={`Carta ${card.description}`}
             />
         ))}
         </div>
@@ -89,8 +89,8 @@ function PanelJugador({
         {mySecrets.map(secret => (
             <img
             key={secret.secret_id}
-            src={`/cartas/${secret.secret_id}.png`}
-            alt={`Secreto ${secret.secret_id}`}
+            src={`/cartas/${secret.description}.png`}
+            alt={`Secreto ${secret.description}`}
             className={`carta_secreto${secret.secret_id === 3 || secret.secret_id === 4 ? " asesino_complice" : ""}`}
             />
         ))}
