@@ -31,11 +31,8 @@ function Homepage( {setScreen, setGameId} ) {
             Crear partida
         </button>
 
-        <div className="list_container">
-            <h2 className="title_list">Partidas</h2>
-            {/* Componente GameList */}
-            <GameList setScreen={setScreen} setGameId={setGameId}/>
-        </div>
+        {/* Componente GameList */}
+        <GameList setScreen={setScreen} setGameId={setGameId}/>
     </div>
   );
 }

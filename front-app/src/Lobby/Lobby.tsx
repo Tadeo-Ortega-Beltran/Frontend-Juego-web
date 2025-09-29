@@ -14,7 +14,7 @@ function Lobby({player, gameId, setScreen}) {
     const getGame = async () => {
         try{
             const data = await Api.getData(`partida/${gameId}/lobby`);
-            console.log("data lobby:", data);
+            // console.log("data lobby:", data);
             setPlayers(data.players);
             setMax(data.max_players);
             setMin(data.min_players);
@@ -37,8 +37,6 @@ function Lobby({player, gameId, setScreen}) {
         // setPlayers([player]);
         getGame();
 
-        console.log("player:",player);
-
         const handleJugadorSeUnio = ((data) => {
             let data_player = {
                 player_id: data.player_id,
@@ -49,7 +47,7 @@ function Lobby({player, gameId, setScreen}) {
         });
 
         const handleIniciar = ((data) => {
-            console.log("iniciarrrr");
+            // console.log("iniciarrrr");
             setScreen("interfaz_partida");
         })
 
@@ -84,7 +82,11 @@ function Lobby({player, gameId, setScreen}) {
                 <h2 className="lobby_info"> Jugadores Conectados: {players.length}/{max} </h2>
                 <h2> Minimo de Jugadores: {min} </h2>
                 { player.player_id == hostId ? (
-                    <button className="iniciar_partida_btn" onClick={() => iniciarPartida()}> Iniciar Partida </button>
+                    <button className="iniciar_partida_btn" 
+                            onClick={() => iniciarPartida()} 
+                            disabled={players.length < min}> 
+                        Iniciar Partida 
+                    </button>
                   ) : (
                     <p> Espera a que el host inicie la partida...</p>
                   )  

@@ -92,3 +92,9 @@
   transform: scale(1.05);
   border: 0.3vh solid white;
 }
+
+.iniciar_partida_btn:disabled {
+  background-color: #702222;
+  cursor: not-allowed;
+  opacity: 0.7;
+}

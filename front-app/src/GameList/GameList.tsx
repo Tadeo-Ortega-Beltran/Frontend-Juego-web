@@ -65,9 +65,12 @@ function GameList ( {setScreen, setGameId} ) {
 
     return (
         <div className="listgame_container">
+            <h2 className="tittle_list">Partidas</h2>
             {games.length === 0 && <p className="notGames">No hay partidas disponibles</p>}
             <div className="game_buttons">
-                {games.map((game) => (
+                {games
+                .filter((game) => game.cant_players < game.max_players)
+                .map((game) => (
                 <button
                     key={game.game_id}
                     onClick={() => joinGame(game.game_id)}
