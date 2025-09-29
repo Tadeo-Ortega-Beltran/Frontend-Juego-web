@@ -91,7 +91,7 @@ function PanelJugador({
             key={secret.secret_id}
             src={`/cartas/${secret.description}.png`}
             alt={`Secreto ${secret.description}`}
-            className={`carta_secreto${secret.secret_id === 3 || secret.secret_id === 4 ? " asesino_complice" : ""}`}
+            className={`carta_secreto${[3, 4].includes(Number(secret.description)) ? " asesino_complice" : ""}`}
             />
         ))}
         </div>
