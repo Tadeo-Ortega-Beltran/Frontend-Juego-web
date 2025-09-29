@@ -54,6 +54,7 @@ function Jugadores({
         <div
           key={player ? player.player_name : `empty_${i}`}
           id={`player_${i}`}
+          data-testid={`player-slot-${i}`}
           className={
             `jugador` +
             (player ? "" : " jugador-vacio") +

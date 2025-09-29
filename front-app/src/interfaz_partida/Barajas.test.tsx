@@ -1,6 +1,12 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, act, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import Barajas from "./Barajas.tsx";
+
+/*El test verifica:
+    Renderizado inicial de contenedor e imágenes.
+    Que la carta cambia al recibir el evento correcto.
+    Que la carta no cambia ante eventos vacíos o sin datos.
+*/
 
 // Mock básico para el sistema de eventos Websocket
 const handlers: Record<string, Function[]> = {};
@@ -28,38 +34,46 @@ describe("Barajas", () => {
     render(<Barajas />);
     expect(document.getElementById("barajas")).toBeInTheDocument();
 
-    const draw = screen.getByRole("img", { hidden: true, name: "" });
+    // Usar getByAltText para identificar cada imagen
+    const draw = screen.getByAltText("mazo");
     expect(draw).toBeInTheDocument();
     expect(draw).toHaveAttribute("src", "src/assets/cartas/deck_izq.png");
 
-    const lastCard = document.getElementById("last_card");
+    const lastCard = screen.getByAltText("última carta");
     expect(lastCard).toBeInTheDocument();
-    expect(lastCard?.getAttribute("src")).toBe("src/assets/cartas/1.png");
+    expect(lastCard).toHaveAttribute("src", "src/assets/cartas/1.png");
   });
 
-  it("actualiza la carta cuando llega el evento jugador_descarta", () => {
+  it("actualiza la carta cuando llega el evento jugador_descarta", async () => {
     render(<Barajas />);
-    // Simular evento del Websocket
     const payload = { deck_d: [4, 9, 12] };
-    handlers["jugador_descarta"].forEach(h => h(payload));
 
-    const lastCard = document.getElementById("last_card");
-    expect(lastCard).toBeInTheDocument();
-    expect(lastCard?.getAttribute("src")).toBe("src/assets/cartas/12.png");
+    await act(async () => {
+      handlers["jugador_descarta"].forEach(h => h(payload));
+    });
+
+    await waitFor(() => {
+      const lastCard = screen.getByAltText("última carta");
+      expect(lastCard).toHaveAttribute("src", "src/assets/cartas/12.png");
+    });
   });
 
-  it("no cambia la carta si deck_d está vacío o no existe", () => {
+  it("no cambia la carta si deck_d está vacío o no existe", async () => {
     render(<Barajas />);
     // Evento con deck_d vacío
-    handlers["jugador_descarta"].forEach(h => h({ deck_d: [] }));
+    await act(async () => {
+      handlers["jugador_descarta"].forEach(h => h({ deck_d: [] }));
+    });
 
-    let lastCard = document.getElementById("last_card");
-    expect(lastCard?.getAttribute("src")).toBe("src/assets/cartas/1.png");
+    let lastCard = screen.getByAltText("última carta");
+    expect(lastCard).toHaveAttribute("src", "src/assets/cartas/1.png");
 
     // Evento sin deck_d
-    handlers["jugador_descarta"].forEach(h => h({}));
+    await act(async () => {
+      handlers["jugador_descarta"].forEach(h => h({}));
+    });
 
-    lastCard = document.getElementById("last_card");
-    expect(lastCard?.getAttribute("src")).toBe("src/assets/cartas/1.png");
+    lastCard = screen.getByAltText("última carta");
+    expect(lastCard).toHaveAttribute("src", "src/assets/cartas/1.png");
   });
 });

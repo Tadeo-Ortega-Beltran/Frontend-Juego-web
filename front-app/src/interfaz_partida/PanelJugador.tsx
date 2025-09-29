@@ -58,6 +58,7 @@ function PanelJugador({
     return () => {
         off("jugador_repone", handleJugadorRepone);
         off("jugador_descarto", handleJugadorDescarto);
+        off("cambio_de_turno", handleCambioDeTurno);
     };
     }, [myPlayerID, setMyCards, setDescarteCompleto]);
         
