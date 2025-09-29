@@ -17,26 +17,29 @@ function Jugadores({
   myPlayerID: string;
   asesino: string;
   complice: string;
-  primerTurno: string;
+  primerTurno: number | null;
 }) {
   
   // Completa el array con slots vacíos
-  
-  const slots: ({ player_name: string; player_avatar: string } | null)[] = [...players];
+  const slots: ({ player_name: string; player_avatar: string } & Partial<Player> | null)[] = [...players];
   while (slots.length < MAX_PLAYERS) {
     slots.push(null);
   }
 
   // ESCUCHO EL TURNO ACTUAL
-  const [turnoActual, setTurnoActual] = useState<string | null>(primerTurno);
+  const [turnoActual, setTurnoActual] = useState<number | null>(primerTurno);
+
+  useEffect(() => {
+  setTurnoActual(primerTurno);
+  }, [primerTurno]);
 
   useEffect(() => {
     connectWebSocket(); // Asegura la conexión
 
     // Listener para el evento "cambio_de_turno"
-    const handleCambioDeTurno = (payload: { game_id: string; player_id: string }) => {
-      if (payload && payload.player_id) {
-        setTurnoActual(payload.player_id);
+    const handleCambioDeTurno = (payload: { game_id: string; player_id: number }) => {
+      if (payload && payload.player_id !== undefined) {
+        setTurnoActual(Number(payload.player_id));
       }
     };
 
@@ -48,17 +51,18 @@ function Jugadores({
     };
   }, []);
 
+  
   return (
     <div id="jugadores" className="jugadores-grid">
       {slots.map((player, i) => (
         <div
-          key={player ? player.player_name : `empty_${i}`}
+          key={player ? `player_${player.player_name}_${i}` : `empty_${i}`}
           id={`player_${i}`}
           data-testid={`player-slot-${i}`}
           className={
             `jugador` +
             (player ? "" : " jugador-vacio") +
-            (player && player.player_name === turnoActual ? " jugador-turno" : "") +
+            (player && Number(player.player_id) === Number(turnoActual) ? " jugador-turno" : "") +
             (
               // Si miPlayerID es asesino o complice, marco a ambos (asesino y complice)
               (myPlayerID === asesino || myPlayerID === complice) && player && (player.player_name === asesino || player.player_name === complice)
@@ -72,15 +76,15 @@ function Jugadores({
               <div className="tag-y-avatar">
                 <img
                   className="jugador-avatar"
-                  src={`src/assets/avatar/${player.player_avatar}.png`}
+                  src={`${player.player_avatar}`}
                   alt={`Avatar de ${player.player_name}`}
                 />
                 <p className="jugador-nick">{player.player_name}</p>
               </div>
               <div className="secretos_jugadores">
-                <img className="secreto_jugadores" src="src/assets/cartas/05.png" />
-                <img className="secreto_jugadores" src="src/assets/cartas/05.png" />
-                <img className="secreto_jugadores" src="src/assets/cartas/05.png" />
+                <img className="secreto_jugadores" src='/cartas/5.png' />
+                <img className="secreto_jugadores" src='/cartas/5.png' />
+                <img className="secreto_jugadores" src='/cartas/5.png' />
               </div>
             </>
           )}

@@ -25,8 +25,8 @@ const mockPlayers: Player[] = [
     player_name: "Alice",
     player_avatar: "brent", // Uno de los avatares válidos
     player_secrets: [
-      { secret_id: 101, secret_type: 1, revelado: false },
-      { secret_id: 102, secret_type: 2, revelado: false },
+      { secret_id: 101, revelado: false },
+      { secret_id: 102, revelado: false },
     ],
     player_cards: [
       { card_id: 201 },
@@ -38,8 +38,8 @@ const mockPlayers: Player[] = [
     player_name: "Bob",
     player_avatar: "quin", // Otro avatar válido
     player_secrets: [
-      { secret_id: 103, secret_type: 1, revelado: false },
-      { secret_id: 104, secret_type: 2, revelado: true },
+      { secret_id: 103,  revelado: false },
+      { secret_id: 104,  revelado: true },
     ],
     player_cards: [
       { card_id: 203 },

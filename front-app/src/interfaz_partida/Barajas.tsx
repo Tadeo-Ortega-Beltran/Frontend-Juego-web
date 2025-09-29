@@ -25,8 +25,8 @@ function Barajas() {
     
     return (
         <div id="barajas">
-            <img id="draw" src="src/assets/cartas/deck_izq.png" alt="mazo"/>
-            <img id="last_card" src={`src/assets/cartas/${ultimaCarta}.png`} alt="última carta"/>
+            <img id="draw" src="/cartas/deck_izq.png" alt="mazo"/>
+            <img id="last_card" src={`/cartas/${ultimaCarta}.png`} alt="última carta"/>
         </div>
     )
 }

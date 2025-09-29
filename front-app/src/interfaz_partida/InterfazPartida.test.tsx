@@ -50,8 +50,8 @@ describe("InterfazPartida", () => {
       player_name: "Alice",
       player_avatar: "brent",
       player_secrets: [
-        { secret_id: 3, secret_type: 1, revelado: false },
-        { secret_id: 9, secret_type: 2, revelado: false }
+        { secret_id: 3, revelado: false },
+        { secret_id: 9, revelado: false }
       ],
       player_cards: [
         { card_id: 101 }
@@ -62,7 +62,7 @@ describe("InterfazPartida", () => {
       player_name: "Bob",
       player_avatar: "quin",
       player_secrets: [
-        { secret_id: 4, secret_type: 2, revelado: false },
+        { secret_id: 4, revelado: false },
       ],
       player_cards: [
         { card_id: 202 }
