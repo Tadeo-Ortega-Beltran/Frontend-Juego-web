@@ -13,10 +13,11 @@ describe('FormularioCrearPartida', () => {
   const wsId = 'abc123';
   const mockSetGameId = vi.fn();
   const mockSetPlayer = vi.fn();
+  const mockSetScreen = vi.fn();
   window.alert = vi.fn()
 
   it('envía los datos correctos al crear una partida', async () => {
-    render(<FormularioCrearPartida wsId={wsId} setGameId={mockSetGameId} setPlayer={mockSetPlayer} />)
+    render(<FormularioCrearPartida wsId={wsId} setGameId={mockSetGameId} setPlayer={mockSetPlayer} setScreen={mockSetScreen}/>)
 
     fireEvent.change(screen.getByLabelText(/nombre/i), { target: { value: 'Juan' } })
     fireEvent.change(screen.getByLabelText(/fecha de nacimiento/i), { target: { value: '2000-01-01' } })

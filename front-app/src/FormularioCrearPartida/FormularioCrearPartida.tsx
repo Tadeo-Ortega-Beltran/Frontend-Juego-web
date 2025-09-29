@@ -42,7 +42,7 @@ const FormularioCrearPartida: React.FC = ( { wsId, setScreen, setGameId, setPlay
 
     const seleccionarAvatar = (avatarUrl: string) => {
         setAvatarSeleccionado(avatarUrl);
-        console.log("avatar:", avatarSeleccionado);
+        // console.log("avatar:", avatarSeleccionado);
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -50,7 +50,7 @@ const FormularioCrearPartida: React.FC = ( { wsId, setScreen, setGameId, setPlay
     setCargado(true);
     
     const avatarFinal = avatarSeleccionado;
-    console.log("avatar final:", avatarFinal);
+    //console.log("avatar final:", avatarFinal);
     try {
         const datosPartida = {
             
@@ -74,7 +74,7 @@ const FormularioCrearPartida: React.FC = ( { wsId, setScreen, setGameId, setPlay
             
         };
         const respuesta_partida = await Api.postData(`crear_partida/${wsId}`, datosPartida );
-        console.log("respuesta:", respuesta_partida);
+        //console.log("respuesta:", respuesta_partida);
         setGameId(respuesta_partida.game_id);
         const player_object = {
             player_id: respuesta_partida.player_id,
