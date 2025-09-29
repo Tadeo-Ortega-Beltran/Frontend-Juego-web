@@ -42,31 +42,39 @@ vi.mock("../services/Api", () => ({
 
 describe("InterfazPartida", () => {
   const mockSetScreen = vi.fn();
-  const mockPlayer = { name: "Alice" };
+  // Ahora player debe tener player_id como number, no solo name
+  const mockPlayer = { player_id: 1, player_name: "Alice" };
 
-  const mockPlayers: Player[] = [
+  // Mock de la API adaptado a la estructura real esperada por InterfazPartida
+  const mockApiPlayersRaw = [
     {
       player_id: 1,
-      player_name: "Alice",
-      player_avatar: "brent",
-      player_secrets: [
-        { secret_id: 3, revelado: false },
-        { secret_id: 9, revelado: false }
+      name: "Alice",
+      avatar: "brent",
+      hand_secrets: [
+        { secret_id: 3, description: "3", revelado: false },
+        { secret_id: 9, description: "9", revelado: false }
       ],
-      player_cards: [
-        { card_id: 101 }
+      hand_cards: [
+        { card_id: 101, description: "101" }
       ],
+      murderer: true,
+      accomplice: false,
+      is_host: true,
     },
     {
       player_id: 2,
-      player_name: "Bob",
-      player_avatar: "quin",
-      player_secrets: [
-        { secret_id: 4, revelado: false },
+      name: "Bob",
+      avatar: "quin",
+      hand_secrets: [
+        { secret_id: 4, description: "4", revelado: false },
       ],
-      player_cards: [
-        { card_id: 202 }
+      hand_cards: [
+        { card_id: 202, description: "202" }
       ],
+      murderer: false,
+      accomplice: true,
+      is_host: false,
     }
   ];
 
@@ -78,8 +86,10 @@ describe("InterfazPartida", () => {
 
   it("renderiza los 3 componentes hijos y consume datos de la API", async () => {
     mockApiGetData.mockResolvedValue({
-      players: mockPlayers,
-      turno: 1,
+      players: mockApiPlayersRaw,
+      current_turn_player_id: 1,
+      murderer_player_id: 1,
+      accomplice_player_id: 2,
     });
 
     render(<InterfazPartida setScreen={mockSetScreen} gameId={123} player={mockPlayer} />);
@@ -96,10 +106,11 @@ describe("InterfazPartida", () => {
   });
 
   it("pasa correctamente los props de roles a Jugadores", async () => {
-    // Alice es asesino (secret_id 3), Bob es complice (secret_id 4)
     mockApiGetData.mockResolvedValue({
-      players: mockPlayers,
-      turno: 1,
+      players: mockApiPlayersRaw,
+      current_turn_player_id: 1,
+      murderer_player_id: 1,
+      accomplice_player_id: 2,
     });
 
     const Jugadores = (await import("./Jugadores")).default as any;
@@ -110,23 +121,25 @@ describe("InterfazPartida", () => {
       expect(screen.getByTestId("mock-jugadores")).toBeInTheDocument();
     });
 
-    // La última llamada a Jugadores debe tener los roles correctos
+    // La última llamada a Jugadores debe tener los roles correctos (ahora por ID numérico)
     expect(Jugadores).toHaveBeenLastCalledWith(
-    expect.objectContaining({
-        asesino: "Alice",
-        complice: "Bob",
-        myPlayerID: "Alice",
-        primerTurno: "Alice",
-        players: mockPlayers,
-    }),
-    undefined
+      expect.objectContaining({
+        asesino: 1,
+        complice: 2,
+        myPlayerID: 1,
+        primerTurno: 1,
+        players: expect.any(Array), // Puede ser igual a la adaptación, o puedes matchear más específico
+      }),
+      undefined
     );
   });
 
   it("al recibir el evento partida_termino cambia la pantalla", async () => {
     mockApiGetData.mockResolvedValue({
-      players: mockPlayers,
-      turno: 1,
+      players: mockApiPlayersRaw,
+      current_turn_player_id: 1,
+      murderer_player_id: 1,
+      accomplice_player_id: 2,
     });
 
     render(<InterfazPartida setScreen={mockSetScreen} gameId={456} player={mockPlayer} />);

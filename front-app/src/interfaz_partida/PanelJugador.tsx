@@ -13,7 +13,7 @@ function PanelJugador({
   mySecrets,
   setMySecrets,
 }: {
-  myPlayerID: string;
+  myPlayerID: number;
   miTurno: boolean;
   setMiTurno: React.Dispatch<React.SetStateAction<boolean>>;
   myCards: Card[];

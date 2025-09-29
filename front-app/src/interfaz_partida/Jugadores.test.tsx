@@ -1,6 +1,6 @@
 import { render, screen, act } from "@testing-library/react";
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import type { Player, Secret, Card } from "./InterfazPartida";
+import type { Player } from "./InterfazPartida";
 import Jugadores from "./Jugadores";
 
 // Mock del sistema de eventos WebSocket
@@ -23,7 +23,7 @@ const mockPlayers: Player[] = [
   {
     player_id: 1,
     player_name: "Alice",
-    player_avatar: "brent", // Uno de los avatares válidos
+    player_avatar: "/cartas/alice.png", // ajusta a tu ruta real
     player_secrets: [
       { secret_id: 101, revelado: false },
       { secret_id: 102, revelado: false },
@@ -36,10 +36,10 @@ const mockPlayers: Player[] = [
   {
     player_id: 2,
     player_name: "Bob",
-    player_avatar: "quin", // Otro avatar válido
+    player_avatar: "/cartas/bob.png",
     player_secrets: [
-      { secret_id: 103,  revelado: false },
-      { secret_id: 104,  revelado: true },
+      { secret_id: 103, revelado: false },
+      { secret_id: 104, revelado: true },
     ],
     player_cards: [
       { card_id: 203 },
@@ -57,10 +57,10 @@ describe("Jugadores", () => {
     render(
       <Jugadores
         players={mockPlayers}
-        myPlayerID="Alice"
-        asesino="Eve"
-        complice="Bob"
-        primerTurno="Alice"
+        myPlayerID={1}
+        asesino={99}
+        complice={2}
+        primerTurno={1}
       />
     );
 
@@ -71,7 +71,6 @@ describe("Jugadores", () => {
 
     // 2 jugadores completos, 4 vacíos
     expect(screen.getAllByRole("img", { name: /Avatar de Alice|Avatar de Bob/ }).length).toBe(2);
-    expect(screen.getAllByRole("img", { name: /Avatar de/ }).length).toBe(2);
     expect(screen.getAllByRole("img", { name: /Avatar de/ }).length).toBe(2);
     expect(screen.getAllByText((content, node) => {
       return node?.className === "jugador-nick" && (content === "Alice" || content === "Bob")
@@ -89,10 +88,10 @@ describe("Jugadores", () => {
     render(
       <Jugadores
         players={mockPlayers}
-        myPlayerID="Alice"
-        asesino="Eve"
-        complice="Bob"
-        primerTurno="Alice"
+        myPlayerID={1}
+        asesino={99}
+        complice={2}
+        primerTurno={1}
       />
     );
     // Para cada jugador, debe haber 3 imágenes de secreto
@@ -101,9 +100,9 @@ describe("Jugadores", () => {
       // Buscar las cartas de secreto dentro del slot
       const secretos = slot.querySelectorAll("img.secreto_jugadores");
       expect(secretos.length).toBe(3);
-      // Opcional: verifica que el src sea el esperado
+      // Verifica que el src sea el esperado
       secretos.forEach(s =>
-        expect(s.getAttribute("src")).toBe("src/assets/cartas/05.png")
+        expect(s.getAttribute("src")).toBe("/cartas/5.png")
       );
     });
   });
@@ -112,10 +111,10 @@ describe("Jugadores", () => {
     render(
       <Jugadores
         players={mockPlayers}
-        myPlayerID="Alice"
-        asesino="Eve"
-        complice="Bob"
-        primerTurno="Alice"
+        myPlayerID={1}
+        asesino={99}
+        complice={2}
+        primerTurno={1}
       />
     );
     const aliceSlot = screen.getByTestId("player-slot-0");
@@ -128,10 +127,10 @@ describe("Jugadores", () => {
     render(
       <Jugadores
         players={mockPlayers}
-        myPlayerID="Alice"
-        asesino="Eve"
-        complice="Bob"
-        primerTurno="Alice"
+        myPlayerID={1}
+        asesino={99}
+        complice={2}
+        primerTurno={1}
       />
     );
     const aliceSlot = screen.getByTestId("player-slot-0");
@@ -140,7 +139,7 @@ describe("Jugadores", () => {
     expect(bobSlot.className).not.toContain("jugador-turno");
 
     act(() => {
-      handlers["cambio_de_turno"].forEach(h => h({ game_id: "1", player_id: "Bob" }));
+      handlers["cambio_de_turno"].forEach(h => h({ game_id: "1", player_id: 2 }));
     });
 
     expect(screen.getByTestId("player-slot-1").className).toContain("jugador-turno");
@@ -148,45 +147,45 @@ describe("Jugadores", () => {
   });
 
   it("si myPlayerID es asesino o complice, marca a ambos roles", () => {
-  const players: Player[] = [
-    {
-      player_id: 1,
-      player_name: "Alice",
-      player_avatar: "marple",
-      player_secrets: [],
-      player_cards: [],
-    },
-    {
-      player_id: 2,
-      player_name: "Eve",
-      player_avatar: "brent",
-      player_secrets: [],
-      player_cards: [],
-    },
-    {
-      player_id: 3,
-      player_name: "Bob",
-      player_avatar: "quin",
-      player_secrets: [],
-      player_cards: [],
-    },
-  ];
+    const players: Player[] = [
+      {
+        player_id: 1,
+        player_name: "Alice",
+        player_avatar: "/cartas/alice.png",
+        player_secrets: [],
+        player_cards: [],
+      },
+      {
+        player_id: 2,
+        player_name: "Eve",
+        player_avatar: "/cartas/eve.png",
+        player_secrets: [],
+        player_cards: [],
+      },
+      {
+        player_id: 3,
+        player_name: "Bob",
+        player_avatar: "/cartas/bob.png",
+        player_secrets: [],
+        player_cards: [],
+      },
+    ];
 
-  render(
-    <Jugadores
-      players={players}
-      myPlayerID="Eve"
-      asesino="Eve"
-      complice="Bob"
-      primerTurno="Eve"
-    />
-  );
-  const eveSlot = screen.getByTestId("player-slot-1");
-  const bobSlot = screen.getByTestId("player-slot-2");
-  expect(eveSlot.className).toContain("jugador_asesino_complice");
-  expect(bobSlot.className).toContain("jugador_asesino_complice");
-  // Alice no debe estar marcada
-  const aliceSlot = screen.getByTestId("player-slot-0");
-  expect(aliceSlot.className).not.toContain("jugador_asesino_complice");
-});
+    render(
+      <Jugadores
+        players={players}
+        myPlayerID={2}
+        asesino={2}
+        complice={3}
+        primerTurno={2}
+      />
+    );
+    const eveSlot = screen.getByTestId("player-slot-1");
+    const bobSlot = screen.getByTestId("player-slot-2");
+    expect(eveSlot.className).toContain("jugador_asesino_complice");
+    expect(bobSlot.className).toContain("jugador_asesino_complice");
+    // Alice no debe estar marcada
+    const aliceSlot = screen.getByTestId("player-slot-0");
+    expect(aliceSlot.className).not.toContain("jugador_asesino_complice");
+  });
 });

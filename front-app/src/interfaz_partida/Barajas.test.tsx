@@ -37,11 +37,11 @@ describe("Barajas", () => {
     // Usar getByAltText para identificar cada imagen
     const draw = screen.getByAltText("mazo");
     expect(draw).toBeInTheDocument();
-    expect(draw).toHaveAttribute("src", "src/assets/cartas/deck_izq.png");
+    expect(draw).toHaveAttribute("src", "/cartas/deck_izq.png");
 
     const lastCard = screen.getByAltText("última carta");
     expect(lastCard).toBeInTheDocument();
-    expect(lastCard).toHaveAttribute("src", "src/assets/cartas/1.png");
+    expect(lastCard).toHaveAttribute("src", "/cartas/1.png");
   });
 
   it("actualiza la carta cuando llega el evento jugador_descarta", async () => {
@@ -54,7 +54,7 @@ describe("Barajas", () => {
 
     await waitFor(() => {
       const lastCard = screen.getByAltText("última carta");
-      expect(lastCard).toHaveAttribute("src", "src/assets/cartas/12.png");
+      expect(lastCard).toHaveAttribute("src", "/cartas/12.png");
     });
   });
 
@@ -66,7 +66,7 @@ describe("Barajas", () => {
     });
 
     let lastCard = screen.getByAltText("última carta");
-    expect(lastCard).toHaveAttribute("src", "src/assets/cartas/1.png");
+    expect(lastCard).toHaveAttribute("src", "/cartas/1.png");
 
     // Evento sin deck_d
     await act(async () => {
@@ -74,6 +74,6 @@ describe("Barajas", () => {
     });
 
     lastCard = screen.getByAltText("última carta");
-    expect(lastCard).toHaveAttribute("src", "src/assets/cartas/1.png");
+    expect(lastCard).toHaveAttribute("src", "/cartas/1.png");
   });
 });

@@ -20,15 +20,16 @@ vi.mock("../services/Websocket", () => ({
 }));
 
 describe("PanelJugador", () => {
-  const myPlayerID = "10";
+  // myPlayerID es number, y las cartas/secretos tienen description
+  const myPlayerID = 10;
   const mockCards: Card[] = [
-    { card_id: 1 },
-    { card_id: 2 },
-    { card_id: 3 },
+    { card_id: 1, description: "1" },
+    { card_id: 2, description: "2" },
+    { card_id: 3, description: "3" },
   ];
   const mockSecrets: Secret[] = [
-    { secret_id: 3, secret_type: 1, revelado: false }, // asesino
-    { secret_id: 10, secret_type: 2, revelado: false },
+    { secret_id: 3, description: "3", revelado: false }, // asesino
+    { secret_id: 10, description: "10", revelado: false },
   ];
 
   let miTurno = true;
@@ -64,15 +65,15 @@ describe("PanelJugador", () => {
     expect(screen.getByText("ES TU TURNO:")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "DESCARTAR" })).toBeInTheDocument();
 
-    // Cartas de la mano
+    // Cartas de la mano (alt por description)
     mockCards.forEach(card => {
-      expect(screen.getByAltText(`Carta ${card.card_id}`)).toBeInTheDocument();
-      expect(screen.getByAltText(`Carta ${card.card_id}`)).toHaveClass("carta_mano carta_mano_mi_turno");
+      expect(screen.getByAltText(`Carta ${card.description}`)).toBeInTheDocument();
+      expect(screen.getByAltText(`Carta ${card.description}`)).toHaveClass("carta_mano carta_mano_mi_turno");
     });
 
-    // Secrets
+    // Secrets (alt por description)
     mockSecrets.forEach(secret => {
-      expect(screen.getByAltText(`Secreto ${secret.secret_id}`)).toBeInTheDocument();
+      expect(screen.getByAltText(`Secreto ${secret.description}`)).toBeInTheDocument();
     });
     // Secret especial asesino/complice
     expect(screen.getByAltText("Secreto 3")).toHaveClass("carta_secreto asesino_complice");
@@ -112,7 +113,7 @@ describe("PanelJugador", () => {
         setMySecrets={setMySecrets}
       />
     );
-    const nuevasCartas: Card[] = [{ card_id: 99 }];
+    const nuevasCartas: Card[] = [{ card_id: 99, description: "99" }];
     act(() => {
       handlers["jugador_repone"].forEach(h =>
         h({ player_id: myPlayerID, deck_r: nuevasCartas })
