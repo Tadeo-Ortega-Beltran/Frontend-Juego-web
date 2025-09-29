@@ -40,8 +40,8 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
   const [mySecrets, setMySecrets] = useState<Secret[]>([]);
   const [miTurno, setMiTurno] = useState<boolean>(false);
   const [primerTurno, setPrimerTurno] = useState<number | null>(null);
-  const [asesino, setAsesino] = useState<string>("");
-  const [complice, setComplice] = useState<string>("");
+  const [asesino, setAsesinoId] = useState<number | null>(null);
+  const [complice, setCompliceId] = useState<number | null>(null);
 
   // ADAPTADOR DE DATOS DEL BACKEND
   const adaptPlayers = (playersRaw: any[]): Player[] => playersRaw.map(p => ({
@@ -74,12 +74,8 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
       setMySecrets(me?.player_secrets ?? []);
       setMiTurno(data.current_turn_player_id === myPlayerID);
 
-      // Busca asesino y cómplice por flags booleanos, o por los id globales del response
-      const asesinoPlayer = adaptedPlayers.find(p => p.player_id === data.murderer_player_id);
-      const complicePlayer = adaptedPlayers.find(p => p.player_id === data.accomplice_player_id);
-
-      setAsesino(asesinoPlayer ? asesinoPlayer.player_name : "");
-      setComplice(complicePlayer ? complicePlayer.player_name : "");
+      setAsesinoId(data.murderer_player_id);
+      setCompliceId(data.accomplice_player_id);
 
     } catch (err) {
       console.log("error al traer datos partida iniciada:", err);

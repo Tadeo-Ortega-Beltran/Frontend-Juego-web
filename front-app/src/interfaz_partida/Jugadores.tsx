@@ -14,9 +14,9 @@ function Jugadores({
   primerTurno,
 }: {
   players: Player[];
-  myPlayerID: string;
-  asesino: string;
-  complice: string;
+  myPlayerID: number;
+  asesino: number | null ;
+  complice: number | null ;
   primerTurno: number | null;
 }) {
   
@@ -64,11 +64,12 @@ function Jugadores({
             (player ? "" : " jugador-vacio") +
             (player && Number(player.player_id) === Number(turnoActual) ? " jugador-turno" : "") +
             (
-              // Si miPlayerID es asesino o complice, marco a ambos (asesino y complice)
-              (myPlayerID === asesino || myPlayerID === complice) && player && (player.player_name === asesino || player.player_name === complice)
-                ? " jugador_asesino_complice"
-                : ""
+            // Si miPlayerID es asesino o complice, marco a ambos (asesino y complice)
+            (myPlayerID === asesino || myPlayerID === complice) && player && (player.player_id === asesino || player.player_id === complice)
+              ? " jugador_asesino_complice"
+              : ""
             )
+            
           }
         >
           {player && (
