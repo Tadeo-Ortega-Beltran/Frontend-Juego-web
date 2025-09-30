@@ -1,33 +1,70 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
+import { useState, useEffect } from 'react'
+import { connectWebSocket, on, off } from "./services/Websocket";
+import Homepage from './Homepage/Homepage'
+import FormularioCrearPartida from './FormularioCrearPartida/FormularioCrearPartida'
+import Lobby from './Lobby/Lobby';
+import FormularioUnirse from './FormularioUnirse/FormularioUnirse'
+import InterfazPartida from './interfaz_partida/InterfazPartida'
 import './App.css'
 
+interface Player {
+  player_id: number
+  name: string
+  avatar: string
+}
+
 function App() {
-  const [count, setCount] = useState(0)
+  const [screen, setScreen] = useState("homepage");
+  const [wsId, setWsId] = useState<string | null>(null);
+  const [gameId, setGameId] = useState<number>(0);
+  const [player, setPlayer] = useState<Player | null>(null);
+
+  useEffect(() => {
+    // 1. Conectar al WebSocket
+    connectWebSocket();
+    // 2. Handler que se ejecuta cuando llega el ws_id
+    const handleWsId = (datos: any) => {
+      if (datos?.ws_id) {
+        setTimeout(() => {
+          setWsId(datos.ws_id);
+        }, 1000);
+        console.log("🆔 ID WebSocket recibido ws_id:", wsId);
+      }
+    };
+
+    // 3. Escuchar el evento "ws_id" que manda el back
+    on("websocket id", handleWsId);
+
+    // 4. Limpieza al desmontar
+    return () => {
+      off("websocket id", handleWsId);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (wsId) {
+    console.log("Estado actualizado, wsId ahora es:", wsId);
+    }
+  }, [wsId]);
+
+  const screenRender = () => {  
+    switch(screen) {
+      case "homepage":
+        return <Homepage setScreen={setScreen} setGameId={setGameId}/>
+      case "form_create_game":
+        return <FormularioCrearPartida wsId = {wsId} setGameId={setGameId} setPlayer={setPlayer} setScreen={setScreen} />
+      case "lobby":
+        return <Lobby player={player} gameId={gameId} setScreen={setScreen} />
+      case "form_unirse_partida":
+        return <FormularioUnirse wsId = {wsId} setPlayer={setPlayer} gameId={gameId} setScreen={setScreen}/>
+      case "interfaz_partida":
+        return <InterfazPartida setScreen={setScreen} gameId={gameId} player={player}/>
+    }
+  };
 
   return (
     <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
+      <div className='App'>{screenRender()}</div>
     </>
   )
 }

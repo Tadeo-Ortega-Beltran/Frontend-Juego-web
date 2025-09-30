@@ -1,0 +1,100 @@
+.container_lobby_general {
+  width: 100vw;
+  height: 100vh;
+  background-color: #141414;
+  align-items: center;
+  justify-content: center;
+  display: flex;
+  flex-direction: column;
+}
+
+.container_lobby {
+  display: flex;
+  width: 70vw;
+  height: 70vh;
+  background-color: #ae3e2d;
+  border-radius: 1vw;
+  border: 0.5vh solid white;
+  flex-direction: column;
+  gap: 2vh;
+  align-items: center;
+}
+
+.player_container {
+  display: flex;
+  gap: 20px; /* espacio entre jugadores */
+  flex-wrap: wrap;
+  justify-content: center;
+  padding-top: 1vh;
+  background-color: #242424;
+  height: 20vh;
+  width: 90%;
+  margin-top: 5vh;
+  border-radius: 1vh;
+}
+
+.player_perfil {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background-color: #343434;
+  border-radius: 1vh;
+  height: 18.5vh;
+  width: 8vw;
+  padding-top: 0.4vh;
+}
+
+.avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%; /* círculo */
+  overflow: hidden;
+  border: 3px solid #4caf50; /* borde verde */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* para que la imagen se adapte */
+}
+
+.player_name {
+  margin-top: 8px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.lobby_tittle {
+  color: #f3e4ad;
+  font-family: 'Copperplate', 'Futura', sans-serif;
+  font-size: 6vh;
+}
+
+.lobby_info {
+  margin-top: 8vh;
+}
+
+.iniciar_partida_btn {
+  position: absolute;
+  width: 12vw;
+  height: 9vh;
+  transition: 0.5s;
+  margin-top: 58vh;
+  margin-left: 55vw;
+  font-size: 2.85vh;
+}
+
+.iniciar_partida_btn:hover {
+  background-color: #2d2d2d;
+  transform: scale(1.05);
+  border: 0.3vh solid white;
+}
+
+.iniciar_partida_btn:disabled {
+  background-color: #702222;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
