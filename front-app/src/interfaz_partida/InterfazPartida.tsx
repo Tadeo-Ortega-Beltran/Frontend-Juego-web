@@ -137,9 +137,6 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
         complice={complice} 
         primerTurno={primerTurno} />
       <Barajas />
-<<<<<<< HEAD
-      <PanelJugador gameId={gameId} myPlayerID={myPlayerID} miTurno={miTurno} setMiTurno={setMiTurno} myCards={myCards} setMyCards={setMyCards} mySecrets={mySecrets} setMySecrets={setMySecrets} />
-=======
       <PanelJugador 
         myPlayerID={myPlayerID} 
         miTurno={miTurno} 
@@ -148,7 +145,6 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
         setMyCards={setMyCards} 
         mySecrets={mySecrets} 
         setMySecrets={setMySecrets} />
->>>>>>> 475e57a (SCRUM-17: Addded handlers for "robar partida" event)
     </div>
   );
 }

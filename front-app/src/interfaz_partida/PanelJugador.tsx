@@ -14,6 +14,7 @@ function PanelJugador({
   setMyCards,
   mySecrets,
   setMySecrets,
+  onEndTurn,
 }: {
   gameId: number;
   myPlayerID: number;
@@ -23,6 +24,7 @@ function PanelJugador({
   setMyCards: React.Dispatch<React.SetStateAction<Card[]>>;
   mySecrets: Secret[];
   setMySecrets: React.Dispatch<React.SetStateAction<Secret[]>>;
+  onEndTurn: () => void;
 }){
 
     const [descarteCompleto, setDescarteCompleto] = useState(false);
@@ -107,7 +109,10 @@ function PanelJugador({
             {!descarteCompleto && (<button onClick={handleDescartar} disabled={selectedCards.length === 0}>
                                     DESCARTAR
                                   </button>)}
-            {descarteCompleto && <button id="boton_terminar_turno">TERMINAR TURNO</button>}
+            {descarteCompleto && (
+                <button id="boton_terminar_turno" onClick={onEndTurn}>
+                  TERMINAR TURNO
+                </button>)}
             </div>
         )}
         </div>
