@@ -91,8 +91,38 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
     const handlePartidaTermino = (payload: any) => {
       setScreen("victory");
     };
+
+    const handleRobarCarta = (payload: {
+      player_id: string;
+      game_id: string;
+      stolen_cards: Array<{
+      card_id: number;
+      game_id: number;
+      player_id?: string;
+      card_type: string;
+      description: string;
+      discarded: boolean;
+    }>; remaining: number; }) => {
+      if(payload.player_id === myPlayerID) {
+        setMyCards(prev => [
+          ...prev, 
+          ...payload.stolen_carts.map(c => ({
+            card_id: c.card_id,
+            card_type: c.card_type,
+            description: c.description,
+            discarded: c.discarded  
+          }))
+        ])
+      }
+    
+    }
+    
     on("partida_termino", handlePartidaTermino);
-    return () => off("partida_termino", handlePartidaTermino);
+    on("robar_cartas", handleRobarCarta);
+    return () => {
+      off("partida_termino", handlePartidaTermino);
+      off("robar_cartas", handleRobarCarta);
+    };
     // eslint-disable-next-line
   }, []);
 
@@ -100,9 +130,25 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
 
   return (
     <div id='main'>
-      <Jugadores players={players} myPlayerID={myPlayerID} asesino={asesino} complice={complice} primerTurno={primerTurno} />
+      <Jugadores 
+        players={players} 
+        myPlayerID={myPlayerID} 
+        asesino={asesino} 
+        complice={complice} 
+        primerTurno={primerTurno} />
       <Barajas />
+<<<<<<< HEAD
       <PanelJugador gameId={gameId} myPlayerID={myPlayerID} miTurno={miTurno} setMiTurno={setMiTurno} myCards={myCards} setMyCards={setMyCards} mySecrets={mySecrets} setMySecrets={setMySecrets} />
+=======
+      <PanelJugador 
+        myPlayerID={myPlayerID} 
+        miTurno={miTurno} 
+        setMiTurno={setMiTurno} 
+        myCards={myCards} 
+        setMyCards={setMyCards} 
+        mySecrets={mySecrets} 
+        setMySecrets={setMySecrets} />
+>>>>>>> 475e57a (SCRUM-17: Addded handlers for "robar partida" event)
     </div>
   );
 }
