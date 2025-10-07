@@ -102,7 +102,7 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
     <div id='main'>
       <Jugadores players={players} myPlayerID={myPlayerID} asesino={asesino} complice={complice} primerTurno={primerTurno} />
       <Barajas />
-      <PanelJugador myPlayerID={myPlayerID} miTurno={miTurno} setMiTurno={setMiTurno} myCards={myCards} setMyCards={setMyCards} mySecrets={mySecrets} setMySecrets={setMySecrets} />
+      <PanelJugador gameId={gameId} myPlayerID={myPlayerID} miTurno={miTurno} setMiTurno={setMiTurno} myCards={myCards} setMyCards={setMyCards} mySecrets={mySecrets} setMySecrets={setMySecrets} />
     </div>
   );
 }
