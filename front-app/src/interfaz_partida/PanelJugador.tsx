@@ -92,7 +92,7 @@ function PanelJugador({
         setDescarteCompleto(true);
 
         } catch (error) {
-        console.error("Error al descartar:", error);
+            console.error("Error al descartar:", error);
         }
     };
         

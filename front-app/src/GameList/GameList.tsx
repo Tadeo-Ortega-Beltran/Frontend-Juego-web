@@ -42,8 +42,7 @@ function GameList ( {setScreen, setGameId} ) {
             setGames((prev) =>
                 prev.map((game) =>
                     game.game_id === datos.game_id
-                    ? { ...game, cant_players: datos.player_count }
-                    : game
+                    ? { ...game, cant_players: datos.player_count } : game
                 )
             );
         }

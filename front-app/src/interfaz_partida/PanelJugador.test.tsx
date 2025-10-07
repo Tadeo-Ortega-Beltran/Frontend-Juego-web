@@ -193,32 +193,33 @@ describe("PanelJugador", () => {
       />
     );
 
-    // 1️⃣ Selecciona la primera carta
+    // Selecciona la primera carta
     const carta1 = screen.getByAltText("Carta 1");
-    await user.click(carta1);
-
-    // Debe tener la clase de seleccionada
+    await act(async () => {
+      await user.click(carta1);
+    });
+    // Debe tener la clase "carta_seleccionada"
     expect(carta1).toHaveClass("carta_seleccionada");
 
-    // 2️⃣ Click en DESCARTAR
+    // Click en DESCARTAR
     const botonDescartar = screen.getByRole("button", { name: "DESCARTAR" });
     await act(async () => {
       await user.click(botonDescartar);
     });
 
-    // 3️⃣ Verifica que se llamó al endpoint correcto
+    // Verifica que se llamó al endpoint correcto
     expect(putDataMock).toHaveBeenCalledWith("descartar", {
       player_id: myPlayerID,
       game_id: gameId,
       card_ids: [1],
     });
 
-    // 4️⃣ Verifica que se eliminaron las cartas localmente
+    // Verifica que se eliminaron las cartas localmente
     expect(setMyCards).toHaveBeenCalledWith(
       expect.not.arrayContaining([{ card_id: 1, description: "1" }])
     );
 
-    // 5️⃣ Verifica que limpió la selección y marcó descarteCompleto
+    // Verifica que limpió la selección y marcó descarteCompleto
     expect(screen.queryByRole("button", { name: "DESCARTAR" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "TERMINAR TURNO" })).toBeInTheDocument();
   });
