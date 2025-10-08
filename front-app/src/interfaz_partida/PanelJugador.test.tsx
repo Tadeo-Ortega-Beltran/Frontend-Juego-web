@@ -1,10 +1,20 @@
 import { render, screen, act } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { Card, Secret } from "./InterfazPartida";
 import PanelJugador from "./PanelJugador";
+import Api from "../services/Api";
 
 // Mock del sistema de eventos WebSocket
 const handlers: Record<string, Function[]> = {};
+
+// Mock de la API
+vi.mock("../services/Api", () => ({
+  __esModule: true,
+  default: {
+    putData: vi.fn(),
+  },
+}));
 
 vi.mock("../services/Websocket", () => ({
   connectWebSocket: vi.fn(),
@@ -21,6 +31,7 @@ vi.mock("../services/Websocket", () => ({
 
 describe("PanelJugador", () => {
   // myPlayerID es number, y las cartas/secretos tienen description
+  const gameId = 1
   const myPlayerID = 10;
   const mockCards: Card[] = [
     { card_id: 1, description: "1" },
@@ -52,6 +63,7 @@ describe("PanelJugador", () => {
   it("renderiza el panel con controles de turno y cartas/secrets", () => {
     render(
       <PanelJugador
+        gameId={gameId}
         myPlayerID={myPlayerID}
         miTurno={true}
         setMiTurno={setMiTurno}
@@ -82,6 +94,7 @@ describe("PanelJugador", () => {
   it("al recibir jugador_descarto muestra solo el botón TERMINAR TURNO", () => {
     render(
       <PanelJugador
+        gameId={gameId}
         myPlayerID={myPlayerID}
         miTurno={true}
         setMiTurno={setMiTurno}
@@ -104,6 +117,7 @@ describe("PanelJugador", () => {
   it("al recibir jugador_repone actualiza las cartas de la mano", () => {
     render(
       <PanelJugador
+        gameId={gameId}
         myPlayerID={myPlayerID}
         miTurno={true}
         setMiTurno={setMiTurno}
@@ -126,6 +140,7 @@ describe("PanelJugador", () => {
   it("al recibir cambio_de_turno llama a setMiTurno con true", () => {
     render(
       <PanelJugador
+        gameId={gameId}
         myPlayerID={myPlayerID}
         miTurno={false}
         setMiTurno={setMiTurno}
@@ -146,6 +161,7 @@ describe("PanelJugador", () => {
   it("no muestra controles de turno si no es mi turno", () => {
     render(
       <PanelJugador
+        gameId={gameId}
         myPlayerID={myPlayerID}
         miTurno={false}
         setMiTurno={setMiTurno}
@@ -158,5 +174,53 @@ describe("PanelJugador", () => {
     expect(screen.queryByText("ES TU TURNO:")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "DESCARTAR" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "TERMINAR TURNO" })).not.toBeInTheDocument();
+  });
+
+  it("permite seleccionar cartas y descartar correctamente", async () => {
+    const user = userEvent.setup();
+    const putDataMock = (Api as any).putData;
+
+    render(
+      <PanelJugador
+        gameId={gameId}
+        myPlayerID={myPlayerID}
+        miTurno={true}
+        setMiTurno={setMiTurno}
+        myCards={mockCards}
+        setMyCards={setMyCards}
+        mySecrets={mockSecrets}
+        setMySecrets={setMySecrets}
+      />
+    );
+
+    // Selecciona la primera carta
+    const carta1 = screen.getByAltText("Carta 1");
+    await act(async () => {
+      await user.click(carta1);
+    });
+    // Debe tener la clase "carta_seleccionada"
+    expect(carta1).toHaveClass("carta_seleccionada");
+
+    // Click en DESCARTAR
+    const botonDescartar = screen.getByRole("button", { name: "DESCARTAR" });
+    await act(async () => {
+      await user.click(botonDescartar);
+    });
+
+    // Verifica que se llamó al endpoint correcto
+    expect(putDataMock).toHaveBeenCalledWith("descartar", {
+      player_id: myPlayerID,
+      game_id: gameId,
+      card_ids: [1],
+    });
+
+    // Verifica que se eliminaron las cartas localmente
+    expect(setMyCards).toHaveBeenCalledWith(
+      expect.not.arrayContaining([{ card_id: 1, description: "1" }])
+    );
+
+    // Verifica que limpió la selección y marcó descarteCompleto
+    expect(screen.queryByRole("button", { name: "DESCARTAR" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "TERMINAR TURNO" })).toBeInTheDocument();
   });
 });

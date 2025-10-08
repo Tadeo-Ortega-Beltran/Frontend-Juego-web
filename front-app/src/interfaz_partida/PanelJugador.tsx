@@ -2,9 +2,11 @@ import { useState, useEffect } from 'react';
 import { connectWebSocket, on, off } from '../services/Websocket';
 import type { Card, Secret } from './InterfazPartida';
 import './PanelJugador.css';
+import Api from '../services/Api';
 
 
 function PanelJugador({
+  gameId,
   myPlayerID,
   miTurno,
   setMiTurno,
@@ -13,6 +15,7 @@ function PanelJugador({
   mySecrets,
   setMySecrets,
 }: {
+  gameId: number;
   myPlayerID: number;
   miTurno: boolean;
   setMiTurno: React.Dispatch<React.SetStateAction<boolean>>;
@@ -23,6 +26,7 @@ function PanelJugador({
 }){
 
     const [descarteCompleto, setDescarteCompleto] = useState(false);
+    const [selectedCards, setSelectedCards] = useState<number[]>([]);
     
     const tieneAsesinoComplice = mySecrets.some(
     secret => secret.secret_id === 3 || secret.secret_id === 4
@@ -60,7 +64,37 @@ function PanelJugador({
         off("jugador_descarto", handleJugadorDescarto);
         off("cambio_de_turno", handleCambioDeTurno);
     };
-    }, [myPlayerID, setMyCards, setDescarteCompleto]);
+    }, [myPlayerID, setMyCards, setDescarteCompleto, selectedCards]);
+
+    // --- SELECCIONAR CARTA ---
+    const toggleCardSelection = (cardID: number) => {
+        if (!miTurno || descarteCompleto) return; // no puede seleccionar fuera de turno
+        setSelectedCards(prev =>
+        prev.includes(cardID)
+            ? prev.filter(id => id !== cardID)
+            : [...prev, cardID]
+        );
+    };
+
+        // --- DESCARTAR ---
+    const handleDescartar = async () => {
+         if (selectedCards.length === 0) return;
+
+        try {
+        // Enviar info al back
+        await Api.putData(`descartar`, {player_id: myPlayerID, game_id: gameId, card_ids: selectedCards});
+
+        // Elimina las cartas descartadas de la mano local
+        setMyCards(prev => prev.filter(c => !selectedCards.includes(c.card_id)));
+
+        // Limpia selección y cambia estado
+        setSelectedCards([]);
+        setDescarteCompleto(true);
+
+        } catch (error) {
+            console.error("Error al descartar:", error);
+        }
+    };
         
     return (
         <div id="panel">
@@ -70,7 +104,9 @@ function PanelJugador({
             <div id="aviso_turno">
                 <p>ES TU TURNO:</p>
             </div>
-            {!descarteCompleto && <button>DESCARTAR</button>}
+            {!descarteCompleto && (<button onClick={handleDescartar} disabled={selectedCards.length === 0}>
+                                    DESCARTAR
+                                  </button>)}
             {descarteCompleto && <button id="boton_terminar_turno">TERMINAR TURNO</button>}
             </div>
         )}
@@ -79,9 +115,12 @@ function PanelJugador({
         {myCards.map(card => (
             <img
             key={card.card_id}
-            className={`carta_mano${miTurno ? " carta_mano_mi_turno" : ""}`}
+            className={`carta_mano${miTurno ? " carta_mano_mi_turno" : ""} ${
+                        selectedCards.includes(card.card_id) ? " carta_seleccionada" : ""
+            }`}
             src={`/cartas/${card.description}.png`}
             alt={`Carta ${card.description}`}
+            onClick={() => toggleCardSelection(card.card_id)} // seleccionar carta al hacer click
             />
         ))}
         </div>
