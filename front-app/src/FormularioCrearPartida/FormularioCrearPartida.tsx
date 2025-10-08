@@ -125,6 +125,7 @@ const FormularioCrearPartida: React.FC = ( { wsId, setScreen, setGameId, setPlay
                                     type="text"
                                     value={nombre}
                                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNombre(e.target.value)}
+                                    maxLength={20}
                                     required
                                 />
                             </label>
