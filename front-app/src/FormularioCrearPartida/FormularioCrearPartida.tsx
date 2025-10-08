@@ -150,8 +150,13 @@ const FormularioCrearPartida: React.FC = ( { wsId, setScreen, setGameId, setPlay
                                 <input 
                                     type="number"
                                     value={minJugadores}
-                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setMinJugadores(Number(e.target.value))}
-                                    min="2"
+                                    min={2}
+                                    max={maxJugadores}
+                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => { const nuevoMin = Number(e.target.value);
+                                        if (nuevoMin >= 2 && nuevoMin <= maxJugadores) {
+                                            setMinJugadores(nuevoMin);
+                                        }
+                                    }}
                                 />
                             </label>
                         </div>
@@ -162,8 +167,13 @@ const FormularioCrearPartida: React.FC = ( { wsId, setScreen, setGameId, setPlay
                                 <input 
                                     type="number"
                                     value={maxJugadores}
-                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setMaxJugadores(Number(e.target.value))}
-                                    max="6"
+                                    min={minJugadores}
+                                    max={6}
+                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => { const nuevoMax = Number(e.target.value);
+                                        if (nuevoMax >= minJugadores && nuevoMax <= 6) {
+                                            setMaxJugadores(nuevoMax);
+                                        }
+                                    }}
                                 />
                             </label>
                         </div>
