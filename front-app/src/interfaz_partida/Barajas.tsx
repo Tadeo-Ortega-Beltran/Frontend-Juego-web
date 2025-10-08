@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { connectWebSocket, on, off } from '../services/Websocket';
+import { on, off } from '../services/Websocket';
 import './Barajas.css';
 
 
@@ -8,20 +8,20 @@ function Barajas() {
     const [ultimaCarta, setUltimaCarta] = useState(1);
 
     useEffect(() => {
-    // Handler para el evento jugador_descarta
-    const handleJugadorDescarta = (payload: any) => {
-        if (payload.deck_d && payload.deck_d.length > 0) {
-        const ultimaCarta = payload.deck_d[payload.deck_d.length - 1];
-        setUltimaCarta(ultimaCarta);
-        }
-    };
-    // Suscribirse al evento
-    on("jugador_descarta", handleJugadorDescarta);
-    // Cleanup al desmontar
-    return () => {
-        off("jugador_descarta", handleJugadorDescarta);
-    };
-    }, [setUltimaCarta]);
+        // Handler para el evento jugador_descarta
+        const handleJugadorDescarta = (payload: any) => {
+            if (payload.discarded_cards && payload.discarded_cards.length > 0) {
+                const ultimaCarta_v = payload.discarded_cards[payload.discarded_cards.length - 1];
+                setUltimaCarta(ultimaCarta_v.description);
+            }
+        };
+        // Suscribirse al evento
+        on("jugador_descarta", handleJugadorDescarta);
+        // Cleanup al desmontar
+        return () => {
+            off("jugador_descarta", handleJugadorDescarta);
+        };
+    }, [setUltimaCarta, ultimaCarta]);
     
     return (
         <div id="barajas">

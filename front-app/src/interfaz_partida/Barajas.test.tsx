@@ -46,7 +46,7 @@ describe("Barajas", () => {
 
   it("actualiza la carta cuando llega el evento jugador_descarta", async () => {
     render(<Barajas />);
-    const payload = { deck_d: [4, 9, 12] };
+    const payload = { discarded_cards: [{description: 4},{descrption: 9},{description: 12}] };
 
     await act(async () => {
       handlers["jugador_descarta"].forEach(h => h(payload));
@@ -62,7 +62,7 @@ describe("Barajas", () => {
     render(<Barajas />);
     // Evento con deck_d vacío
     await act(async () => {
-      handlers["jugador_descarta"].forEach(h => h({ deck_d: [] }));
+      handlers["jugador_descarta"].forEach(h => h({ discarded_cards: [] }));
     });
 
     let lastCard = screen.getByAltText("última carta");
