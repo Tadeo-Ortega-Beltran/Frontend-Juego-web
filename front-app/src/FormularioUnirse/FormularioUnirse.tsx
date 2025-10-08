@@ -87,6 +87,7 @@ const FormularioUnirse: React.FC = ({wsId, gameId, setPlayer, setScreen}) => {
                                     type="text"
                                     value={nombre}
                                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNombre(e.target.value)}
+                                    maxLength={20}
                                     required
                                 />
                             </label>
