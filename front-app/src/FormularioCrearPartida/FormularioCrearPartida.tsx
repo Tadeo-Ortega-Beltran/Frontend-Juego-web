@@ -25,7 +25,7 @@ const FormularioCrearPartida: React.FC = ( { wsId, setScreen, setGameId, setPlay
     const [idTurno, setIdTurno] = useState<number>(0);
     const hoy = new Date();
     const yyyy = hoy.getFullYear();
-    const mm = String(hoy.getMonth() + 1).padStart(2, '0'); // los meses van de 0 a 11
+    const mm = String(hoy.getMonth() + 1).padStart(2, '0');
     const dd = String(hoy.getDate()).padStart(2, '0');
     const fechaHoyLocal = `${yyyy}-${mm}-${dd}`;
 
