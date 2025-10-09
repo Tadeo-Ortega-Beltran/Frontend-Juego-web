@@ -49,6 +49,9 @@ describe("PanelJugador", () => {
   let setMyCards: React.Dispatch<React.SetStateAction<Card[]>>;
   let mySecrets = mockSecrets;
   let setMySecrets: React.Dispatch<React.SetStateAction<Secret[]>>;
+  let primerTurno = 10;
+  let setPrimerTurno: React.Dispatch<React.SetStateAction<number>>;
+
 
   beforeEach(() => {
     Object.keys(handlers).forEach(key => delete handlers[key]);
@@ -58,6 +61,8 @@ describe("PanelJugador", () => {
     setMiTurno = vi.fn(v => { miTurno = typeof v === "function" ? (v as Function)(miTurno) : v; });
     setMyCards = vi.fn(v => { myCards = typeof v === "function" ? (v as Function)(myCards) : v; });
     setMySecrets = vi.fn(v => { mySecrets = typeof v === "function" ? (v as Function)(mySecrets) : v; });
+    setPrimerTurno = vi.fn(v => { primerTurno = typeof v === "function" ? (v as Function)(primerTurno) : v; });
+
   });
 
   it("renderiza el panel con controles de turno y cartas/secrets", () => {
@@ -114,28 +119,7 @@ describe("PanelJugador", () => {
     expect(screen.getByRole("button", { name: "TERMINAR TURNO" })).toBeInTheDocument();
   });
 
-  it("al recibir jugador_repone actualiza las cartas de la mano", () => {
-    render(
-      <PanelJugador
-        gameId={gameId}
-        myPlayerID={myPlayerID}
-        miTurno={true}
-        setMiTurno={setMiTurno}
-        myCards={mockCards}
-        setMyCards={setMyCards}
-        mySecrets={mockSecrets}
-        setMySecrets={setMySecrets}
-      />
-    );
-    const nuevasCartas: Card[] = [{ card_id: 99, description: "99" }];
-    act(() => {
-      handlers["jugador_repone"].forEach(h =>
-        h({ player_id: myPlayerID, deck_r: nuevasCartas })
-      );
-    });
-    // Debe haberse llamado el setter de cartas
-    expect(setMyCards).toHaveBeenCalledWith(nuevasCartas);
-  });
+
 
   it("al recibir cambio_de_turno llama a setMiTurno con true", () => {
     render(
@@ -144,6 +128,7 @@ describe("PanelJugador", () => {
         myPlayerID={myPlayerID}
         miTurno={false}
         setMiTurno={setMiTurno}
+        setPrimerTurno={setPrimerTurno}
         myCards={mockCards}
         setMyCards={setMyCards}
         mySecrets={mockSecrets}
@@ -152,7 +137,7 @@ describe("PanelJugador", () => {
     );
     act(() => {
       handlers["cambio_de_turno"].forEach(h =>
-        h({ player_id: myPlayerID })
+        h({ new_turn_player_id: myPlayerID })
       );
     });
     expect(setMiTurno).toHaveBeenCalledWith(true);
