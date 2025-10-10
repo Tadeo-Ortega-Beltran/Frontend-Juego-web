@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
-import { connectWebSocket, on, off } from '../services/Websocket';
+import { on, off } from '../services/Websocket';
 import type { Card, Secret } from './InterfazPartida';
 import './PanelJugador.css';
 import Api from '../services/Api';
-
+import JugarSet from '../JugarSet/JugarSet';
 
 function PanelJugador({
   gameId,
@@ -27,6 +27,7 @@ function PanelJugador({
 
     const [descarteCompleto, setDescarteCompleto] = useState(false);
     const [selectedCards, setSelectedCards] = useState<number[]>([]);
+    const [selectedDescription, setSelectedDescription] = useState<String[]>([]);
     
     const tieneAsesinoComplice = mySecrets.some(
     secret => secret.secret_id === 3 || secret.secret_id === 4
@@ -55,6 +56,8 @@ function PanelJugador({
         }
     };
 
+    console.log(selectedDescription)
+
     on("jugador_repone", handleJugadorRepone);
     on("jugador_descarto", handleJugadorDescarto);
     on("cambio_de_turno", handleCambioDeTurno);
@@ -67,12 +70,19 @@ function PanelJugador({
     }, [myPlayerID, setMyCards, setDescarteCompleto, selectedCards]);
 
     // --- SELECCIONAR CARTA ---
-    const toggleCardSelection = (cardID: number) => {
-        if (!miTurno || descarteCompleto) return; // no puede seleccionar fuera de turno
+    const toggleCardSelection = (cardID: number, cardDescription: string) => {
+        if (!miTurno) return; // no puede seleccionar fuera de turno
+        // guardar ids seleccionados para descartar
         setSelectedCards(prev =>
         prev.includes(cardID)
             ? prev.filter(id => id !== cardID)
             : [...prev, cardID]
+        );
+        // guardar descripciones de cartas seleccionadas para chequear set valido
+        setSelectedDescription(prev =>
+        prev.includes(cardDescription)
+            ? prev.filter(description => description !== cardDescription)
+            : [...prev, cardDescription]
         );
     };
 
@@ -108,6 +118,8 @@ function PanelJugador({
                                     DESCARTAR
                                   </button>)}
             {descarteCompleto && <button id="boton_terminar_turno">TERMINAR TURNO</button>}
+            {<JugarSet selectedDescription={selectedDescription}/>}
+
             </div>
         )}
         </div>
@@ -120,7 +132,7 @@ function PanelJugador({
             }`}
             src={`/cartas/${card.description}.png`}
             alt={`Carta ${card.description}`}
-            onClick={() => toggleCardSelection(card.card_id)} // seleccionar carta al hacer click
+            onClick={() => toggleCardSelection(card.card_id, card.description)} // seleccionar carta al hacer click
             />
         ))}
         </div>

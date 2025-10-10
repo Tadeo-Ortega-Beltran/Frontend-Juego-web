@@ -15,7 +15,7 @@ export interface Secret {
 export interface Card {
   card_id: number;
   card_type?: string;
-  description?: string;
+  description: string;
   discarded?: boolean;
 }
 export interface Player {
