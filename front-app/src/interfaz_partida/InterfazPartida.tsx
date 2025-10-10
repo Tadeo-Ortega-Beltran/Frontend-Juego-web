@@ -91,22 +91,62 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
     const handlePartidaTermino = (payload: any) => {
       setScreen("victory");
     };
+    
     on("partida_termino", handlePartidaTermino);
-    return () => off("partida_termino", handlePartidaTermino);
+    return () => {
+      off("partida_termino", handlePartidaTermino);
+    };
     // eslint-disable-next-line
   }, []);
 
+  const handleEndTurn = async () => {
+    try {
+      const dataCards = await Api.putData(`robar/${gameId}/${myPlayerID}`);
+      if(dataCards.player_id === myPlayerID){  
+        setMyCards(
+          dataCards.new_player_hand.map((c: any) => ({
+            card_id: c.card_id,
+            card_type: c.card_type,
+            description: c.description,
+            discarded: c.discarded  
+          }))
+        );
+      }
+      
+      const data = await Api.putData(`pasar_turno/${gameId}`);
+      setPrimerTurno(data.new_turn_player_id);
+      setMiTurno(false);
+    } catch (err) {
+      console.log("Error al intentar terminal el turno:", err);
+    }
+  };
   // HTML MODULO
 
   return (
     <div id='main'>
-      <Jugadores players={players} myPlayerID={myPlayerID} asesino={asesino} complice={complice} primerTurno={primerTurno} />
+      <Jugadores 
+        players={players} 
+        myPlayerID={myPlayerID} 
+        asesino={asesino} 
+        complice={complice} 
+        primerTurno={primerTurno} />
       <Barajas />
-      <PanelJugador gameId={gameId} myPlayerID={myPlayerID} miTurno={miTurno} setMiTurno={setMiTurno} myCards={myCards} setMyCards={setMyCards} mySecrets={mySecrets} setMySecrets={setMySecrets} />
+      <PanelJugador
+        gameId={gameId}
+        myPlayerID={myPlayerID} 
+        miTurno={miTurno} 
+        setMiTurno={setMiTurno}
+        setPrimerTurno={setPrimerTurno}
+        myCards={myCards} 
+        setMyCards={setMyCards} 
+        mySecrets={mySecrets} 
+        setMySecrets={setMySecrets}
+        onEndTurn={handleEndTurn}/>
     </div>
   );
 }
 
 export default InterfazPartida;
 
-  
+
+

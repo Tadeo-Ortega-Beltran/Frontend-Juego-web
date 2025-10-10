@@ -10,19 +10,23 @@ function PanelJugador({
   myPlayerID,
   miTurno,
   setMiTurno,
+  setPrimerTurno,
   myCards,
   setMyCards,
   mySecrets,
   setMySecrets,
+  onEndTurn,
 }: {
   gameId: number;
   myPlayerID: number;
   miTurno: boolean;
   setMiTurno: React.Dispatch<React.SetStateAction<boolean>>;
+  setPrimerTurno: React.Dispatch<React.SetStateAction<number>>;
   myCards: Card[];
   setMyCards: React.Dispatch<React.SetStateAction<Card[]>>;
   mySecrets: Secret[];
   setMySecrets: React.Dispatch<React.SetStateAction<Secret[]>>;
+  onEndTurn: () => void;
 }){
 
     const [descarteCompleto, setDescarteCompleto] = useState(false);
@@ -35,12 +39,6 @@ function PanelJugador({
     // ESCUCHA A EVENTOS DEL WEBSOCKET
     useEffect(() => {
     // Handler para el evento jugador_repone
-    const handleJugadorRepone = (payload: any) => {
-        if (payload.player_id === myPlayerID) {
-        setMyCards(payload.deck_r);
-        }
-    };
-
     // Handler para el evento jugador_descarto
     const handleJugadorDescarto = (payload: any) => {
         if (payload.player_id === myPlayerID) {
@@ -50,17 +48,21 @@ function PanelJugador({
 
     // Handler para el evento cambio_de_turno
     const handleCambioDeTurno = (payload: any) => {
-        if (payload.player_id === myPlayerID) {
+        if (payload.new_turn_player_id === myPlayerID) {
         setMiTurno(true);
-        }
+        setPrimerTurno(myPlayerID);
+        setDescarteCompleto(false);
+        } else {
+        setMiTurno(false);
+        setPrimerTurno(payload.new_turn_player_id);
+        setDescarteCompleto(false);
+      }
     };
 
-    on("jugador_repone", handleJugadorRepone);
     on("jugador_descarto", handleJugadorDescarto);
     on("cambio_de_turno", handleCambioDeTurno);
 
     return () => {
-        off("jugador_repone", handleJugadorRepone);
         off("jugador_descarto", handleJugadorDescarto);
         off("cambio_de_turno", handleCambioDeTurno);
     };
@@ -107,7 +109,10 @@ function PanelJugador({
             {!descarteCompleto && (<button onClick={handleDescartar} disabled={selectedCards.length === 0}>
                                     DESCARTAR
                                   </button>)}
-            {descarteCompleto && <button id="boton_terminar_turno">TERMINAR TURNO</button>}
+            {descarteCompleto && (
+                <button id="boton_terminar_turno" onClick={onEndTurn}>
+                  TERMINAR TURNO
+                </button>)}
             </div>
         )}
         </div>
