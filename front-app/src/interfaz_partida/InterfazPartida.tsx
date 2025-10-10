@@ -42,6 +42,7 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
   const [primerTurno, setPrimerTurno] = useState<number | null>(null);
   const [asesino, setAsesinoId] = useState<number | null>(null);
   const [complice, setCompliceId] = useState<number | null>(null);
+  const [draftCards, setDraftCards] = useState<Card[]>([]);
 
   // ADAPTADOR DE DATOS DEL BACKEND
   const adaptPlayers = (playersRaw: any[]): Player[] => playersRaw.map(p => ({
@@ -54,6 +55,7 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
     accomplice: !!p.accomplice,
     is_host: !!p.is_host,
   }));
+  
 
   const getDataPartida = async () => {
     try {
@@ -76,6 +78,8 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
 
       setAsesinoId(data.murderer_player_id);
       setCompliceId(data.accomplice_player_id);
+      // hay que agregarles el campo de discarded = false o q venga del back  
+      setDraftCards(Array.isArray(data.draft_cards)? data.draft_cards : []);
 
     } catch (err) {
       console.log("error al traer datos partida iniciada:", err);
@@ -130,7 +134,9 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
         asesino={asesino} 
         complice={complice} 
         primerTurno={primerTurno} />
-      <Barajas />
+      <Barajas 
+        draft_cards={draftCards}
+      />
       <PanelJugador
         gameId={gameId}
         myPlayerID={myPlayerID} 

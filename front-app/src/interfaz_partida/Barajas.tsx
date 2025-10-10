@@ -1,9 +1,14 @@
 import { useState, useEffect } from 'react';
 import { on, off } from '../services/Websocket';
+import type { Card } from './InterfazPartida.tsx' 
 import './Barajas.css';
 
 
-function Barajas() {
+function Barajas({
+  draft_cards,
+} : {
+  draft_cards:Card[];
+}){
 
     const [ultimaCarta, setUltimaCarta] = useState(1);
 
@@ -25,7 +30,17 @@ function Barajas() {
     
     return (
         <div id="barajas">
-            <img id="draw" src="/cartas/deck_izq.png" alt="mazo"/>
+            <img id="draw" src="/cartas/deck_izq.png" alt="mazo"/>    
+            {draft_cards.map(card => (
+            <img
+              id={`draft_cards_${card.card_id}`}
+              key={card.card_id}
+              className={`carta_draft`}
+              src={`/cartas/${card.description}.png`}
+              alt={`Carta ${card.description}`}
+              //onClick={() => toggleCardSelection(card.card_id)} // seleccionar carta al hacer click
+            />
+            ))}
             <img id="last_card" src={`/cartas/${ultimaCarta}.png`} alt="última carta"/>
         </div>
     )
