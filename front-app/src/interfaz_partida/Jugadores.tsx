@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { connectWebSocket, on, off } from '../services/Websocket';
-import type { Player } from './InterfazPartida';
+import type { Player, Secret } from './InterfazPartida';
 import './Jugadores.css';
 
 const MAX_PLAYERS = 6;
@@ -8,16 +8,20 @@ const MAX_PLAYERS = 6;
 // COMPONENTE JUGADORES
 function Jugadores({
   players,
+  setPlayers,
   myPlayerID,
   asesino,
   complice,
   primerTurno,
+  mySecrets,
 }: {
   players: Player[];
+  setPlayers: React.Dispatch<React.SetStateAction<Player[]>>;
   myPlayerID: number;
   asesino: number | null ;
   complice: number | null ;
   primerTurno: number | null;
+  mySecrets : Card[];
 }) {
   
   // Completa el array con slots vacíos
@@ -45,9 +49,23 @@ function Jugadores({
 
     on("cambio_de_turno", handleCambioDeTurno);
 
+    const handleRevelarSecreto = (payload:{player_id: number, secret_cards? : Secret[]}) => {
+      setPlayers(prevPlayers => {
+        const found = prevPlayers.some(p => p.player_id === payload.player_id);
+        if (!found) return prevPlayers;
+        return prevPlayers.map(player =>
+          player.player_id === payload.player_id
+          ? { ...player, player_secrets: payload.secret_cards }
+          : player
+        );
+      });
+    };
+    
+    on("revelar_secreto", handleRevelarSecreto);
     // Limpieza al desmontar
     return () => {
       off("cambio_de_turno", handleCambioDeTurno);
+      off("revelar_secreto", handleRevelarSecreto);
     };
   }, []);
 
@@ -83,9 +101,19 @@ function Jugadores({
                 <p className="jugador-nick">{player.player_name}</p>
               </div>
               <div className="secretos_jugadores">
-                <img className="secreto_jugadores" src='/cartas/5.png' />
-                <img className="secreto_jugadores" src='/cartas/5.png' />
-                <img className="secreto_jugadores" src='/cartas/5.png' />
+              {player.player_secrets?.map(secret => (
+                <img
+                  id={`secreto_jugadores_${secret.card_id}`}
+                  key={secret.card_id}
+                  className={`secreto_jugadores`}
+                  src={secret.revelado ? 
+                      `/cartas/${secret.description}.png` :
+                      `/cartas/5.png`
+                  }
+                  alt={secret.revelado? `Carta ${secret.description}` : `Carta Oculta`}
+                  //onClick={() => toggleCardSelection(card.card_id)} // seleccionar carta al hacer click
+                />
+              ))}
               </div>
             </>
           )}
