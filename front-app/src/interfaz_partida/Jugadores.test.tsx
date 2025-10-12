@@ -1,5 +1,6 @@
-import { render, screen, act } from "@testing-library/react";
+import { render, screen, act, waitFor } from "@testing-library/react";
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import React, { useState } from "react";
 import type { Player } from "./InterfazPartida";
 import Jugadores from "./Jugadores";
 
@@ -25,8 +26,8 @@ const mockPlayers: Player[] = [
     player_name: "Alice",
     player_avatar: "/cartas/alice.png", // ajusta a tu ruta real
     player_secrets: [
-      { secret_id: 101, revelado: false },
-      { secret_id: 102, revelado: false },
+      { secret_id: 101, description: 2, revelado: false },
+      { secret_id: 102, description:3, revelado: false },
     ],
     player_cards: [
       { card_id: 201 },
@@ -38,8 +39,8 @@ const mockPlayers: Player[] = [
     player_name: "Bob",
     player_avatar: "/cartas/bob.png",
     player_secrets: [
-      { secret_id: 103, revelado: false },
-      { secret_id: 104, revelado: true },
+      { secret_id: 103, description: 4, revelado: false },
+      { secret_id: 104, description: 5, revelado: false },
     ],
     player_cards: [
       { card_id: 203 },
@@ -47,6 +48,11 @@ const mockPlayers: Player[] = [
     ],
   },
 ];
+
+function Wrapper(props: any) {
+  const [players, setPlayers] = useState(mockPlayers);
+  return <Jugadores {...props} players={players} setPlayers={setPlayers} />;
+}
 
 describe("Jugadores", () => {
   beforeEach(() => {
@@ -99,7 +105,7 @@ describe("Jugadores", () => {
       const slot = screen.getByTestId(`player-slot-${i}`);
       // Buscar las cartas de secreto dentro del slot
       const secretos = slot.querySelectorAll("img.secreto_jugadores");
-      expect(secretos.length).toBe(3);
+      expect(secretos.length).toBe(2);
       // Verifica que el src sea el esperado
       secretos.forEach(s =>
         expect(s.getAttribute("src")).toBe("/cartas/5.png")
@@ -187,5 +193,45 @@ describe("Jugadores", () => {
     // Alice no debe estar marcada
     const aliceSlot = screen.getByTestId("player-slot-0");
     expect(aliceSlot.className).not.toContain("jugador_asesino_complice");
+  });
+  
+
+
+  it("al recibir 'revelar_secreto', muestra las cartas reveladas correctamente", async () => {
+    // Mock inicial de datos
+    render(
+      <Wrapper
+        myPlayerID={2}
+        asesino={2}
+        complice={3}
+        primerTurno={2}
+        mySecrets={[]}
+      />
+    );  
+
+    // Al inicio, las cartas están ocultas (usan /cartas/5.png)
+    const ocultas = screen.getAllByAltText("Carta Oculta");
+    ocultas.forEach(img => expect(img).toHaveAttribute("src", "/cartas/5.png"));
+
+    // Emitir evento 'revelar_secreto'
+    const payload = {
+      player_id: 2,
+      secret_cards: [
+        { secret_id: 1, description: "1", revelado: true },
+        { secret_id: 3, description: "3", revelado: true },
+      ],
+    };
+
+    await act(async () => {
+      handlers["revelar_secreto"].forEach(h => h(payload));
+    });
+
+    // Esperar que cambien las cartas reveladas
+    await waitFor(() => {
+      const carta1 = screen.getByAltText("Carta 1");
+      const carta3 = screen.getByAltText("Carta 3");
+      expect(carta1).toHaveAttribute("src", "/cartas/1.png");
+      expect(carta3).toHaveAttribute("src", "/cartas/3.png");
+    });
   });
 });
