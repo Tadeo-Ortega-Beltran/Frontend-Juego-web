@@ -29,7 +29,8 @@ export interface Player {
   is_host?: boolean;
 }
 
-function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: string) => void; gameId: number; player: any }) {
+function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScreen: (screen: string) => void;
+ gameId: number; player: any; setGanadores: (g: string[]) => void }) {
 
   // INICIALIZACION DE VARIABLES
 
@@ -85,18 +86,15 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
   // HANDLER DE FINALIZACION PARTIDA
 
   useEffect(() => {
-    getDataPartida();
-
-    // Handler para el evento partida_termino
     const handlePartidaTermino = (payload: any) => {
+      const ganadoresIds = Object.keys(payload)
+        .filter(key => key !== 'game_id' && key !== 'state')
+        .map(key => payload[key]);
+      setGanadores(ganadoresIds);
       setScreen("victory");
     };
-    
     on("partida_termino", handlePartidaTermino);
-    return () => {
-      off("partida_termino", handlePartidaTermino);
-    };
-    // eslint-disable-next-line
+    return () => off("partida_termino", handlePartidaTermino);
   }, []);
 
   const handleEndTurn = async () => {

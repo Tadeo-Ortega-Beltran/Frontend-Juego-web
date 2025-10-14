@@ -6,6 +6,7 @@ import Lobby from './Lobby/Lobby';
 import FormularioUnirse from './FormularioUnirse/FormularioUnirse'
 import InterfazPartida from './interfaz_partida/InterfazPartida'
 import './App.css'
+import PantallaVictoria from './pantalla_victoria/PantallaVictoria';
 
 interface Player {
   player_id: number
@@ -59,6 +60,8 @@ function App() {
         return <FormularioUnirse wsId = {wsId} setPlayer={setPlayer} gameId={gameId} setScreen={setScreen}/>
       case "interfaz_partida":
         return <InterfazPartida setScreen={setScreen} gameId={gameId} player={player}/>
+      case "victory":
+        return <PantallaVictoria/>;
     }
   };
 
