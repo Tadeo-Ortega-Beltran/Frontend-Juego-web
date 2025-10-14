@@ -6,7 +6,7 @@ import Lobby from './Lobby/Lobby';
 import FormularioUnirse from './FormularioUnirse/FormularioUnirse'
 import InterfazPartida from './interfaz_partida/InterfazPartida'
 import './App.css'
-import PantallaVictoria from './pantalla_victoria/PantallaVictoria';
+import PantallaVictoria from './PantallaVictoria/PantallaVictoria';
 
 interface Player {
   player_id: number
