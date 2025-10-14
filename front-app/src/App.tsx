@@ -1,22 +1,34 @@
 import { useState, useEffect } from 'react'
 import { connectWebSocket, on, off } from "./services/Websocket";
-import PantallaVictoria from './pantalla_victoria/PantallaVictoria';
-
+import Homepage from './Homepage/Homepage'
+import FormularioCrearPartida from './FormularioCrearPartida/FormularioCrearPartida'
+import Lobby from './Lobby/Lobby';
+import FormularioUnirse from './FormularioUnirse/FormularioUnirse'
+import InterfazPartida from './interfaz_partida/InterfazPartida'
 import './App.css'
 
+interface Player {
+  player_id: number
+  name: string
+  avatar: string
+}
+
 function App() {
-  const [screen, setScreen] = useState("victory");
+  const [screen, setScreen] = useState("homepage");
   const [wsId, setWsId] = useState<string | null>(null);
+  const [gameId, setGameId] = useState<number>(0);
+  const [player, setPlayer] = useState<Player | null>(null);
 
   useEffect(() => {
     // 1. Conectar al WebSocket
     connectWebSocket();
-
     // 2. Handler que se ejecuta cuando llega el ws_id
     const handleWsId = (datos: any) => {
       if (datos?.ws_id) {
-        setWsId(datos.ws_id);
-        console.log("🆔 ID WebSocket recibido ws_id:", datos.ws_id);
+        setTimeout(() => {
+          setWsId(datos.ws_id);
+        }, 1000);
+        console.log("🆔 ID WebSocket recibido ws_id:", wsId);
       }
     };
 
@@ -25,14 +37,28 @@ function App() {
 
     // 4. Limpieza al desmontar
     return () => {
-      off("ws_id", handleWsId);
+      off("websocket id", handleWsId);
     };
-  })
+  }, []);
+
+  useEffect(() => {
+    if (wsId) {
+    console.log("Estado actualizado, wsId ahora es:", wsId);
+    }
+  }, [wsId]);
 
   const screenRender = () => {  
     switch(screen) {
-      case "victory":
-        return <PantallaVictoria />
+      case "homepage":
+        return <Homepage setScreen={setScreen} setGameId={setGameId}/>
+      case "form_create_game":
+        return <FormularioCrearPartida wsId = {wsId} setGameId={setGameId} setPlayer={setPlayer} setScreen={setScreen} />
+      case "lobby":
+        return <Lobby player={player} gameId={gameId} setScreen={setScreen} />
+      case "form_unirse_partida":
+        return <FormularioUnirse wsId = {wsId} setPlayer={setPlayer} gameId={gameId} setScreen={setScreen}/>
+      case "interfaz_partida":
+        return <InterfazPartida setScreen={setScreen} gameId={gameId} player={player}/>
     }
   };
 

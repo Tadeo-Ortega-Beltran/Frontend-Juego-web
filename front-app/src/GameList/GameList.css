@@ -1,0 +1,37 @@
+.listgame_container {
+    background-color: #ae3e2d;
+    width: 90%;
+    max-width: 1100px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 2vh;
+    border: 0.5vw solid white;
+    height: 48vh;
+    gap: 1vh;
+    overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.game_buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 1vh;
+    margin-bottom: 1vh;
+    width: 90%;
+}
+
+.game_button {
+    width: 100%;
+    transition: 0.5s;
+}
+
+.game_button:hover {
+    background-color: #2d2d2d;
+    transform: scale(1.05);
+}
+
+.notGames {
+    text-align: center;
+}

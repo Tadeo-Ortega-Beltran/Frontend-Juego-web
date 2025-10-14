@@ -17,6 +17,7 @@ Verificar con:
 node -v
 npm -v
 ```
+Desde /front-app
 
 instalar dependencias:
 
@@ -31,3 +32,8 @@ npm run dev
 ```
 
 ir a la url mostrada en terminal.
+
+Para correr test:
+```bash
+npx vitest
+```
