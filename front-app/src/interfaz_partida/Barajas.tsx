@@ -29,21 +29,24 @@ function Barajas({
     }, [setUltimaCarta, ultimaCarta]);
     
     return (
-        <div id="barajas">
-            <img id="draw" src="/cartas/deck_izq.png" alt="mazo"/>    
-            {draft_cards.map(card => (
+      <div id="barajas">
+        <img id="draw" src="/cartas/deck_izq.png" alt="mazo" />    
+
+        <div id="draft_container">
+          {draft_cards.map(card => (
             <img
               id={`draft_cards_${card.card_id}`}
               key={card.card_id}
-              className={`carta_draft`}
+              className="carta_draft"
               src={`/cartas/${card.description}.png`}
               alt={`Carta ${card.description}`}
-              //onClick={() => toggleCardSelection(card.card_id)} // seleccionar carta al hacer click
             />
-            ))}
-            <img id="last_card" src={`/cartas/${ultimaCarta}.png`} alt="última carta"/>
+          ))}
         </div>
-    )
+
+        <img id="last_card" src={`/cartas/${ultimaCarta}.png`} alt="última carta" />
+      </div>
+    );
 }
 
 export default Barajas;

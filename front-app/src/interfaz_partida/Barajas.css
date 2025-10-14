@@ -1,40 +1,53 @@
 #barajas {
-  background-color: #271a16;
-  width: 100vw;
-  height: 30vh;
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
-  align-items: center;   
-  gap: 6vw;             
-  overflow: hidden;      
+    background-color: #271a16;
+    width: 100vw;
+    height: 30vh;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 3vw;
+    overflow: hidden;
 }
-
-/* Limita solo las imágenes dentro de #barajas */
-#barajas img {
-  height: 85%;
-  width: auto;
-  object-fit: contain;
-  transition: transform 0.2s ease;
+/* Mazo de la izquierda y última carta */
+#draw, #last_card {
+    height: 85%;
+    width: auto;
+    object-fit: contain;
 }
-
-/* Efecto hover solo para las cartas del draft */
-.carta_draft:hover {
-  transform: translateY(-5px) scale(1.05);
-  cursor: pointer;
-}
-
-/* Mazo de la izquierda */
-#draw {
-  height: 85%;
-}
-
 /* Última carta de descarte */
 #last_card {
-  margin-top: 2vh;
-  height: 80%;
-  border: 2px solid white;
-  border-radius: 8px;
+    border: 2px solid white;
+    border-radius: 8px;
+}
+/* Contenedor para las cartas del draft */
+#draft_container {
+    background-color: #ae3e2d;
+    width: 23vw;
+    height: 20vh;
+    border-radius: 15px;
+    display: flex;
+    gap: 1vw; /* Gap positivo que se reduce cuando no hay espacio */
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    border: 3px solid #220303;
+    overflow: visible;
+    padding: 0 1vw; /* Padding lateral */
+}
+/* Cartas del draft - con ancho flexible */
+.carta_draft {
+    height: 85%;
+    min-width: 0; /* Permite que se compriman */
+    flex: 0 1 auto; /* Permite encogerse pero no crecer */
+    object-fit: contain;
+    transition: transform 0.3s ease;
+    position: relative;
 }
 
-
+/* Efecto hover - se eleva y agranda */
+.carta_draft:hover {
+    transform: scale(1.3);
+    z-index: 10;
+    cursor: pointer;
+}
