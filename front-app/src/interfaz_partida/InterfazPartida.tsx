@@ -86,6 +86,8 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
   // HANDLER DE FINALIZACION PARTIDA
 
   useEffect(() => {
+    getDataPartida();
+
     const handlePartidaTermino = (payload: any) => {
       const ganadoresIds = Object.keys(payload)
         .filter(key => key !== 'game_id' && key !== 'state')
