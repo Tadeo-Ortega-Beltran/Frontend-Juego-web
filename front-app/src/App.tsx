@@ -18,6 +18,7 @@ function App() {
   const [wsId, setWsId] = useState<string | null>(null);
   const [gameId, setGameId] = useState<number>(0);
   const [player, setPlayer] = useState<Player | null>(null);
+  const [ganadores, setGanadores] = useState<string[]>([]);
 
   useEffect(() => {
     // 1. Conectar al WebSocket
@@ -58,7 +59,9 @@ function App() {
       case "form_unirse_partida":
         return <FormularioUnirse wsId = {wsId} setPlayer={setPlayer} gameId={gameId} setScreen={setScreen}/>
       case "interfaz_partida":
-        return <InterfazPartida setScreen={setScreen} gameId={gameId} player={player}/>
+        return <InterfazPartida setScreen={setScreen} gameId={gameId} player={player} setGanadores={setGanadores}/>
+      case "victory":
+        return <PantallaVictoria ganadores={ganadores}/>;
     }
   };
 

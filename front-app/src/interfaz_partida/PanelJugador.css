@@ -49,7 +49,7 @@
     flex-direction: row;
     width: 80%;
     height: 95%;
-    background-color: blueviolet;
+    background-color: #ae3e2d;
     align-items: center;
 }
 
@@ -58,6 +58,7 @@
     border: 1px solid black;
     width: 100%;
     height: 100%;
+    max-width: 30vh;
     transform-origin: bottom center;
     transition: 0.3s;
 }
