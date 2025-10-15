@@ -16,6 +16,7 @@ function PanelJugador({
   mySecrets,
   setMySecrets,
   onEndTurn,
+  onJugarCarta,
 }: {
   gameId: number;
   myPlayerID: number;
@@ -27,6 +28,7 @@ function PanelJugador({
   mySecrets: Secret[];
   setMySecrets: React.Dispatch<React.SetStateAction<Secret[]>>;
   onEndTurn: () => void;
+  onJugarCarta: (carta: Card) => void;
 }){
 
     const [descarteCompleto, setDescarteCompleto] = useState(false);
@@ -43,6 +45,7 @@ function PanelJugador({
     const handleJugadorDescarto = (payload: any) => {
         if (payload.player_id === myPlayerID) {
         setDescarteCompleto(true);
+        setMyCards(payload.remaining_hand);
         }
     };
 
@@ -59,7 +62,7 @@ function PanelJugador({
       }
     };
 
-    on("jugador_descarto", handleJugadorDescarto);
+    on("jugador_descarta", handleJugadorDescarto);
     on("cambio_de_turno", handleCambioDeTurno);
 
     return () => {
@@ -97,6 +100,12 @@ function PanelJugador({
             console.error("Error al descartar:", error);
         }
     };
+
+    const handleJugarClick = () => {
+        if (selectedCards.length !== 1) { alert("Debes seleccionar una (y solo una) carta para jugar."); return; }
+        const cartaParaJugar = myCards.find(c => c.card_id === selectedCards[0]);
+        if (cartaParaJugar) { onJugarCarta(cartaParaJugar); setSelectedCards([]); }
+    };
         
     return (
         <div id="panel">
@@ -106,9 +115,12 @@ function PanelJugador({
             <div id="aviso_turno">
                 <p>ES TU TURNO:</p>
             </div>
-            {!descarteCompleto && (<button onClick={handleDescartar} disabled={selectedCards.length === 0}>
-                                    DESCARTAR
-                                  </button>)}
+            {!descarteCompleto && (
+                            <>
+                                <button onClick={handleJugarClick} disabled={selectedCards.length !== 1}>JUGAR</button>
+                                <button onClick={handleDescartar} disabled={selectedCards.length === 0}>DESCARTAR</button>
+                            </>
+            )}
             {descarteCompleto && (
                 <button id="boton_terminar_turno" onClick={onEndTurn}>
                   TERMINAR TURNO
