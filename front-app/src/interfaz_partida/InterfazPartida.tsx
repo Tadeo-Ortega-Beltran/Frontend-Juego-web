@@ -97,21 +97,25 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
         .map(v => (typeof v === 'number' ? v : Number(v)))
         .filter(id => Number.isFinite(id));
 
-      // 2. Usar el estado actual de players (ya cargado)
-      const idToName = new Map(players.map(p => [p.player_id, p.player_name]));
-      
-      // 3. Traducir IDs a nombres
-      const ganadoresNombres: string[] = ganadoresIds
-        .map(id => idToName.get(id))
-        .filter((name): name is string => typeof name === 'string' && name.trim().length > 0);
-      
-      setGanadores(ganadoresNombres);
-      setScreen("victory");
+      // 2. Consultar el estado actual de players en el momento de la ejecución
+      setPlayers((currentPlayers) => {
+        const idToName = new Map(currentPlayers.map(p => [p.player_id, p.player_name]));
+        
+        // 3. Traducir IDs a nombres
+        const ganadoresNombres: string[] = ganadoresIds
+          .map(id => idToName.get(id))
+          .filter((name): name is string => typeof name === 'string' && name.trim().length > 0);
+        
+        setGanadores(ganadoresNombres);
+        setScreen("victory");
+        
+        return currentPlayers; // No modificar el estado
+      });
     };
 
     on("partida_termino", handlePartidaTermino);
     return () => off("partida_termino", handlePartidaTermino);
-  }, [gameId, players]);
+  }, [gameId]);
 
   const handleEndTurn = async () => {
     try {

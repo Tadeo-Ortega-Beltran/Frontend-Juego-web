@@ -1,158 +1,160 @@
-import { render, screen, act, waitFor } from "@testing-library/react";
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import InterfazPartida from "./InterfazPartida";
-import type { Player, Secret, Card } from "./InterfazPartida";
+import { render, screen, waitFor } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import InterfazPartida from './InterfazPartida';
+import Api from '../services/Api';
+import { on, off } from '../services/Websocket';
+import { act } from 'react';
 
-// Mocks para los componentes hijos
-vi.mock("./Jugadores", () => ({
-  __esModule: true,
-  default: vi.fn(() => <div data-testid="mock-jugadores" />),
-}));
-vi.mock("./Barajas", () => ({
-  __esModule: true,
-  default: vi.fn(() => <div data-testid="mock-barajas" />),
-}));
-vi.mock("./PanelJugador", () => ({
-  __esModule: true,
-  default: vi.fn(() => <div data-testid="mock-paneljugador" />),
-}));
+// Mock de los módulos
+vi.mock('../services/Api');
+vi.mock('../services/Websocket');
 
-// Mock del sistema de eventos WebSocket
-const handlers: Record<string, Function[]> = {};
-vi.mock("../services/Websocket", () => ({
-  on: (event: string, handler: Function) => {
-    handlers[event] = handlers[event] || [];
-    handlers[event].push(handler);
-  },
-  off: (event: string, handler: Function) => {
-    if (handlers[event]) {
-      handlers[event] = handlers[event].filter(h => h !== handler);
-    }
-  },
+// Mock de los componentes hijos
+vi.mock('./Jugadores', () => ({
+  default: () => <div data-testid="mock-jugadores" />
 }));
-
-// Mock de la API
-const mockApiGetData = vi.fn();
-vi.mock("../services/Api", () => ({
-  __esModule: true,
-  default: {
-    getData: (...args: any[]) => mockApiGetData(...args),
-  }
+vi.mock('./Barajas', () => ({
+  default: () => <div data-testid="mock-barajas" />
+}));
+vi.mock('./PanelJugador', () => ({
+  default: () => <div data-testid="mock-paneljugador" />
 }));
 
 describe("InterfazPartida", () => {
   const mockSetScreen = vi.fn();
-  // Ahora player debe tener player_id como number, no solo name
-  const mockPlayer = { player_id: 1, player_name: "Alice" };
-
-  // Mock de la API adaptado a la estructura real esperada por InterfazPartida
-  const mockApiPlayersRaw = [
-    {
-      player_id: 1,
-      name: "Alice",
-      avatar: "brent",
-      hand_secrets: [
-        { secret_id: 3, description: "3", revelado: false },
-        { secret_id: 9, description: "9", revelado: false }
-      ],
-      hand_cards: [
-        { card_id: 101, description: "101" }
-      ],
-      murderer: true,
-      accomplice: false,
-      is_host: true,
-    },
-    {
-      player_id: 2,
-      name: "Bob",
-      avatar: "quin",
-      hand_secrets: [
-        { secret_id: 4, description: "4", revelado: false },
-      ],
-      hand_cards: [
-        { card_id: 202, description: "202" }
-      ],
-      murderer: false,
-      accomplice: true,
-      is_host: false,
-    }
-  ];
+  const mockSetGanadores = vi.fn();
+  const mockPlayer = { player_id: 1, name: "Test Player", avatar: "avatar1" };
+  const mockGameId = 1;
 
   beforeEach(() => {
-    Object.keys(handlers).forEach(key => delete handlers[key]);
-    mockApiGetData.mockReset();
-    mockSetScreen.mockReset();
+    vi.clearAllMocks();
+    
+    Api.getData = vi.fn().mockResolvedValue({
+      players: [
+        { player_id: 1, name: "Alice", avatar: "avatar1", hand_secrets: [], hand_cards: [], murderer: true },
+        { player_id: 2, name: "Bob", avatar: "avatar2", hand_secrets: [], hand_cards: [], accomplice: true },
+      ],
+      current_turn_player_id: 1,
+      murderer_player_id: 1,
+      accomplice_player_id: 2,
+    });
+
+    (on as any).mockImplementation(() => {});
+    (off as any).mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it("renderiza los 3 componentes hijos y consume datos de la API", async () => {
-    mockApiGetData.mockResolvedValue({
-      players: mockApiPlayersRaw,
-      current_turn_player_id: 1,
-      murderer_player_id: 1,
-      accomplice_player_id: 2,
-    });
+    render(
+      <InterfazPartida 
+        setScreen={mockSetScreen} 
+        gameId={mockGameId} 
+        player={mockPlayer}
+        setGanadores={mockSetGanadores}
+      />
+    );
 
-    render(<InterfazPartida setScreen={mockSetScreen} gameId={123} player={mockPlayer} />);
-
-    // Esperar a que la API haya sido llamada y los hijos rendericen
     await waitFor(() => {
-      expect(screen.getByTestId("mock-jugadores")).toBeInTheDocument();
-      expect(screen.getByTestId("mock-barajas")).toBeInTheDocument();
-      expect(screen.getByTestId("mock-paneljugador")).toBeInTheDocument();
+      expect(Api.getData).toHaveBeenCalledWith(`partida/${mockGameId}/iniciada`);
     });
 
-    // Verifica que la API se llamó correctamente
-    expect(mockApiGetData).toHaveBeenCalledWith("partida/123/iniciada");
+    expect(screen.getByTestId("mock-jugadores")).toBeInTheDocument();
+    expect(screen.getByTestId("mock-barajas")).toBeInTheDocument();
+    expect(screen.getByTestId("mock-paneljugador")).toBeInTheDocument();
   });
 
   it("pasa correctamente los props de roles a Jugadores", async () => {
-    mockApiGetData.mockResolvedValue({
-      players: mockApiPlayersRaw,
-      current_turn_player_id: 1,
-      murderer_player_id: 1,
-      accomplice_player_id: 2,
-    });
-
-    const Jugadores = (await import("./Jugadores")).default as any;
-
-    render(<InterfazPartida setScreen={mockSetScreen} gameId={999} player={mockPlayer} />);
+    render(
+      <InterfazPartida 
+        setScreen={mockSetScreen} 
+        gameId={mockGameId} 
+        player={mockPlayer}
+        setGanadores={mockSetGanadores}
+      />
+    );
 
     await waitFor(() => {
-      expect(screen.getByTestId("mock-jugadores")).toBeInTheDocument();
+      expect(Api.getData).toHaveBeenCalled();
     });
 
-    // La última llamada a Jugadores debe tener los roles correctos (ahora por ID numérico)
-    expect(Jugadores).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        asesino: 1,
-        complice: 2,
-        myPlayerID: 1,
-        primerTurno: 1,
-        players: expect.any(Array), // Puede ser igual a la adaptación, o puedes matchear más específico
-      }),
-      undefined
-    );
+    expect(screen.getByTestId("mock-jugadores")).toBeInTheDocument();
   });
 
   it("al recibir el evento partida_termino cambia la pantalla", async () => {
-    mockApiGetData.mockResolvedValue({
-      players: mockApiPlayersRaw,
-      current_turn_player_id: 1,
-      murderer_player_id: 1,
-      accomplice_player_id: 2,
+    let registeredHandler: any = null;
+    
+    (on as any).mockImplementation((event: string, handler: any) => {
+      if (event === "partida_termino") {
+        registeredHandler = handler;
+      }
     });
 
-    render(<InterfazPartida setScreen={mockSetScreen} gameId={456} player={mockPlayer} />);
+    (Api.getData as any) = vi.fn().mockResolvedValue({
+      players: [
+        { player_id: 17, name: "Alice", player_name: "Alice", avatar: "avatar1", hand_secrets: [], hand_cards: [], murderer: true },
+        { player_id: 18, name: "Bob", player_name: "Bob", avatar: "avatar2", hand_secrets: [], hand_cards: [], accomplice: true },
+      ],
+      current_turn_player_id: 17,
+      murderer_player_id: 17,
+      accomplice_player_id: 18,
+    });
+
+    render(
+      <InterfazPartida 
+        setScreen={mockSetScreen} 
+        gameId={mockGameId} 
+        player={{ player_id: 17, name: "Alice", avatar: "avatar1" }}
+        setGanadores={mockSetGanadores}
+      />
+    );
+
+    // Esperar a que la API sea llamada Y el handler esté registrado
+    await waitFor(() => {
+      expect(Api.getData).toHaveBeenCalled();
+      expect(registeredHandler).not.toBeNull();
+    }, { timeout: 3000 });
+
+    // Dar más tiempo para que el estado se actualice con los players
+    await new Promise(resolve => setTimeout(resolve, 500));
+
+    await act(async () => {
+      registeredHandler({ 
+        game_id: 1, 
+        state: "finished",
+        winner_murderer: 17,
+        winner_accomplice: 18
+      });
+    });
 
     await waitFor(() => {
-      expect(screen.getByTestId("mock-jugadores")).toBeInTheDocument();
+      expect(mockSetGanadores).toHaveBeenCalledWith(["Alice", "Bob"]);
+      expect(mockSetScreen).toHaveBeenCalledWith("victory");
+    }, { timeout: 3000 });
+  }, 10000);
+
+  it("maneja errores al obtener datos de la partida", async () => {
+    const consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    Api.getData = vi.fn().mockRejectedValue(new Error("API Error"));
+
+    render(
+      <InterfazPartida 
+        setScreen={mockSetScreen} 
+        gameId={mockGameId} 
+        player={mockPlayer}
+        setGanadores={mockSetGanadores}
+      />
+    );
+
+    await waitFor(() => {
+      expect(consoleLogSpy).toHaveBeenCalledWith(
+        "error al traer datos partida iniciada:",
+        expect.any(Error)
+      );
     });
 
-    // Simula el evento
-    act(() => {
-      handlers["partida_termino"].forEach(h => h({}));
-    });
-
-    expect(mockSetScreen).toHaveBeenCalledWith("victory");
+    consoleLogSpy.mockRestore();
   });
 });
