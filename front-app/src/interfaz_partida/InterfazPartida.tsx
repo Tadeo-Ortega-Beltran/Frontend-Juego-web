@@ -5,6 +5,8 @@ import Jugadores from "./Jugadores";
 import Barajas from "./Barajas";
 import PanelJugador from "./PanelJugador";
 import './InterfazPartida.css';
+import SeleccionarJugador from '../Seleccionar/SeleccionarJugador';
+import SeleccionarSecreto from '../Seleccionar/SeleccionarSecreto';
 
 export interface Secret {
   secret_id: number;
@@ -142,6 +144,9 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
         mySecrets={mySecrets} 
         setMySecrets={setMySecrets}
         onEndTurn={handleEndTurn}/>
+
+        <SeleccionarJugador myPlayerID={myPlayerID} players={players} />
+        <SeleccionarSecreto myPlayerID={myPlayerID}/>
     </div>
   );
 }

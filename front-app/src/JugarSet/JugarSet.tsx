@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import "./JugarSet.css";
+import Api from "../services/Api";
 
 const setRules: Record<string, number> = {
   "7": 3,  // Poirot
@@ -8,11 +10,9 @@ const setRules: Record<string, number> = {
   "11": 2, // Lady Eileen
   "12": 2, // Tommy Beresford
   "13": 2, // Tuppence Beresford
+  "15": 1, // Ariadne Oliver
 };
 
-const specialCards: Record<string, string[]> = {
-  "14": ["7","8","9","10","11","12","13"], // Harley Queen
-};
 
 function validarSet(selected: string[]): boolean {
   if (selected.length === 0) return false;
@@ -20,56 +20,78 @@ function validarSet(selected: string[]): boolean {
   const counts: Record<string, number> = {};
   selected.forEach(desc => counts[desc] = (counts[desc] || 0) + 1);
 
-  // Caso Beresford (12+13)
-  if ((counts["12"] || 0) + (counts["13"] || 0) > 0) {
-    const beresfordTotal = (counts["12"] || 0) + (counts["13"] || 0);
-    if (beresfordTotal === 2) {
-      // Harley puede completarlo también
-      const harleyCount = counts["14"] || 0;
-      if (beresfordTotal + harleyCount > 2) return false;
-      return true;
-    } else if (beresfordTotal > 2) {
-      return false;
-    }
+  const harley = counts["14"] || 0;
+  const tommy = counts["12"] || 0;
+  const tuppence = counts["13"] || 0;
+  const beresfordTotal = tommy + tuppence;
+
+  // CASO ESPECIAL: Beresford (12 y 13)
+  if (beresfordTotal > 0) {
+    // No se permiten otros personajes fuera de 12, 13 o 14
+    const otros = Object.keys(counts).filter(d => !["12", "13", "14"].includes(d));
+    if (otros.length > 0) return false;
+
+    // No puede haber más de 2 cartas en total
+    if (selected.length > 2) return false;
+
+    // Casos válidos:
+    // (12 + 13), (12 + 12), (13 + 13), (12 + 14), (13 + 14)
+    if (beresfordTotal === 2 || (beresfordTotal === 1 && harley === 1)) return true;
+
+    return false;
   }
 
-  // Separar normales y especiales
-  const normalCards = Object.keys(counts).filter(d => setRules[d] && d !== "12" && d !== "13");
-  const specialCount = counts["14"] || 0;
+  // CASO GENERAL: personajes normales (7 a 11)
+  const normales = Object.keys(counts).filter(d => setRules[d] && d !== "12" && d !== "13");
 
-  if (normalCards.length !== 1) return false;
+  // Debe haber solo un tipo normal (no se mezclan)
+  if (normales.length !== 1) return false;
 
-  const normalType = normalCards[0];
-  const needed = setRules[normalType];
+  const tipo = normales[0];
+  const requeridas = setRules[tipo];
+  const cantidad = counts[tipo];
 
-  // Limitar la cantidad de Harley según la cantidad mínima del set
-  const maxSpecialAllowed = needed - 1;
-  const specialToUse = Math.min(specialCount, maxSpecialAllowed);
+  // No se puede tener más cartas de las necesarias
+  if (cantidad + harley > requeridas) return false;
 
-  const total = counts[normalType] + specialToUse;
-
-  return total >= needed;
+  // Harley puede completar el set
+  return cantidad + harley === requeridas;
 }
 
 
-
-function JugarSet ({selectedDescription}) {
+function JugarSet ({selectedDescription, selectedCards, setSelectedCards, setMyCards,
+                    setSelectedDescription, myPlayerID, gameId, setDescarteCompleto }) {
     const [isValid, setIsValid] = useState(false);
 
     useEffect(() => {
         setIsValid(validarSet(selectedDescription));
     }, [selectedDescription]);
 
+    const handleJugarSet = () => {
+      try {
+        const request = {
+          player_id: myPlayerID,
+          game_id: gameId,
+          card_ids: selectedCards,
+        }
+        const data = Api.putData("jugar_carta", request );
+        setSelectedCards([]);
+        setSelectedDescription([]);
+        setDescarteCompleto(true);
+
+        // Elimina las cartas descartadas de la mano local
+        setMyCards(prev => prev.filter(c => !selectedCards.includes(c.card_id)));
+
+      } catch (err) {
+        console.log("error al jugar set: ", err);
+      }
+    }
+
     return(
-        <div className="JugarSet">
-            <button disabled={!isValid}>
-                Jugar Set
-            </button>
-        </div>
-    )
+        <button className="JugarSet_btn" disabled={!isValid} onClick={handleJugarSet}>
+          Jugar Set
+        </button>       
+    );
 };
-
-
-
 
 export default JugarSet;
