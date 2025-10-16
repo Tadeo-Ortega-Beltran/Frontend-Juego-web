@@ -11,7 +11,6 @@ function Barajas() {
     useEffect(() => {
         // Handler para el evento jugador_descarta
         const handleJugadorDescarta = (payload: any) => {
-            console.log("descarte: ", payload)
             if (payload.discarded_cards && payload.discarded_cards.length > 0) {
                 const ultimaCarta_v = payload.discarded_cards[payload.discarded_cards.length - 1];
                 setUltimaCarta(ultimaCarta_v.description);

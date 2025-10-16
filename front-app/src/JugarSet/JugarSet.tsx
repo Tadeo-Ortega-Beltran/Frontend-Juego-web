@@ -10,7 +10,7 @@ const setRules: Record<string, number> = {
   "11": 2, // Lady Eileen
   "12": 2, // Tommy Beresford
   "13": 2, // Tuppence Beresford
-  "15": 1, // Ariadne Oliver
+  // "15": 1, // Ariadne Oliver
 };
 
 
@@ -44,12 +44,17 @@ function validarSet(selected: string[]): boolean {
   // CASO GENERAL: personajes normales (7 a 11)
   const normales = Object.keys(counts).filter(d => setRules[d] && d !== "12" && d !== "13");
 
-  // Debe haber solo un tipo normal (no se mezclan)
+  // Si hay más de un tipo de personaje normal → inválido
   if (normales.length !== 1) return false;
 
   const tipo = normales[0];
   const requeridas = setRules[tipo];
   const cantidad = counts[tipo];
+
+  // Verifica que NO haya cartas ajenas (eventos)
+  const permitidas = [tipo, "14"]; // tipo principal + Harley
+  const extras = Object.keys(counts).filter(d => !permitidas.includes(d));
+  if (extras.length > 0) return false;
 
   // No se puede tener más cartas de las necesarias
   if (cantidad + harley > requeridas) return false;
@@ -57,6 +62,7 @@ function validarSet(selected: string[]): boolean {
   // Harley puede completar el set
   return cantidad + harley === requeridas;
 }
+
 
 
 function JugarSet ({selectedDescription, selectedCards, setSelectedCards, setMyCards,

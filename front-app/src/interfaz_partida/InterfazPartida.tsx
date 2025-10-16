@@ -146,7 +146,7 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
         onEndTurn={handleEndTurn}/>
 
         <SeleccionarJugador myPlayerID={myPlayerID} players={players} />
-        <SeleccionarSecreto myPlayerID={myPlayerID}/>
+        <SeleccionarSecreto myPlayerID={myPlayerID} players={players} />
     </div>
   );
 }
