@@ -65,6 +65,10 @@
   margin-top: 8px;
   font-weight: bold;
   text-align: center;
+  width: 100%;          /* Ajusta al ancho del contenedor */
+  overflow: hidden;      /* Oculta el exceso de texto */
+  text-overflow: ellipsis; /* Muestra "..." al final */
+  white-space: nowrap;   /* Evita que se haga salto de línea */
 }
 
 .lobby_tittle {
