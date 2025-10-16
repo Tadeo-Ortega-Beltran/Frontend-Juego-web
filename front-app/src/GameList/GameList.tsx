@@ -46,13 +46,20 @@ function GameList ( {setScreen, setGameId} ) {
                 )
             );
         }
+
+        const handleIniciar = (datos) => {
+            setGames((prev) => prev.filter((game) => game.game_id !== datos.game_id));
+        };
+
         // Escuchar websocket
         on("partida_creada", handleMessage);
         on("jugador_entro_lista", handleUnirse);
+        on("partida_empieza", handleIniciar);
 
         return () => {
             off("partida_creada", handleMessage);
             off("jugador_entro_lista", handleUnirse);
+            off("partida_empieza", handleIniciar);
         }
     }, []);
 
