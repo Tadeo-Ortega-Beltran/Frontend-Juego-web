@@ -145,7 +145,7 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
     const datosDeLaJugada = {
         player_id: myPlayerID,
         game_id: gameId,
-        card_ids: [[cartaJugada.card_id]],
+        card_ids: [cartaJugada.card_id],
     };
 
     if (cartaJugada.description === '20') {
