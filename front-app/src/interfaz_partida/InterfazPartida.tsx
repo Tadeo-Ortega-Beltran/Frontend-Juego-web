@@ -83,21 +83,35 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
     }
   };
 
-  // HANDLER DE FINALIZACION PARTIDA
+    // HANDLER DE FINALIZACION PARTIDA
 
   useEffect(() => {
     getDataPartida();
 
     const handlePartidaTermino = (payload: any) => {
-      const ganadoresIds = Object.keys(payload)
+      // 1. Extraer IDs de ganadores (filtrando campos del sistema)
+      const ganadoresIds: number[] = Object.keys(payload)
         .filter(key => key !== 'game_id' && key !== 'state')
-        .map(key => payload[key]);
-      setGanadores(ganadoresIds);
+        .map(key => payload[key])
+        .filter(v => v !== null && v !== undefined && v !== '')
+        .map(v => (typeof v === 'number' ? v : Number(v)))
+        .filter(id => Number.isFinite(id));
+
+      // 2. Usar el estado actual de players (ya cargado)
+      const idToName = new Map(players.map(p => [p.player_id, p.player_name]));
+      
+      // 3. Traducir IDs a nombres
+      const ganadoresNombres: string[] = ganadoresIds
+        .map(id => idToName.get(id))
+        .filter((name): name is string => typeof name === 'string' && name.trim().length > 0);
+      
+      setGanadores(ganadoresNombres);
       setScreen("victory");
     };
+
     on("partida_termino", handlePartidaTermino);
     return () => off("partida_termino", handlePartidaTermino);
-  }, []);
+  }, [gameId, players]);
 
   const handleEndTurn = async () => {
     try {
