@@ -57,9 +57,7 @@ function SeleccionarSecreto({ myPlayerID, players }) {
             } 
             else if (data.set_name === "Parker Pyne") {
                 if (myPlayerID === data.actor_player_id) {
-                    filtrados = data.secrets
-                        .filter((s) => s.player_id !== myPlayerID)
-                        .filter((s) => s.revealed);
+                    filtrados = data.secrets.filter((s) => s.revealed);
                     setSetId(data.set_id);
                     setGameId(data.game_id);
                     setVerSecrets(true);
