@@ -6,6 +6,8 @@ import Barajas from "./Barajas";
 import PanelJugador from "./PanelJugador";
 import './InterfazPartida.css';
 import ModalSeleccionCartas from './ModalSeleccionCartas/ModalSeleccionCartas';
+import SeleccionarJugador from '../Seleccionar/SeleccionarJugador';
+import SeleccionarSecreto from '../Seleccionar/SeleccionarSecreto';
 
 export interface Secret {
   secret_id: number;
@@ -16,7 +18,7 @@ export interface Secret {
 export interface Card {
   card_id: number;
   card_type?: string;
-  description?: string;
+  description: string;
   discarded?: boolean;
 }
 export interface Player {
@@ -47,6 +49,7 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
   const [cartasParaElegir, setCartasParaElegir] = useState<Card[]>([]);
   const [cartaEventoEnJuego, setCartaEventoEnJuego] = useState<Card | null>(null);
   const [draftCards, setDraftCards] = useState<Card[]>([]);
+  const [descarteCompleto, setDescarteCompleto] = useState(false);
 
   // ADAPTADOR DE DATOS DEL BACKEND
   const adaptPlayers = (playersRaw: any[]): Player[] => playersRaw.map(p => ({
@@ -103,11 +106,13 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
     on("partida_termino", handlePartidaTermino);
 
     const handleShowAshesOptions = (payload: any) => {
-        const cardOptions = payload.available_cards; //acá hay que ver que campo es el que debo poner
-        if (cardOptions && Array.isArray(cardOptions)) {
+        if (payload.player_id === myPlayerID) {
+          const cardOptions = payload.available_cards; //acá hay que ver que campo es el que debo poner
+          if (cardOptions && Array.isArray(cardOptions)) {
             console.log("Recibidas cartas para 'Look into the Ashes':", cardOptions);
             setCartasParaElegir(cardOptions);
             setMostrarModalAshes(true); // Abre el modal ahora
+          }
         }
     };
     on("elegir_cartas", handleShowAshesOptions);
@@ -175,7 +180,7 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
         selected_card_id: cartaElegida.card_id,
         event_name: "card_selection",
         event_card_id: cartaEventoEnJuego.card_id,
-        available_cards: [cartasParaElegir]
+        available_cards: cartasParaElegir
     };
 
     try {
@@ -219,6 +224,8 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
         setMySecrets={setMySecrets}
         onEndTurn={handleEndTurn}
         onJugarCarta={handleJugarCarta}/>
+        <SeleccionarJugador myPlayerID={myPlayerID} players={players} />
+        <SeleccionarSecreto myPlayerID={myPlayerID} players={players} />
         {mostrarModalAshes && (
         <ModalSeleccionCartas
           cartas={cartasParaElegir}

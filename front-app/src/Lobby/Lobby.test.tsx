@@ -109,7 +109,7 @@ describe("Lobby Component", () => {
     });
   });
 
-  it("se suscribe al websocket y agrega una nueva partida", async () => {
+  it("se suscribe al websocket y agrega un nuevo jugador que se unio", async () => {
     (Api.getData as any).mockResolvedValueOnce({
       game_id: 1,
       players: [
@@ -147,4 +147,53 @@ describe("Lobby Component", () => {
       expect(screen.getByText(/Jugadores Conectados: 2\/6/i)).toBeInTheDocument();
     });
   });
+
+  it("llama a la API y cambia la pantalla cuando el host inicia la partida", async () => {
+    (Api.getData as any).mockResolvedValueOnce({
+      game_id: 1,
+      players: [
+        { player_id: 1, name: "Pablo", avatar: "../assets/avatar/0.jpg" },
+        { player_id: 2, name: "Juan", avatar: "../assets/avatar/0.jpg" }
+      ],
+      max_players: 6,
+      min_players: 2,
+      host_id: 1
+    });
+
+    render(<Lobby setScreen={mockSetScreen} player={player} gameId={game_id} />);
+
+    const btn = await screen.findByRole("button", { name: /Iniciar Partida/i });
+    await act(async () => btn.click());
+
+    expect(Api.putData).toHaveBeenCalledWith(`iniciar_partida/${game_id}`, {});
+    expect(mockSetScreen).toHaveBeenCalledWith("lobby");
+  });
+
+  it("cambia la pantalla cuando llega el evento 'partida_empieza'", async () => {
+    (Api.getData as any).mockResolvedValueOnce({
+      game_id: 1,
+      players: [{ player_id: 1, name: "Pablo", avatar: "../assets/avatar/0.jpg" }],
+      max_players: 6,
+      min_players: 2,
+      host_id: 1
+    });
+
+    render(<Lobby setScreen={mockSetScreen} player={player} gameId={game_id} />);
+
+    // Buscar el handler registrado
+    const handleIniciar = (on as any).mock.calls.find(
+      (call: any[]) => call[0] === "partida_empieza"
+    )[1];
+
+    // Simular el evento dentro de act
+    await act(async () => {
+      handleIniciar({});
+    });
+
+    // Esperar que el estado se haya aplicado
+    await waitFor(() => {
+      expect(mockSetScreen).toHaveBeenCalledWith("interfaz_partida");
+    });
+  });
+
 })
