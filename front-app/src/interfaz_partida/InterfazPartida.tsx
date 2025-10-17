@@ -126,6 +126,15 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
 
   const handleEndTurn = async () => {
     try {
+      if (myCards.length >= 6) {
+        
+        // Solo pasar el turno sin intentar robar
+        const data = await Api.putData(`pasar_turno/${gameId}`);
+        setPrimerTurno(data.new_turn_player_id);
+        setMiTurno(false);
+        return;
+      }
+
       const dataCards = await Api.putData(`robar/${gameId}/${myPlayerID}`);
       if(dataCards.player_id === myPlayerID){  
         setMyCards(
