@@ -111,7 +111,7 @@ describe("PanelJugador", () => {
     );
     // Simular evento jugador_descarto
     act(() => {
-      handlers["jugador_descarto"].forEach(h =>
+      handlers["jugador_descarta"].forEach(h =>
         h({ player_id: myPlayerID })
       );
     });
@@ -161,7 +161,7 @@ describe("PanelJugador", () => {
     expect(screen.queryByRole("button", { name: "TERMINAR TURNO" })).not.toBeInTheDocument();
   });
 
-  it("permite seleccionar cartas y descartar correctamente", async () => {
+  it("permite seleccionar cartas, descartar y luego actualizar mano por WebSocket", async () => {
     const user = userEvent.setup();
     const putDataMock = (Api as any).putData;
 
@@ -183,7 +183,6 @@ describe("PanelJugador", () => {
     await act(async () => {
       await user.click(carta1);
     });
-    // Debe tener la clase "carta_seleccionada"
     expect(carta1).toHaveClass("carta_seleccionada");
 
     // Click en DESCARTAR
@@ -192,20 +191,32 @@ describe("PanelJugador", () => {
       await user.click(botonDescartar);
     });
 
-    // Verifica que se llamó al endpoint correcto
+    // Se llama a la API
     expect(putDataMock).toHaveBeenCalledWith("descartar", {
       player_id: myPlayerID,
       game_id: gameId,
       card_ids: [1],
     });
 
-    // Verifica que se eliminaron las cartas localmente
-    expect(setMyCards).toHaveBeenCalledWith(
-      expect.not.arrayContaining([{ card_id: 1, description: "1" }])
-    );
+    // Aún no se actualizó la mano (esperamos al evento WebSocket)
+    expect(setMyCards).not.toHaveBeenCalled();
 
-    // Verifica que limpió la selección y marcó descarteCompleto
-    expect(screen.queryByRole("button", { name: "DESCARTAR" })).not.toBeInTheDocument();
+    // Aparece botón "TERMINAR TURNO"
     expect(screen.getByRole("button", { name: "TERMINAR TURNO" })).toBeInTheDocument();
+
+    // Simular llegada del evento WebSocket
+    const remaining_hand = [
+      { card_id: 2, description: "2" },
+      { card_id: 3, description: "3" },
+    ];
+    act(() => {
+      handlers["jugador_descarta"].forEach(h =>
+        h({ player_id: myPlayerID, remaining_hand })
+      );
+    });
+
+    // Ahora sí se actualiza la mano
+    expect(setMyCards).toHaveBeenCalledWith(remaining_hand);
   });
+
 });
