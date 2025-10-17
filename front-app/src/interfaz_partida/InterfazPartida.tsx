@@ -8,6 +8,7 @@ import './InterfazPartida.css';
 import ModalSeleccionCartas from './ModalSeleccionCartas/ModalSeleccionCartas';
 import SeleccionarJugador from '../Seleccionar/SeleccionarJugador';
 import SeleccionarSecreto from '../Seleccionar/SeleccionarSecreto';
+import SeleccionarSet from '../Seleccionar/SeleccionarSet';
 
 export interface Secret {
   secret_id: number;
@@ -232,7 +233,9 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
         mySecrets={mySecrets} 
         setMySecrets={setMySecrets}
         onEndTurn={handleEndTurn}
-        onJugarCarta={handleJugarCarta}/>
+        onJugarCarta={handleJugarCarta}
+        descarteCompleto={descarteCompleto}
+        setDescarteCompleto={setDescarteCompleto}/>
         <SeleccionarJugador myPlayerID={myPlayerID} players={players} />
         <SeleccionarSecreto myPlayerID={myPlayerID} players={players} />
         {mostrarModalAshes && (
@@ -241,7 +244,8 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
           onCartaSeleccionada={handleCartaElegidaDeCenizas}
           onCerrar={handleCerrarModal}
         />
-      )}
+        )}
+        <SeleccionarSet myPlayerID={myPlayerID} players={players} setDescarteCompleto={setDescarteCompleto}/>
     </div>
   );
 }

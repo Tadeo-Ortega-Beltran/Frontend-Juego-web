@@ -17,6 +17,8 @@ function PanelJugador({
   setMySecrets,
   onEndTurn,
   onJugarCarta,
+  descarteCompleto,
+  setDescarteCompleto,
 }: {
   gameId: number;
   myPlayerID: number;
@@ -29,9 +31,10 @@ function PanelJugador({
   setMySecrets: React.Dispatch<React.SetStateAction<Secret[]>>;
   onEndTurn: () => void;
   onJugarCarta: (carta: Card) => void;
+  descarteCompleto: boolean,
+  setDescarteCompleto: React.Dispatch<React.SetStateAction<boolean>>;
 }){
 
-    const [descarteCompleto, setDescarteCompleto] = useState(false);
     const [selectedCards, setSelectedCards] = useState<number[]>([]);
     const [selectedDescription, setSelectedDescription] = useState<string[]>([]);
     
