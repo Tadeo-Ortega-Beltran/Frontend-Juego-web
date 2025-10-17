@@ -1,0 +1,26 @@
+.setContainer {
+    background-color: rgb(117, 32, 32);
+    width: 35vw;
+    height: 25vh;
+    margin-top: 2vh;
+    border-radius: 2vh;
+    justify-content: center;
+    align-items: center;
+    display: flex;
+    flex-direction: raw;
+    gap: 1vh;
+}
+
+.tittle_set_actual {
+    position: absolute;
+    margin-left: auto;
+    font-size: 3vh;
+    margin-bottom: 20vh;
+}
+
+.carta {
+    margin-top: 4.2vh;
+    width: 8vw;
+    height: 20vh;
+    border: solid 0.4vh #111111;
+}

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { on, off } from '../services/Websocket';
 import type { Card } from './InterfazPartida.tsx' 
 import './Barajas.css';
+import SetActual from '../SetActual/SetActual';
 
 
 function Barajas({
@@ -30,6 +31,9 @@ function Barajas({
     
     return (
       <div id="barajas">
+        
+        <SetActual />
+        
         <img id="draw" src="/cartas/deck_izq.png" alt="mazo" />    
 
         <div id="draft_container">
