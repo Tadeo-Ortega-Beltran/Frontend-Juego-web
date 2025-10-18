@@ -27,7 +27,6 @@ function SeleccionarSet ({myPlayerID, players, setDescarteCompleto}) {
 
   useEffect(() => {
     const handleElegirSet = (data) => {
-      console.log("data:", data);
       if(myPlayerID === data.actor_player_id){
         setSets(data.sets);
         setGameId(data.game_id);
