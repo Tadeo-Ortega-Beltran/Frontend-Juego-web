@@ -8,12 +8,10 @@ function SeleccionarJugadorEvento({
   myPlayerID,
   players,
   gameId,
-  //setDescarteCompleto,
 }: {
   myPlayerID: number;
   players: Player[];
   gameId: number;
-  //setDescarteCompleto: (completo: boolean) => void;
 }) {
   const [selectPlayer, setSelectPlayer] = useState(false);
   const otherPlayers = players.filter((p) => p.player_id !== myPlayerID);
@@ -33,7 +31,6 @@ function SeleccionarJugadorEvento({
   };
 
   useEffect(() => {
-    // 5. Nuevo handler que escucha el evento correcto
     const handleElegirJugadorEvento = (data: any) => {
       if (myPlayerID === data.actor_player_id) {
         setSelectPlayer(true);
@@ -64,7 +61,6 @@ function SeleccionarJugadorEvento({
               <p className="jugadorNombre">{player.player_name}</p>
               <button
                 className="btnElegir"
-                // 8. El botón llama a la nueva función
                 onClick={() => elegirJugadorEvento(player.player_id)}
               >
                 Elegir
