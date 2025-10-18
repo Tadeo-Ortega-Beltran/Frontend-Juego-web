@@ -5,6 +5,8 @@ import Jugadores from "./Jugadores";
 import Barajas from "./Barajas";
 import PanelJugador from "./PanelJugador";
 import './InterfazPartida.css';
+import SeleccionarJugador from '../Seleccionar/SeleccionarJugador';
+import SeleccionarSecreto from '../Seleccionar/SeleccionarSecreto';
 
 export interface Secret {
   secret_id: number;
@@ -15,7 +17,7 @@ export interface Secret {
 export interface Card {
   card_id: number;
   card_type?: string;
-  description?: string;
+  description: string;
   discarded?: boolean;
 }
 export interface Player {
@@ -43,6 +45,7 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
   const [primerTurno, setPrimerTurno] = useState<number | null>(null);
   const [asesino, setAsesinoId] = useState<number | null>(null);
   const [complice, setCompliceId] = useState<number | null>(null);
+  const [draftCards, setDraftCards] = useState<Card[]>([]);
 
   // ADAPTADOR DE DATOS DEL BACKEND
   const adaptPlayers = (playersRaw: any[]): Player[] => playersRaw.map(p => ({
@@ -55,6 +58,7 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
     accomplice: !!p.accomplice,
     is_host: !!p.is_host,
   }));
+  
 
   const getDataPartida = async () => {
     try {
@@ -77,6 +81,8 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
 
       setAsesinoId(data.murderer_player_id);
       setCompliceId(data.accomplice_player_id);
+      // hay que agregarles el campo de discarded = false o q venga del back  
+      setDraftCards(Array.isArray(data.draft_cards)? data.draft_cards : []);
 
     } catch (err) {
       console.log("error al traer datos partida iniciada:", err);
@@ -114,7 +120,11 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
     };
 
     on("partida_termino", handlePartidaTermino);
-    return () => off("partida_termino", handlePartidaTermino);
+
+    return () => {
+      off("partida_termino", handlePartidaTermino);
+    };
+    // eslint-disable-next-line
   }, [gameId]);
 
   const handleEndTurn = async () => {
@@ -144,11 +154,14 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
     <div id='main'>
       <Jugadores 
         players={players} 
+        setPlayers={setPlayers}
         myPlayerID={myPlayerID} 
         asesino={asesino} 
         complice={complice} 
         primerTurno={primerTurno} />
-      <Barajas />
+      <Barajas 
+        draft_cards={draftCards}
+      />
       <PanelJugador
         gameId={gameId}
         myPlayerID={myPlayerID} 
@@ -160,6 +173,9 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
         mySecrets={mySecrets} 
         setMySecrets={setMySecrets}
         onEndTurn={handleEndTurn}/>
+
+        <SeleccionarJugador myPlayerID={myPlayerID} players={players} />
+        <SeleccionarSecreto myPlayerID={myPlayerID} players={players} />
     </div>
   );
 }

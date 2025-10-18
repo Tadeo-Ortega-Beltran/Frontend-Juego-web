@@ -1,0 +1,16 @@
+.jugarSet_container {
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* centra botón y mensaje horizontalmente */
+    gap: 0.5rem;
+}
+
+#controles .JugarSet_btn {
+    background-color:  rgb(41, 34, 34);
+}
+
+#controles .JugarSet_btn:disabled {
+    background-color: #7c1111;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
