@@ -135,7 +135,9 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
         myPlayerID={myPlayerID} 
         asesino={asesino} 
         complice={complice} 
-        primerTurno={primerTurno} />
+        primerTurno={primerTurno}
+        mySecrets={mySecrets} 
+        setMySecrets={setMySecrets} />
       <Barajas 
         draft_cards={draftCards}
       />
@@ -147,9 +149,8 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
         setPrimerTurno={setPrimerTurno}
         myCards={myCards} 
         setMyCards={setMyCards} 
-        mySecrets={mySecrets} 
-        setMySecrets={setMySecrets}
-        onEndTurn={handleEndTurn}/>
+        onEndTurn={handleEndTurn}
+        />
 
         <SeleccionarJugador myPlayerID={myPlayerID} players={players} />
         <SeleccionarSecreto myPlayerID={myPlayerID} players={players} />
