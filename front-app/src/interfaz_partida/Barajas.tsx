@@ -1,9 +1,15 @@
 import { useState, useEffect } from 'react';
 import { on, off } from '../services/Websocket';
+import type { Card } from './InterfazPartida.tsx' 
 import './Barajas.css';
+import SetActual from '../SetActual/SetActual';
 
 
-function Barajas() {
+function Barajas({
+  draft_cards,
+} : {
+  draft_cards:Card[];
+}){
 
     const [ultimaCarta, setUltimaCarta] = useState(1);
 
@@ -24,11 +30,27 @@ function Barajas() {
     }, [setUltimaCarta, ultimaCarta]);
     
     return (
-        <div id="barajas">
-            <img id="draw" src="/cartas/deck_izq.png" alt="mazo"/>
-            <img id="last_card" src={`/cartas/${ultimaCarta}.png`} alt="última carta"/>
+      <div id="barajas">
+        
+        <SetActual />
+        
+        <img id="draw" src="/cartas/deck_izq.png" alt="mazo" />    
+
+        <div id="draft_container">
+          {draft_cards.map(card => (
+            <img
+              id={`draft_cards_${card.card_id}`}
+              key={card.card_id}
+              className="carta_draft"
+              src={`/cartas/${card.description}.png`}
+              alt={`Carta ${card.description}`}
+            />
+          ))}
         </div>
-    )
+
+        <img id="last_card" src={`/cartas/${ultimaCarta}.png`} alt="última carta" />
+      </div>
+    );
 }
 
 export default Barajas;
