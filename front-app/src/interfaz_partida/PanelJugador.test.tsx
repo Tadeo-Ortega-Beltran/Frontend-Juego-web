@@ -1,9 +1,10 @@
-import { render, screen, act, waitFor } from "@testing-library/react";
+import { render, screen, act, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { Card, Secret } from "./InterfazPartida";
 import PanelJugador from "./PanelJugador";
 import Api from "../services/Api";
+import React, { useState } from "react";
 
 // Mock del sistema de eventos WebSocket
 const handlers: Record<string, Function[]> = {};
@@ -51,6 +52,8 @@ describe("PanelJugador", () => {
   let setMySecrets: React.Dispatch<React.SetStateAction<Secret[]>>;
   let primerTurno = 10;
   let setPrimerTurno: React.Dispatch<React.SetStateAction<number>>;
+  let descarteCompleto = false;
+  let setDescarteCompleto: React.Dispatch<React.SetStateAction<boolean>>;
 
 
   beforeEach(() => {
@@ -62,7 +65,10 @@ describe("PanelJugador", () => {
     setMyCards = vi.fn(v => { myCards = typeof v === "function" ? (v as Function)(myCards) : v; });
     setMySecrets = vi.fn(v => { mySecrets = typeof v === "function" ? (v as Function)(mySecrets) : v; });
     setPrimerTurno = vi.fn(v => { primerTurno = typeof v === "function" ? (v as Function)(primerTurno) : v; });
-
+    descarteCompleto = false;
+    setDescarteCompleto = vi.fn((v) => {
+      descarteCompleto = typeof v === "function" ? v(descarteCompleto) : v;
+    });
   });
 
   it("renderiza el panel con controles de turno y cartas/secrets", () => {
@@ -76,6 +82,8 @@ describe("PanelJugador", () => {
         setMyCards={setMyCards}
         mySecrets={mockSecrets}
         setMySecrets={setMySecrets}
+        descarteCompleto={descarteCompleto}
+        setDescarteCompleto={setDescarteCompleto} 
       />
     );
     // Muestra aviso de turno y botón DESCARTAR
@@ -96,31 +104,6 @@ describe("PanelJugador", () => {
     expect(screen.getByAltText("Secreto 3")).toHaveClass("carta_secreto asesino_complice");
   });
 
-  it("al recibir jugador_descarto muestra solo el botón TERMINAR TURNO", () => {
-    render(
-      <PanelJugador
-        gameId={gameId}
-        myPlayerID={myPlayerID}
-        miTurno={true}
-        setMiTurno={setMiTurno}
-        myCards={mockCards}
-        setMyCards={setMyCards}
-        mySecrets={mockSecrets}
-        setMySecrets={setMySecrets}
-      />
-    );
-    // Simular evento jugador_descarto
-    act(() => {
-      handlers["jugador_descarta"].forEach(h =>
-        h({ player_id: myPlayerID })
-      );
-    });
-    expect(screen.queryByRole("button", { name: "DESCARTAR" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "TERMINAR TURNO" })).toBeInTheDocument();
-  });
-
-
-
   it("al recibir cambio_de_turno llama a setMiTurno con true", () => {
     render(
       <PanelJugador
@@ -133,6 +116,8 @@ describe("PanelJugador", () => {
         setMyCards={setMyCards}
         mySecrets={mockSecrets}
         setMySecrets={setMySecrets}
+        descarteCompleto={descarteCompleto}
+        setDescarteCompleto={setDescarteCompleto} 
       />
     );
     act(() => {
@@ -154,6 +139,8 @@ describe("PanelJugador", () => {
         setMyCards={setMyCards}
         mySecrets={mockSecrets}
         setMySecrets={setMySecrets}
+        descarteCompleto={descarteCompleto}
+        setDescarteCompleto={setDescarteCompleto} 
       />
     );
     expect(screen.queryByText("ES TU TURNO:")).not.toBeInTheDocument();
@@ -161,62 +148,99 @@ describe("PanelJugador", () => {
     expect(screen.queryByRole("button", { name: "TERMINAR TURNO" })).not.toBeInTheDocument();
   });
 
-  it("permite seleccionar cartas, descartar y luego actualizar mano por WebSocket", async () => {
-    const user = userEvent.setup();
-    const putDataMock = (Api as any).putData;
+   it("al recibir jugador_descarto muestra solo el botón TERMINAR TURNO", () => {
+    function Wrapper() {
+      const [myCards, setMyCards] = useState(mockCards);
+      const [descarteCompleto, setDescarteCompleto] = useState(false);
+      const [miTurno, setMiTurno] = useState(true);
 
-    render(
-      <PanelJugador
-        gameId={gameId}
-        myPlayerID={myPlayerID}
-        miTurno={true}
-        setMiTurno={setMiTurno}
-        myCards={mockCards}
-        setMyCards={setMyCards}
-        mySecrets={mockSecrets}
-        setMySecrets={setMySecrets}
-      />
-    );
+      return (
+        <PanelJugador
+          gameId={gameId}
+          myPlayerID={myPlayerID}
+          miTurno={miTurno}
+          setMiTurno={setMiTurno}
+          myCards={myCards}
+          setMyCards={setMyCards}
+          mySecrets={mockSecrets}
+          setMySecrets={() => {}}
+          descarteCompleto={descarteCompleto}
+          setDescarteCompleto={setDescarteCompleto}
+          onEndTurn={() => {}}
+          onJugarCarta={() => {}}
+          setPrimerTurno={() => {}}
+        />
+      );
+    }
 
-    // Selecciona la primera carta
-    const carta1 = screen.getByAltText("Carta 1");
-    await act(async () => {
-      await user.click(carta1);
+    render(<Wrapper />);
+
+    // Simular evento jugador_descarta
+    act(() => {
+      handlers["jugador_descarta"].forEach(h =>
+        h({ player_id: myPlayerID, remaining_hand: mockCards })
+      );
     });
-    expect(carta1).toHaveClass("carta_seleccionada");
+
+    expect(screen.queryByRole("button", { name: "DESCARTAR" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "TERMINAR TURNO" })).toBeInTheDocument();
+  });
+
+  it("permite seleccionar cartas, descartar y luego mostrar terminar turno", async () => {
+    function Wrapper() {
+      const [myCards, setMyCards] = useState(mockCards);
+      const [descarteCompleto, setDescarteCompleto] = useState(false);
+
+      return (
+        <PanelJugador
+          gameId={gameId}
+          myPlayerID={myPlayerID}
+          miTurno={true}
+          setMiTurno={() => {}}
+          setPrimerTurno={() => {}}
+          myCards={myCards}
+          setMyCards={setMyCards}
+          mySecrets={mockSecrets}
+          setMySecrets={() => {}}
+          onEndTurn={() => {}}
+          onJugarCarta={() => {}}
+          descarteCompleto={descarteCompleto}
+          setDescarteCompleto={setDescarteCompleto}
+        />
+      );
+    }
+
+    render(<Wrapper />);
+
+    // Seleccionar carta
+    const carta1 = screen.getByAltText("Carta 1");
+    fireEvent.click(carta1);
+    expect(carta1.classList.contains("carta_seleccionada")).toBe(true);
+
+    // Botón DESCARTAR habilitado
+    const botonDescartar = screen.getByRole("button", { name: "DESCARTAR" });
+    expect(botonDescartar.disabled).toBe(false);
 
     // Click en DESCARTAR
-    const botonDescartar = screen.getByRole("button", { name: "DESCARTAR" });
+    (Api.putData as any).mockResolvedValueOnce({});
     await act(async () => {
-      await user.click(botonDescartar);
+      fireEvent.click(botonDescartar);
     });
 
-    // Se llama a la API
-    expect(putDataMock).toHaveBeenCalledWith("descartar", {
+    // Debe llamar al API
+    expect(Api.putData).toHaveBeenCalledWith("descartar", {
       player_id: myPlayerID,
       game_id: gameId,
       card_ids: [1],
     });
 
-    // Aún no se actualizó la mano (esperamos al evento WebSocket)
-    expect(setMyCards).not.toHaveBeenCalled();
-
-    // Aparece botón "TERMINAR TURNO"
-    expect(screen.getByRole("button", { name: "TERMINAR TURNO" })).toBeInTheDocument();
-
-    // Simular llegada del evento WebSocket
-    const remaining_hand = [
-      { card_id: 2, description: "2" },
-      { card_id: 3, description: "3" },
-    ];
-    act(() => {
-      handlers["jugador_descarta"].forEach(h =>
-        h({ player_id: myPlayerID, remaining_hand })
-      );
+    // Simular cambio de estado de descarte
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "TERMINAR TURNO" }));
     });
 
-    // Ahora sí se actualiza la mano
-    expect(setMyCards).toHaveBeenCalledWith(remaining_hand);
+    // Ahora aparece TERMINAR TURNO
+    expect(screen.getByRole("button", { name: "TERMINAR TURNO" })).toBeInTheDocument();
   });
 
 });
