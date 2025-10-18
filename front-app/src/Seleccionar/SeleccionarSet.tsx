@@ -49,47 +49,63 @@ function SeleccionarSet ({myPlayerID, players, setDescarteCompleto}) {
       <div className="seleccionarSet">
         <h2>Seleccionar Set</h2>
 
-        <div className="jugadores_elegir_set">
-          {players
-            .filter((player) => player.player_id !== myPlayerID)
-            .map((player) => (
-            <div key={player.player_id} className="jugadorCard_elegir_set">
-              <img
-                src={player.player_avatar}
-                alt={player.player_name}
-                className="jugadorAvatar_elegir_set"
-              />
-              <p className="jugadorNombre_elegir_set">{player.player_name}</p>
+        {(sets.length !== 0) ? 
+          (<div className="jugadores_elegir_set">
+            {players
+              .filter((player) => player.player_id !== myPlayerID)
+              .map((player) => (
+              <div key={player.player_id} className="jugadorCard_elegir_set">
+                <img
+                  src={player.player_avatar}
+                  alt={player.player_name}
+                  className="jugadorAvatar_elegir_set"
+                />
+                <p className="jugadorNombre_elegir_set">{player.player_name}</p>
 
-              {/* Sets que pertenecen a este jugador */}
-              <div className="setsJugador">
-                {sets
-                  .filter((s) => s.owner_player_id === player.player_id)
-                  .map((set) => (
-                    <div key={set.set_id} className="setCard">
-                      <div className="cartasSet_elegir_set">
-                        {set.cards.map((card) => (
-                          <div key={card.card_id} className="carta_select_set">
-                            <img
-                              src={`/cartas/${card.description}.png`}
-                              alt={card.description}
-                              className="imgCarta"
-                            />
-                          </div>
-                        ))}
+                {/* Sets que pertenecen a este jugador */}
+                <div className="setsJugador">
+                  {sets
+                    .filter((s) => s.owner_player_id === player.player_id)
+                    .map((set) => (
+                      <div key={set.set_id} className="setCard">
+                        <div className="cartasSet_elegir_set">
+                          {set.cards.map((card) => (
+                            <div key={card.card_id} className="carta_select_set">
+                              <img
+                                src={`/cartas/${card.description}.png`}
+                                alt={card.description}
+                                className="imgCarta"
+                              />
+                            </div>
+                          ))}
+                        </div>
+                        <button
+                          className="btnElegir_set"
+                          onClick={() => elegirSetClick(player.player_id, set.set_id)}
+                        >
+                          Elegir este set
+                        </button>
                       </div>
-                      <button
-                        className="btnElegir_set"
-                        onClick={() => elegirSetClick(player.player_id, set.set_id)}
-                      >
-                        Elegir este set
-                      </button>
-                    </div>
-                  ))}
+                    ))}
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>) :
+            (<div className="overlay">
+              <div className="seleccionarSet">
+                <h2>No se bajaron sets</h2>
+                <button
+                  className="btnElegir"
+                  onClick={() => {
+                    setDescarteCompleto(true);
+                    setElegirSet(false);
+                  }}
+                >
+                  Volver
+                </button>
+              </div>
+            </div>)
+          }
       </div>
     </div>
   );
