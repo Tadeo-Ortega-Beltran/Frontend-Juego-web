@@ -45,6 +45,7 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
   const [asesino, setAsesinoId] = useState<number | null>(null);
   const [complice, setCompliceId] = useState<number | null>(null);
   const [draftCards, setDraftCards] = useState<Card[]>([]);
+  const [turnos, setTurnos] = useState<number[]>([]);
 
   // ADAPTADOR DE DATOS DEL BACKEND
   const adaptPlayers = (playersRaw: any[]): Player[] => playersRaw.map(p => ({
@@ -62,6 +63,10 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
   const getDataPartida = async () => {
     try {
       const data = await Api.getData(`partida/${gameId}/iniciada`);
+
+      // DEBUG: inspecciona todo el payload recibido
+      console.log('[getDataPartida] data:', data);
+
       // Adapta el array de jugadores al formato frontend
       const adaptedPlayers = adaptPlayers(data.players ?? []);
       setPlayers(adaptedPlayers);
@@ -82,7 +87,23 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
       setCompliceId(data.accomplice_player_id);
       // hay que agregarles el campo de discarded = false o q venga del back  
       setDraftCards(Array.isArray(data.draft_cards)? data.draft_cards : []);
-
+      
+      // Normaliza "turnos" a number[] (player_id en orden)
+      const turnosRaw = (data as any)?.turnos ?? (data as any)?.turns ?? [];
+      let normalized: number[] = [];
+      if (Array.isArray(turnosRaw)) {
+        normalized =
+          typeof turnosRaw[0] === 'number'
+            ? turnosRaw as number[]
+            : turnosRaw.map((t: any) => Number(t?.player_id)).filter(Number.isFinite);
+      } else if (turnosRaw && typeof turnosRaw === 'object') {
+        // ejemplo: { "1": 5, "2": 7, "3": 10 } => [5,7,10]
+        normalized = Object.keys(turnosRaw)
+          .sort((a, b) => Number(a) - Number(b))
+          .map(k => Number((turnosRaw as any)[k]))
+          .filter(Number.isFinite);
+      }
+      setTurnos(normalized);
     } catch (err) {
       console.log("error al traer datos partida iniciada:", err);
     }
@@ -137,7 +158,8 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
         complice={complice} 
         primerTurno={primerTurno}
         mySecrets={mySecrets} 
-        setMySecrets={setMySecrets} />
+        setMySecrets={setMySecrets}
+        turnos={turnos} />
       <Barajas 
         draft_cards={draftCards}
       />

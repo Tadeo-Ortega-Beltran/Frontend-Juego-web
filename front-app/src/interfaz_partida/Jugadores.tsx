@@ -1,11 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { connectWebSocket, on, off } from '../services/Websocket';
 import type { Player, Secret } from './InterfazPartida';
 import './Jugadores.css';
 
 const MAX_PLAYERS = 6;
 
-// COMPONENTE JUGADORES
 function Jugadores({
   players,
   myPlayerID,
@@ -14,6 +13,7 @@ function Jugadores({
   primerTurno,
   mySecrets,
   setMySecrets,
+  turnos,
 }: {
   players: Player[];
   myPlayerID: number;
@@ -22,13 +22,37 @@ function Jugadores({
   primerTurno: number | null;
   mySecrets: Secret[];
   setMySecrets: React.Dispatch<React.SetStateAction<Secret[]>>;
+  turnos: number[];
 }) {
 
-  // Completa el array con slots vacíos
-  const slots: ({ player_name: string; player_avatar: string } & Partial<Player> | null)[] = [...players];
-  while (slots.length < MAX_PLAYERS) {
-    slots.push(null);
-  }
+  // Ordena y completa los slots según "turnos"
+  const slots: (Player | null)[] = useMemo(() => {
+    const orderIds = Array.isArray(turnos) && turnos.length
+      ? turnos.map(Number).filter(Number.isFinite)
+      : players.map(p => p.player_id);
+
+    const seen = new Set<number>();
+    const ordered: (Player | null)[] = [];
+
+    // Primero, en el orden provisto por "turnos"
+    for (const id of orderIds) {
+      const p = players.find(pl => pl.player_id === id);
+      if (p && !seen.has(p.player_id)) {
+        ordered.push(p);
+        seen.add(p.player_id);
+      }
+    }
+    // Luego, cualquier jugador que no estuvo en "turnos"
+    for (const p of players) {
+      if (!seen.has(p.player_id)) {
+        ordered.push(p);
+        seen.add(p.player_id);
+      }
+    }
+    // Relleno hasta MAX_PLAYERS
+    while (ordered.length < MAX_PLAYERS) ordered.push(null);
+    return ordered.slice(0, MAX_PLAYERS);
+  }, [players, turnos]);
 
   // Turno actual
   const [turnoActual, setTurnoActual] = useState<number | null>(primerTurno);
@@ -36,23 +60,46 @@ function Jugadores({
     setTurnoActual(primerTurno);
   }, [primerTurno]);
 
-  // Secretos revelados de otros jugadores:
-  // player_id -> array con descriptions (máximo 3, mantiene orden de revelación)
-  const [revealedSecretsByPlayer, setRevealedSecretsByPlayer] = useState<Record<number, string[]>>({});
+  // Si cambia el orden de turnos, toma el primero como turno actual (opcional)
+  useEffect(() => {
+    if (turnos?.length) setTurnoActual(Number(turnos[0]));
+  }, [turnos]);
 
-  const tieneAsesinoComplice = mySecrets.some(
-    secret => secret.secret_id === 3 || secret.secret_id === 4
-  );
+  // Tipo para sets de detective
+  type DetectiveSetInfo = { setId: number; images: string[] };
 
-  // Dev check sin 'process'
-  const isDev =
-    ((((import.meta as any)?.env?.MODE) ?? ((import.meta as any)?.env?.VITE_NODE_ENV) ?? '')
-      .toString()
-      .toLowerCase() !== 'production') ||
-    window.location.hostname === 'localhost';
+  // Sets de detective por jugador: player_id -> array de { setId, images }
+  const [detectiveSetsByPlayer, setDetectiveSetsByPlayer] = useState<Record<number, DetectiveSetInfo[]>>({});
 
   useEffect(() => {
     connectWebSocket(); // Asegura la conexión
+
+    // Listener: set_creado (nuevo set de detective)
+    const handleSetCreado = (payload: any) => {
+      const datos = payload?.datos ?? payload;
+      const playerId = Number(datos?.player_id);
+      const setId = Number(datos?.set_id);
+
+      if (!Number.isFinite(playerId) || !Number.isFinite(setId)) return;
+
+      // Tomamos SOLO descriptions de las cartas del set
+      const setCards = Array.isArray(datos?.set_cards) ? datos.set_cards : [];
+      const images: string[] = setCards
+        .map((c: any) => String(c?.description ?? '').trim())
+        .filter((d: string) => d.length > 0);
+
+      setDetectiveSetsByPlayer(prev => {
+        const current = prev[playerId] ?? [];
+        const exists = current.some(s => s.setId === setId);
+        const nextSet: DetectiveSetInfo = { setId, images };
+        return {
+          ...prev,
+          [playerId]: exists
+            ? current.map(s => (s.setId === setId ? nextSet : s))
+            : [...current, nextSet],
+        };
+      });
+    };
 
     // Cambio de turno
     const handleCambioDeTurno = (payload: { game_id: string; player_id: number }) => {
@@ -61,129 +108,14 @@ function Jugadores({
       }
     };
 
-    // Revelar secreto
-    const handleRevelarSecreto = (payload: any) => {
-      const datos = payload?.datos ?? payload;
-
-      const targetId = Number(datos?.target_player_id);
-      const secretId = Number(datos?.secret_id);
-
-      // Normaliza el boolean
-      const sr = datos?.secreto_revelado;
-      const isRevealed =
-        sr === true || String(sr).toLowerCase() === 'true' || Number(sr) === 1;
-
-      if (!Number.isFinite(targetId) || !Number.isFinite(secretId) || !isRevealed) return;
-
-      if (targetId === myPlayerID) {
-        // Mi secreto: marcar como revelado (mostrar 👁)
-        setMySecrets(prev =>
-          prev.map(s => (s.secret_id === secretId ? { ...s, revelado: true } : s))
-        );
-      } else {
-        // Otros: resolvemos la description por el id y la guardamos
-        const targetPlayer = players.find(p => p.player_id === targetId);
-        const desc = targetPlayer?.player_secrets?.find(s => Number(s.secret_id) === secretId)?.description;
-        if (!desc) return; // si no conocemos la description, no podemos mostrar la imagen
-
-        setRevealedSecretsByPlayer(prev => {
-          const current = prev[targetId] ?? [];
-          if (current.includes(desc)) return prev;
-          const next = [...current, desc].slice(0, 3);
-          return { ...prev, [targetId]: next };
-        });
-      }
-    };
-
-    // Ocultar secreto (inverso de revelar)
-    const handleOcultarSecreto = (payload: any) => {
-      const datos = payload?.datos ?? payload;
-      const targetId = Number(datos?.target_player_id);
-      const secretId = Number(datos?.secret_id);
-
-      const sr = datos?.secreto_revelado;
-      const isHidden =
-        sr === false || String(sr).toLowerCase() === 'false' || Number(sr) === 0 || sr === undefined;
-
-      if (!Number.isFinite(targetId) || !Number.isFinite(secretId) || !isHidden) return;
-
-      if (targetId === myPlayerID) {
-        // Mi secreto vuelve a oculto: quitar 👁
-        setMySecrets(prev =>
-          prev.map(s => (s.secret_id === secretId ? { ...s, revelado: false } : s))
-        );
-      } else {
-        // Otros: resolvemos la description por el id y la quitamos del array
-        const targetPlayer = players.find(p => p.player_id === targetId);
-        const desc = targetPlayer?.player_secrets?.find(s => Number(s.secret_id) === secretId)?.description;
-        if (!desc) return;
-
-        setRevealedSecretsByPlayer(prev => {
-          const current = prev[targetId] ?? [];
-          const next = current.filter(d => d !== desc);
-          return { ...prev, [targetId]: next };
-        });
-      }
-    };
-
     on("cambio_de_turno", handleCambioDeTurno);
-    on("revelar_secreto", handleRevelarSecreto);
-    on("ocultar_secreto", handleOcultarSecreto);
+    on("set_creado", handleSetCreado);
 
-    /*
-    // Helpers de depuración (solo en dev)
-    if (isDev) {
-      (window as any).__dbg = (window as any).__dbg || {};
-
-      (window as any).__dbg.players = () => {
-        const list = players.map(p => ({
-          id: p.player_id,
-          name: p.player_name,
-          secrets: (p.player_secrets ?? []).map(s => ({ id: s.secret_id, description: s.description })),
-        }));
-        console.table(list);
-        return list;
-      };
-
-      (window as any).__dbg.mySecrets = () => {
-        const list = mySecrets.map(s => ({ id: s.secret_id, description: s.description, revelado: !!s.revelado }));
-        console.table(list);
-        return list;
-      };
-
-      const resolvePlayerByName = (name: string) =>
-        players.find(p => p.player_name?.toLowerCase() === String(name).toLowerCase())?.player_id;
-
-      (window as any).__dbg.revelarName = (playerName: string, secretId?: number) => {
-        const pid = resolvePlayerByName(playerName);
-        if (!pid) return console.warn('Jugador no encontrado:', playerName);
-        const sid = secretId ?? (players.find(p => p.player_id === pid)?.player_secrets?.[0]?.secret_id);
-        if (!sid) return console.warn('No hay secret_id conocido para', playerName, '(pasá uno manual)');
-        handleRevelarSecreto({ datos: { target_player_id: pid, secret_id: sid, secreto_revelado: true } });
-      };
-
-      (window as any).__dbg.ocultarName = (playerName: string, secretId?: number) => {
-        const pid = resolvePlayerByName(playerName);
-        if (!pid) return console.warn('Jugador no encontrado:', playerName);
-        const sid = secretId ?? (players.find(p => p.player_id === pid)?.player_secrets?.[0]?.secret_id);
-        if (!sid) return console.warn('No hay secret_id conocido para', playerName, '(pasá uno manual)');
-        handleOcultarSecreto({ datos: { target_player_id: pid, secret_id: sid, secreto_revelado: false } });
-      };
-
-      (window as any).__dbg.revelar = (target_player_id: number, secret_id: number) => {
-        handleRevelarSecreto({ datos: { target_player_id, secret_id, secreto_revelado: true } });
-      };
-      (window as any).__dbg.ocultar = (target_player_id: number, secret_id: number) => {
-        handleOcultarSecreto({ datos: { target_player_id, secret_id, secreto_revelado: false } });
-      };
-    }
-    */
     return () => {
       off("cambio_de_turno", handleCambioDeTurno);
-      off("revelar_secreto", handleRevelarSecreto);
-      off("ocultar_secreto", handleOcultarSecreto);
+      off("set_creado", handleSetCreado);
     };
-  }, [myPlayerID, setMySecrets/*, players, mySecrets*/]);
+  }, [players]);
 
   return (
     <div id="jugadores" className="jugadores-grid">
@@ -196,6 +128,7 @@ function Jugadores({
             `jugador` +
             (player ? "" : " jugador-vacio") +
             (player && Number(player.player_id) === Number(turnoActual) ? " jugador-turno" : "") +
+            (player && player.player_id === myPlayerID ? " jugador-yo" : "") +
             (
               (myPlayerID === asesino || myPlayerID === complice) && player && (player.player_id === asesino || player.player_id === complice)
                 ? " jugador_asesino_complice"
@@ -211,10 +144,16 @@ function Jugadores({
                   src={`${player.player_avatar}`}
                   alt={`Avatar de ${player.player_name}`}
                 />
-                <p className="jugador-nick">{player.player_name}</p>
+                <p className="jugador-nick">
+                  {player.player_name}{" "}
+                  {player.player_id === myPlayerID && (
+                    <span className="you-tag">(YOU)</span>
+                  )}
+                </p>
               </div>
 
-              {player.player_id === myPlayerID ? (
+              {/* Mis secretos (sin lógica de revelado/ocultamiento) */}
+              {player.player_id === myPlayerID && (
                 <div id="secretos">
                   {mySecrets.map(secret => (
                     <div key={secret.secret_id} className="secreto-propio">
@@ -225,37 +164,45 @@ function Jugadores({
                           [3, 4].includes(Number(secret.description)) ? " asesino_complice" : ""
                         }`}
                       />
-                      {secret.revelado ? (
-                        <p className="icono-revelado" aria-label="Secreto revelado">👁</p>
-                      ) : (
-                        <p className="icono-no-revelado" aria-hidden="true">⌣</p>
-                      )}
                     </div>
                   ))}
                 </div>
-              ) : (
+              )}
+
+              {/* Secretos de los demás: siempre boca abajo (3 slots) */}
+              {player.player_id !== myPlayerID && (
                 <div className="secretos_jugadores">
-                  {[0, 1, 2].map((idx) => {
-                    const revealedForPlayer = revealedSecretsByPlayer[player.player_id!] ?? [];
-                    const desc = revealedForPlayer[idx];
-                    const src = desc ? `/cartas/${desc}.png` : "/cartas/5.png";
-                    return (
-                      <img
-                        key={`sec_${player.player_id}_${idx}`}
-                        className={`secreto_jugadores${desc ? ' revelado' : ''}`}
-                        src={src}
-                        alt={desc ? `Secreto revelado` : "Secreto oculto"}
-                        title={desc ? `desc=${desc}` : 'oculto'}
-                        data-desc={desc ?? ''}
-                        onError={(e) => {
-                          // Fallback al dorso si la imagen por description no existe
-                          e.currentTarget.src = '/cartas/5.png';
-                        }}
-                      />
-                    );
-                  })}
+                  {[0, 1, 2].map((idx) => (
+                    <img
+                      key={`sec_${player.player_id}_${idx}`}
+                      className="secreto_jugadores"
+                      src="/cartas/5.png"
+                      alt="Secreto oculto"
+                      onError={(e) => { e.currentTarget.src = '/cartas/5.png'; }}
+                    />
+                  ))}
                 </div>
               )}
+
+              {/* Sets de detective (portada por set, ignora "14") */}
+              <div className="sets_detective">
+                {(detectiveSetsByPlayer[player.player_id!] ?? []).map((setInfo) => {
+                  const cover = setInfo.images.find(d => String(d) !== '14');
+                  return (
+                    <div key={`set_${player.player_id}_${setInfo.setId}`} className="set_detective">
+                      {cover ? (
+                        <img
+                          key={`cover_${player.player_id}_${setInfo.setId}`}
+                          className="set_detective_card"
+                          src={`/cartas/${cover}.png`}
+                          alt={`Set ${setInfo.setId} - ${cover}`}
+                          onError={(e) => { e.currentTarget.src = '/cartas/back.png'; }}
+                        />
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
             </>
           )}
         </div>
