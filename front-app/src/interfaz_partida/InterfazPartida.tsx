@@ -7,6 +7,7 @@ import PanelJugador from "./PanelJugador";
 import './InterfazPartida.css';
 import ModalSeleccionCartas from './ModalSeleccionCartas/ModalSeleccionCartas';
 import SeleccionarJugador from '../Seleccionar/SeleccionarJugador';
+import SeleccionarJugadorEvento from '../seleccionarJugadorEvento/SeleccionarJugadorEvento'; 
 import SeleccionarSecreto from '../Seleccionar/SeleccionarSecreto';
 import SeleccionarSet from '../Seleccionar/SeleccionarSet';
 
@@ -259,6 +260,12 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
         descarteCompleto={descarteCompleto}
         setDescarteCompleto={setDescarteCompleto}/>
         <SeleccionarJugador myPlayerID={myPlayerID} players={players} />
+        <SeleccionarJugadorEvento 
+          myPlayerID={myPlayerID} 
+          players={players} 
+          gameId={gameId}
+        />
+        
         <SeleccionarSecreto myPlayerID={myPlayerID} players={players} />
         {mostrarModalAshes && (
         <ModalSeleccionCartas
@@ -273,6 +280,3 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
 }
 
 export default InterfazPartida;
-
-
-
