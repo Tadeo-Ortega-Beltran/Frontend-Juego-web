@@ -84,7 +84,7 @@ describe("Jugadores", () => {
     }
   });
 
-  it("renderiza 3 cartas de secreto para cada jugador", () => {
+  it("renderiza 3 cartas de secreto para cada jugador NO propio (para mi slot no hay ocultas)", () => {
     render(
       <Jugadores
         players={mockPlayers}
@@ -94,16 +94,19 @@ describe("Jugadores", () => {
         primerTurno={1}
       />
     );
-    // Para cada jugador, debe haber 3 imágenes de secreto
+    // Para cada jugador distinto de mí, debe haber 3 imágenes de secreto oculto
     mockPlayers.forEach((player, i) => {
       const slot = screen.getByTestId(`player-slot-${i}`);
       // Buscar las cartas de secreto dentro del slot
       const secretos = slot.querySelectorAll("img.secreto_jugadores");
-      expect(secretos.length).toBe(3);
+      if (player.player_id === 1) {
+        // Mi propio slot no muestra secretos ocultos
+        expect(secretos.length).toBe(0);
+      } else {
+        expect(secretos.length).toBe(3);
+      }
       // Verifica que el src sea el esperado
-      secretos.forEach(s =>
-        expect(s.getAttribute("src")).toBe("/cartas/5.png")
-      );
+      secretos.forEach(s => expect(s.getAttribute("src")).toBe("/cartas/5.png"));
     });
   });
 

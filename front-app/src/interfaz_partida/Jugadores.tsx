@@ -6,23 +6,23 @@ import './Jugadores.css';
 const MAX_PLAYERS = 6;
 
 function Jugadores({
-  players,
+  players = [],
   myPlayerID,
-  asesino,
-  complice,
-  primerTurno,
-  mySecrets,
-  setMySecrets,
-  turnos,
+  asesino = null,
+  complice = null,
+  primerTurno = null,
+  mySecrets = [],
+  setMySecrets = (() => {}) as React.Dispatch<React.SetStateAction<Secret[]>>,
+  turnos = [],
 }: {
-  players: Player[];
+  players?: Player[];
   myPlayerID: number;
-  asesino: number | null ;
-  complice: number | null ;
-  primerTurno: number | null;
-  mySecrets: Secret[];
-  setMySecrets: React.Dispatch<React.SetStateAction<Secret[]>>;
-  turnos: number[];
+  asesino?: number | null ;
+  complice?: number | null ;
+  primerTurno?: number | null;
+  mySecrets?: Secret[];
+  setMySecrets?: React.Dispatch<React.SetStateAction<Secret[]>>;
+  turnos?: number[];
 }) {
 
   // Ordena y completa los slots según "turnos"
