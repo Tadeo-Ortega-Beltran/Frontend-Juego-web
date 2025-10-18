@@ -99,6 +99,7 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
     };
     
     on("partida_termino", handlePartidaTermino);
+
     return () => {
       off("partida_termino", handlePartidaTermino);
     };
@@ -132,6 +133,7 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
     <div id='main'>
       <Jugadores 
         players={players} 
+        setPlayers={setPlayers}
         myPlayerID={myPlayerID} 
         asesino={asesino} 
         complice={complice} 
