@@ -14,7 +14,10 @@ function SeleccionarJugadorEvento({
   gameId: number;
 }) {
   const [selectPlayer, setSelectPlayer] = useState(false);
-  const otherPlayers = players.filter((p) => p.player_id !== myPlayerID);
+  const [eventSecretId, setEventSecretId] = useState<number | null>(null);
+  const [eventCardId, setEventCardId] = useState<number | null>(null);
+  const [ownIncluded, setOwnIncluded] = useState(false);
+  const otherPlayers = ownIncluded? players : players.filter((p) => p.player_id !== myPlayerID);
 
   const elegirJugadorEvento = async (target_playerId) => {
     try {
@@ -22,6 +25,8 @@ function SeleccionarJugadorEvento({
         player_id: myPlayerID,
         game_id: gameId,
         target_player_id: target_playerId,
+        secret_id: eventSecretId,
+        event_card_id: eventCardId,
       };
       await Api.putData(`elegir_jugador_evento`, request);
       setSelectPlayer(false);
@@ -33,6 +38,15 @@ function SeleccionarJugadorEvento({
   useEffect(() => {
     const handleElegirJugadorEvento = (data: any) => {
       if (myPlayerID === data.actor_player_id) {
+        if(data.secret_id) {
+          setEventSecretId(data.secret_id);
+          setEventCardId(data.event_card_id);
+          if(data.event_name === "and_then_there_was_one_more_choose_player") {
+            setOwnIncluded(true);
+          } else {
+            setOwnIncluded(false);
+          }
+        }
         setSelectPlayer(true);
       }
     };
