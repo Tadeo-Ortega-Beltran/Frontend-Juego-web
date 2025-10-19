@@ -5,8 +5,10 @@ import Jugadores from "./Jugadores";
 import Barajas from "./Barajas";
 import PanelJugador from "./PanelJugador";
 import './InterfazPartida.css';
+import ModalSeleccionCartas from './ModalSeleccionCartas/ModalSeleccionCartas';
 import SeleccionarJugador from '../Seleccionar/SeleccionarJugador';
 import SeleccionarSecreto from '../Seleccionar/SeleccionarSecreto';
+import SeleccionarSet from '../Seleccionar/SeleccionarSet';
 
 export interface Secret {
   secret_id: number;
@@ -31,7 +33,8 @@ export interface Player {
   is_host?: boolean;
 }
 
-function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: string) => void; gameId: number; player: any }) {
+function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScreen: (screen: string) => void;
+ gameId: number; player: any; setGanadores: (g: string[]) => void }) {
 
   // INICIALIZACION DE VARIABLES
 
@@ -44,8 +47,12 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
   const [primerTurno, setPrimerTurno] = useState<number | null>(null);
   const [asesino, setAsesinoId] = useState<number | null>(null);
   const [complice, setCompliceId] = useState<number | null>(null);
+  const [mostrarModalAshes, setMostrarModalAshes] = useState(false);
+  const [cartasParaElegir, setCartasParaElegir] = useState<Card[]>([]);
+  const [cartaEventoEnJuego, setCartaEventoEnJuego] = useState<Card | null>(null);
   const [draftCards, setDraftCards] = useState<Card[]>([]);
   const [turnos, setTurnos] = useState<number[]>([]);
+  const [descarteCompleto, setDescarteCompleto] = useState(false);
 
   // ADAPTADOR DE DATOS DEL BACKEND
   const adaptPlayers = (playersRaw: any[]): Player[] => playersRaw.map(p => ({
@@ -88,8 +95,9 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
       // hay que agregarles el campo de discarded = false o q venga del back  
       setDraftCards(Array.isArray(data.draft_cards)? data.draft_cards : []);
       
-      // Normaliza "turnos" a number[] (player_id en orden)
-      const turnosRaw = (data as any)?.turnos ?? (data as any)?.turns ?? [];
+  // Normaliza "turnos" a number[] (player_id en orden)
+  // Soporta distintas claves del backend: turnos | turns | turn_order
+  const turnosRaw = (data as any)?.turnos ?? (data as any)?.turns ?? (data as any)?.turn_order ?? [];
       let normalized: number[] = [];
       if (Array.isArray(turnosRaw)) {
         normalized =
@@ -109,26 +117,69 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
     }
   };
 
-  // HANDLER DE FINALIZACION PARTIDA
+    // HANDLER DE FINALIZACION PARTIDA
 
   useEffect(() => {
     getDataPartida();
 
-    // Handler para el evento partida_termino
     const handlePartidaTermino = (payload: any) => {
-      setScreen("victory");
+      // 1. Extraer IDs de ganadores (filtrando campos del sistema)
+      const ganadoresIds: number[] = Object.keys(payload)
+        .filter(key => key !== 'game_id' && key !== 'state')
+        .map(key => payload[key])
+        .filter(v => v !== null && v !== undefined && v !== '')
+        .map(v => (typeof v === 'number' ? v : Number(v)))
+        .filter(id => Number.isFinite(id));
+
+      // 2. Consultar el estado actual de players en el momento de la ejecución
+      setPlayers((currentPlayers) => {
+        const idToName = new Map(currentPlayers.map(p => [p.player_id, p.player_name]));
+        
+        // 3. Traducir IDs a nombres
+        const ganadoresNombres: string[] = ganadoresIds
+          .map(id => idToName.get(id))
+          .filter((name): name is string => typeof name === 'string' && name.trim().length > 0);
+        
+        setGanadores(ganadoresNombres);
+        setScreen("victory");
+        
+        return currentPlayers; // No modificar el estado
+      });
     };
-    
+
     on("partida_termino", handlePartidaTermino);
+
+    const handleShowAshesOptions = (payload: any) => {
+        if (payload.player_id === myPlayerID) {
+          const cardOptions = payload.available_cards; //acá hay que ver que campo es el que debo poner
+          if (cardOptions && Array.isArray(cardOptions)) {
+            console.log("Recibidas cartas para 'Look into the Ashes':", cardOptions);
+            setCartasParaElegir(cardOptions);
+            setMostrarModalAshes(true); // Abre el modal ahora
+          }
+        }
+    };
+    on("elegir_cartas", handleShowAshesOptions);
+      
     return () => {
       off("partida_termino", handlePartidaTermino);
+      off("elegir_cartas", handleShowAshesOptions);
     };
     // eslint-disable-next-line
-  }, []);
+  }, [gameId]);
 
   const handleEndTurn = async () => {
     try {
-      const dataCards = await Api.putData(`robar/${gameId}/${myPlayerID}`);
+      if (myCards.length >= 6) {
+        
+        // Solo pasar el turno sin intentar robar
+  const data = await Api.putData(`pasar_turno/${gameId}`, {});
+        setPrimerTurno(data.new_turn_player_id);
+        setMiTurno(false);
+        return;
+      }
+
+  const dataCards = await Api.putData(`robar/${gameId}/${myPlayerID}`, {});
       if(dataCards.player_id === myPlayerID){  
         setMyCards(
           dataCards.new_player_hand.map((c: any) => ({
@@ -140,19 +191,74 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
         );
       }
       
-      const data = await Api.putData(`pasar_turno/${gameId}`);
+  const data = await Api.putData(`pasar_turno/${gameId}`, {});
       setPrimerTurno(data.new_turn_player_id);
       setMiTurno(false);
     } catch (err) {
       console.log("Error al intentar terminal el turno:", err);
     }
   };
+
+  const handleJugarCarta = async (cartaJugada: Card) => {
+    const datosDeLaJugada = {
+        player_id: myPlayerID,
+        game_id: gameId,
+        card_ids: [cartaJugada.card_id],
+    };
+
+    if (cartaJugada.description === '20') {
+        setCartaEventoEnJuego(cartaJugada);
+    }
+
+    try {
+        const respuestaJugar = await Api.putData(`jugar_carta`, datosDeLaJugada);
+        console.log("Respuesta de /jugar_carta:", respuestaJugar);
+        // El frontend ya no abre el modal, espera el evento del WebSocket.
+    } catch (error) {
+        console.error("El servidor rechazó la jugada:", error);
+        alert("No puedes jugar esa carta en este momento.");
+        setCartaEventoEnJuego(null);
+    }
+  };
+
+  const handleCartaElegidaDeCenizas = async (cartaElegida: Card) => {
+    if (!cartaEventoEnJuego) {
+        console.error("Error crítico: No se encontró la carta de evento original.");
+        return;
+    }
+
+    const datosDeLaEleccion = {
+        player_id: myPlayerID,
+        game_id: gameId,
+        selected_card_id: cartaElegida.card_id,
+        event_name: "card_selection",
+        event_card_id: cartaEventoEnJuego.card_id,
+        available_cards: cartasParaElegir
+    };
+
+    try {
+        const respuestaElegir = await Api.putData(`elegir_carta`, datosDeLaEleccion);
+        console.log("Respuesta de /elegir_carta:", respuestaElegir);
+        setMostrarModalAshes(false);
+        setCartaEventoEnJuego(null);
+    } catch (error) {
+        console.error("El servidor rechazó la elección:", error);
+        alert("No se pudo procesar tu elección.");
+    }
+  };
+
+  const handleCerrarModal = () => {
+    setMostrarModalAshes(false);
+    setCartaEventoEnJuego(null);
+  };
+
   // HTML MODULO
 
   return (
     <div id='main'>
       <Jugadores 
         players={players} 
+        setPlayers={setPlayers}
         myPlayerID={myPlayerID} 
         asesino={asesino} 
         complice={complice} 
@@ -171,11 +277,21 @@ function InterfazPartida({ setScreen, gameId, player }: { setScreen: (screen: st
         setPrimerTurno={setPrimerTurno}
         myCards={myCards} 
         setMyCards={setMyCards} 
-        onEndTurn={handleEndTurn}
-        />
-
+  onEndTurn={handleEndTurn}
+  onJugarCarta={handleJugarCarta}
+  descarteCompleto={descarteCompleto}
+  setDescarteCompleto={setDescarteCompleto}
+      />
         <SeleccionarJugador myPlayerID={myPlayerID} players={players} />
         <SeleccionarSecreto myPlayerID={myPlayerID} players={players} />
+        {mostrarModalAshes && (
+        <ModalSeleccionCartas
+          cartas={cartasParaElegir}
+          onCartaSeleccionada={handleCartaElegidaDeCenizas}
+          onCerrar={handleCerrarModal}
+        />
+        )}
+        <SeleccionarSet myPlayerID={myPlayerID} players={players} setDescarteCompleto={setDescarteCompleto}/>
     </div>
   );
 }

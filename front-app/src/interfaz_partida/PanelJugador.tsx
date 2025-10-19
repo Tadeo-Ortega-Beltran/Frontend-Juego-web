@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { on, off } from '../services/Websocket';
-import type { Card, Secret } from './InterfazPartida';
+import type { Card } from './InterfazPartida';
 import './PanelJugador.css';
 import Api from '../services/Api';
 import JugarSet from '../JugarSet/JugarSet';
@@ -14,18 +14,23 @@ function PanelJugador({
   myCards,
   setMyCards,
   onEndTurn,
+  onJugarCarta,
+  descarteCompleto,
+  setDescarteCompleto,
 }: {
   gameId: number;
   myPlayerID: number;
   miTurno: boolean;
   setMiTurno: React.Dispatch<React.SetStateAction<boolean>>;
-  setPrimerTurno: React.Dispatch<React.SetStateAction<number>>;
+    setPrimerTurno: React.Dispatch<React.SetStateAction<number | null>>;
   myCards: Card[];
   setMyCards: React.Dispatch<React.SetStateAction<Card[]>>;
   onEndTurn: () => void;
+  onJugarCarta: (carta: Card) => void;
+  descarteCompleto: boolean,
+  setDescarteCompleto: React.Dispatch<React.SetStateAction<boolean>>;
 }){
 
-    const [descarteCompleto, setDescarteCompleto] = useState(false);
     const [selectedCards, setSelectedCards] = useState<number[]>([]);
     const [selectedDescription, setSelectedDescription] = useState<string[]>([]);
     
@@ -54,12 +59,13 @@ function PanelJugador({
       }
     };
 
+
     // on("jugador_repone", handleJugadorRepone);
     on("jugador_descarta", handleJugadorDescarto);
     on("cambio_de_turno", handleCambioDeTurno);
 
     return () => {
-        off("jugador_descarto", handleJugadorDescarto);
+        off("jugador_descarta", handleJugadorDescarto);
         off("cambio_de_turno", handleCambioDeTurno);
     };
     }, [myPlayerID, setMyCards, setDescarteCompleto, selectedCards]);
@@ -106,6 +112,23 @@ function PanelJugador({
             console.error("Error al descartar:", error);
         }
     };
+
+    const handleJugarClick = () => {
+        if (selectedCards.length !== 1) {
+            alert("Debes seleccionar una (y solo una) carta para jugar.");
+            return;
+        }
+
+        const cartaParaJugar = myCards.find(c => c.card_id === selectedCards[0]);
+
+        if (!cartaParaJugar || cartaParaJugar.card_type !== 'event') {
+            alert("Solo puedes jugar cartas de tipo 'Evento'.");
+            return;
+        }
+
+        onJugarCarta(cartaParaJugar);
+        setSelectedCards([]);
+    };
         
     return (
         <div id="panel">
@@ -115,13 +138,16 @@ function PanelJugador({
             <div id="aviso_turno">
                 <p>ES TU TURNO:</p>
             </div>
-                {!descarteCompleto && (<button onClick={handleDescartar} disabled={selectedCards.length === 0}>
-                                        DESCARTAR
-                                    </button>)}
-                {descarteCompleto && (
-                    <button id="boton_terminar_turno" onClick={onEndTurn}>
-                    TERMINAR TURNO
-                    </button>)}
+            {!descarteCompleto && (
+                            <>
+                                <button onClick={handleJugarClick} disabled={selectedCards.length !== 1}>JUGAR EVENTO</button>
+                                <button onClick={handleDescartar} disabled={selectedCards.length === 0}>DESCARTAR</button>
+                            </>
+            )}
+            {descarteCompleto && (
+                <button id="boton_terminar_turno" onClick={onEndTurn}>
+                  TERMINAR TURNO
+                </button>)}
                 {<JugarSet selectedDescription={selectedDescription} selectedCards={selectedCards} setMyCards={setMyCards}
                            setSelectedCards={setSelectedCards} setSelectedDescription={setSelectedDescription}
                            myPlayerID={myPlayerID} gameId={gameId} setDescarteCompleto={setDescarteCompleto} />}
