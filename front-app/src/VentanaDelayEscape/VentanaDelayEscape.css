@@ -1,0 +1,57 @@
+@keyframes popup-appear-notif {
+  0% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.overlay-notificacion {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000; 
+}
+
+.modal-notificacion {
+  background: #cf3535; 
+  color: rgb(244, 244, 244);
+  border-radius: 10px;
+  padding: 30px 40px;
+  text-align: center;
+  width: auto;
+  max-width: 600px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  animation: popup-appear-notif 0.3s ease-out forwards;
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+
+.modal-notificacion p {
+  margin: 0;
+  margin-bottom: 25px;
+}
+
+.modal-notificacion button {
+  background-color: #431111;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background 0.2s;
+}
+
+.modal-notificacion button:hover {
+  background-color: #8b2525;
+}
