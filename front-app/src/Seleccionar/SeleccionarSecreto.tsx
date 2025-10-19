@@ -107,6 +107,7 @@ function SeleccionarSecreto({ myPlayerID, players }) {
               filtrados = data.secrets.filter((s) => s.revealed);
               setVerSecrets(true);
               setEventCardId(data.event_card_id);
+              setGameId(data.game_id);
               setSelectSecretEV(true);
               setGroupedSecrets(agruparPorJugador(filtrados));
             }

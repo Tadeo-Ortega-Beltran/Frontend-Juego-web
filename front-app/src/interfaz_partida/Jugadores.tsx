@@ -143,17 +143,15 @@ function Jugadores({
 
       setPlayers(prevPlayers => {
         return prevPlayers.map(player => {
-      // Obtener TODOS los secretos de este jugador desde el backend
+      
           const newSecretsFromBackend = secretsUpdate.filter(
             s => s.player_id === player.player_id
           );
   
-      // Si no hay secretos para este jugador, dejarlo con array vacío
           if (newSecretsFromBackend.length === 0) {
             return { ...player, player_secrets: [] };
           }
   
-      // Construir el array de secretos con la información del backend + info del frontend
           const updatedSecrets = newSecretsFromBackend.map(backendSecret => {
         
             const existingSecret = player.player_secrets.find(
