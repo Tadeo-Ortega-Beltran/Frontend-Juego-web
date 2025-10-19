@@ -16,6 +16,8 @@ function SeleccionarJugadorEvento({
   //setDescarteCompleto: (completo: boolean) => void;
 }) {
   const [selectPlayer, setSelectPlayer] = useState(false);
+  const [eventSecretId, setEventSecretId] = useState<number | null>(null)
+  const [eventCardId, setEventCardId] = useState<number | null>(null)
   const otherPlayers = players.filter((p) => p.player_id !== myPlayerID);
 
   const elegirJugadorEvento = async (target_playerId) => {
@@ -24,6 +26,8 @@ function SeleccionarJugadorEvento({
         player_id: myPlayerID,
         game_id: gameId,
         target_player_id: target_playerId,
+        secret_id: eventSecretId,
+        event_card_id: eventCardId,
       };
       await Api.putData(`elegir_jugador_evento`, request);
       setSelectPlayer(false);
@@ -36,6 +40,10 @@ function SeleccionarJugadorEvento({
     // 5. Nuevo handler que escucha el evento correcto
     const handleElegirJugadorEvento = (data: any) => {
       if (myPlayerID === data.actor_player_id) {
+        if(data.secret_id) {
+          setEventSecretId(data.secret_id);
+          setEventCardId(data.event_card_id);
+        }
         setSelectPlayer(true);
       }
     };

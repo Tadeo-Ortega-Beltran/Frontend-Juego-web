@@ -5,7 +5,9 @@ import Api from "../services/Api";
 
 function SeleccionarSecreto({ myPlayerID, players }) {
     const [selectSecret, setSelectSecret] = useState(false);
+    const [selectSecretEV, setSelectSecretEV] = useState(false);
     const [setId, setSetId] = useState(0);
+    const [eventCardId, setEventCardId] = useState(0);
     const [gameId, setGameId] = useState(0);
     const [groupedSecrets, setGroupedSecrets] = useState({});
     const [verSecrets, setVerSecrets] = useState(false);
@@ -25,6 +27,23 @@ function SeleccionarSecreto({ myPlayerID, players }) {
             console.log("error al seleccionar jugador:", err);
         }
     };
+   
+    // cambiar datos y a q api se le pega 
+    const elegirSecretoEvento = async (secretId) => {
+        try {
+            const request = {
+                player_id: myPlayerID,
+                game_id: gameId,
+                secret_id: secretId,
+                event_card_id :eventCardId,
+            };
+            await Api.putData("elegir_secreto_evento", request);
+            setSelectSecretEV(false);
+            setVerSecrets(false);
+        } catch (err) {
+            console.log("error al seleccionar jugador:", err);
+        }
+    };  
 
     // Función auxiliar para agrupar secretos por jugador
     const agruparPorJugador = (secrets) => {
@@ -44,7 +63,7 @@ function SeleccionarSecreto({ myPlayerID, players }) {
     useEffect(() => {
         const handleElegirSecreto = (data) => {
             let filtrados = [];
-
+            setSelectSecretEV(false);
             if (data.set_name === "Hercule Poirot" || data.set_name === "Miss Marple") {
                 if (myPlayerID === data.actor_player_id) {
                     filtrados = data.secrets.filter((s) => s.player_id !== myPlayerID && !s.revealed);
@@ -80,10 +99,30 @@ function SeleccionarSecreto({ myPlayerID, players }) {
         };
 
         on("elegir_secreto_set", handleElegirSecreto);
-        return () => off("elegir_secreto_set", handleElegirSecreto);
-    }, [selectSecret]);
 
-    if (!selectSecret) return null;
+        const handleElegirSecretoEv = (data) => {
+            let filtrados = [];
+
+            if (myPlayerID === data.actor_player_id) {
+              filtrados = data.secrets.filter((s) => s.revealed);
+              setVerSecrets(true);
+              setEventCardId(data.event_card_id);
+              setSelectSecretEV(true);
+              setGroupedSecrets(agruparPorJugador(filtrados));
+            }
+           
+
+        };
+
+        on("elegir_secreto_evento", handleElegirSecretoEv);
+
+        return () => {
+          off("elegir_secreto_set", handleElegirSecreto);
+          off("elegir_secreto_evento", handleElegirSecretoEv);
+        };
+    }, []);
+
+    if (!selectSecret && !selectSecretEV) return null;
 
     const playerIds = Object.keys(groupedSecrets);
 
@@ -128,8 +167,9 @@ function SeleccionarSecreto({ myPlayerID, players }) {
                                                 />
                                                 <button
                                                     className="btnElegir"
-                                                    onClick={() =>
+                                                    onClick= {() => !selectSecretEV?
                                                         elegirSecretoSet(secret.secret_id)
+                                                        :elegirSecretoEvento(secret.secret_id)
                                                     }
                                                 >
                                                     Elegir
