@@ -1,5 +1,4 @@
-import { render, screen, act, fireEvent, waitFor } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { render, screen, act, fireEvent } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { Card } from "./InterfazPartida";
 import PanelJugador from "./PanelJugador";
@@ -45,7 +44,7 @@ describe("PanelJugador", () => {
   let myCards = mockCards;
   let setMyCards: React.Dispatch<React.SetStateAction<Card[]>>;
   let primerTurno = 10;
-  let setPrimerTurno: React.Dispatch<React.SetStateAction<number>>;
+  let setPrimerTurno: React.Dispatch<React.SetStateAction<number | null>>;
   let descarteCompleto = false;
   let setDescarteCompleto: React.Dispatch<React.SetStateAction<boolean>>;
 
@@ -55,14 +54,11 @@ describe("PanelJugador", () => {
     myCards = mockCards;
     setMiTurno = vi.fn(v => { miTurno = typeof v === "function" ? (v as Function)(miTurno) : v; });
     setMyCards = vi.fn(v => { myCards = typeof v === "function" ? (v as Function)(myCards) : v; });
-    setPrimerTurno = vi.fn(v => { primerTurno = typeof v === "function" ? (v as Function)(primerTurno) : v; });
-<<<<<<< .merge_file_VA1Bb3
-=======
+    setPrimerTurno = vi.fn(v => { primerTurno = typeof v === "function" ? (v as Function)(primerTurno) : (v as any); });
     descarteCompleto = false;
     setDescarteCompleto = vi.fn((v) => {
       descarteCompleto = typeof v === "function" ? v(descarteCompleto) : v;
     });
->>>>>>> .merge_file_UUiDli
   });
 
   it("renderiza el panel con controles de turno y cartas", () => {
@@ -74,13 +70,11 @@ describe("PanelJugador", () => {
         setMiTurno={setMiTurno}
         myCards={mockCards}
         setMyCards={setMyCards}
-<<<<<<< .merge_file_VA1Bb3
-=======
-        mySecrets={mockSecrets}
-        setMySecrets={setMySecrets}
         descarteCompleto={descarteCompleto}
         setDescarteCompleto={setDescarteCompleto} 
->>>>>>> .merge_file_UUiDli
+  onEndTurn={() => {}}
+  onJugarCarta={() => {}}
+  setPrimerTurno={setPrimerTurno}
       />
     );
 
@@ -99,32 +93,8 @@ describe("PanelJugador", () => {
     expect(screen.queryByAltText(/Secreto/i)).not.toBeInTheDocument();
   });
 
-<<<<<<< .merge_file_VA1Bb3
-  it("al recibir jugador_descarta muestra solo el botón TERMINAR TURNO", () => {
-    render(
-      <PanelJugador
-        gameId={gameId}
-        myPlayerID={myPlayerID}
-        miTurno={true}
-        setMiTurno={setMiTurno}
-        myCards={mockCards}
-        setMyCards={setMyCards}
-      />
-    );
+  // Eliminado test duplicado con mock de setDescarteCompleto que no re-renderiza; se mantiene la versión con Wrapper más abajo.
 
-    // Simular evento jugador_descarta
-    act(() => {
-      handlers["jugador_descarta"].forEach(h =>
-        h({ player_id: myPlayerID })
-      );
-    });
-
-    expect(screen.queryByRole("button", { name: "DESCARTAR" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "TERMINAR TURNO" })).toBeInTheDocument();
-  });
-
-=======
->>>>>>> .merge_file_UUiDli
   it("al recibir cambio_de_turno llama a setMiTurno con true", () => {
     render(
       <PanelJugador
@@ -135,13 +105,10 @@ describe("PanelJugador", () => {
         setPrimerTurno={setPrimerTurno}
         myCards={mockCards}
         setMyCards={setMyCards}
-<<<<<<< .merge_file_VA1Bb3
-=======
-        mySecrets={mockSecrets}
-        setMySecrets={setMySecrets}
         descarteCompleto={descarteCompleto}
         setDescarteCompleto={setDescarteCompleto} 
->>>>>>> .merge_file_UUiDli
+        onEndTurn={() => {}}
+        onJugarCarta={() => {}}
       />
     );
 
@@ -163,19 +130,18 @@ describe("PanelJugador", () => {
         setMiTurno={setMiTurno}
         myCards={mockCards}
         setMyCards={setMyCards}
-<<<<<<< .merge_file_VA1Bb3
-=======
-        mySecrets={mockSecrets}
-        setMySecrets={setMySecrets}
         descarteCompleto={descarteCompleto}
         setDescarteCompleto={setDescarteCompleto} 
->>>>>>> .merge_file_UUiDli
+        onEndTurn={() => {}}
+        onJugarCarta={() => {}}
+        setPrimerTurno={setPrimerTurno}
       />
     );
 
-    expect(screen.queryByText("ES TU TURNO:")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "DESCARTAR" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "TERMINAR TURNO" })).not.toBeInTheDocument();
+  expect(screen.queryByText("ES TU TURNO:")).not.toBeInTheDocument();
+  // No hay controles cuando no es mi turno
+  expect(screen.queryByRole("button", { name: "DESCARTAR" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "TERMINAR TURNO" })).not.toBeInTheDocument();
   });
 
    it("al recibir jugador_descarto muestra solo el botón TERMINAR TURNO", () => {
@@ -192,8 +158,6 @@ describe("PanelJugador", () => {
           setMiTurno={setMiTurno}
           myCards={myCards}
           setMyCards={setMyCards}
-          mySecrets={mockSecrets}
-          setMySecrets={() => {}}
           descarteCompleto={descarteCompleto}
           setDescarteCompleto={setDescarteCompleto}
           onEndTurn={() => {}}
@@ -203,20 +167,7 @@ describe("PanelJugador", () => {
       );
     }
 
-<<<<<<< .merge_file_VA1Bb3
-    render(
-      <PanelJugador
-        gameId={gameId}
-        myPlayerID={myPlayerID}
-        miTurno={true}
-        setMiTurno={setMiTurno}
-        myCards={mockCards}
-        setMyCards={setMyCards}
-      />
-    );
-=======
     render(<Wrapper />);
->>>>>>> .merge_file_UUiDli
 
     // Simular evento jugador_descarta
     act(() => {
@@ -243,8 +194,6 @@ describe("PanelJugador", () => {
           setPrimerTurno={() => {}}
           myCards={myCards}
           setMyCards={setMyCards}
-          mySecrets={mockSecrets}
-          setMySecrets={() => {}}
           onEndTurn={() => {}}
           onJugarCarta={() => {}}
           descarteCompleto={descarteCompleto}
@@ -262,7 +211,7 @@ describe("PanelJugador", () => {
 
     // Botón DESCARTAR habilitado
     const botonDescartar = screen.getByRole("button", { name: "DESCARTAR" });
-    expect(botonDescartar.disabled).toBe(false);
+  expect((botonDescartar as HTMLButtonElement).disabled).toBe(false);
 
     // Click en DESCARTAR
     (Api.putData as any).mockResolvedValueOnce({});
