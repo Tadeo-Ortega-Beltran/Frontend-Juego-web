@@ -71,9 +71,6 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
     try {
       const data = await Api.getData(`partida/${gameId}/iniciada`);
 
-      // DEBUG: inspecciona todo el payload recibido
-      console.log('[getDataPartida] data:', data);
-
       // Adapta el array de jugadores al formato frontend
       const adaptedPlayers = adaptPlayers(data.players ?? []);
       setPlayers(adaptedPlayers);
