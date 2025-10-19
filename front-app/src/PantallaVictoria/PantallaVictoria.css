@@ -1,0 +1,27 @@
+body {
+    background-color: #140e0c;
+}
+#div_1 {
+    display: flex;
+    flex-direction: column; /* fuerza apilado vertical */
+    justify-content: center;
+    text-align: center;
+    width: 80vw;
+    height: 100vh;
+    background-color: #271a16;
+    padding: 0;
+    margin: 0;
+}
+#imagen {
+    width: 25vw;
+    border: 5px solid rgb(160, 12, 12);
+    align-self: center;
+    margin-top: 2vh;
+}
+#texto_ganadores {
+    font-size: 5vh;
+}
+#texto_malos {
+    color: rgb(160, 12, 12);
+    font-weight: bold;
+}

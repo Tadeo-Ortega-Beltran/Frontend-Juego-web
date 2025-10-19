@@ -8,21 +8,28 @@ import tommy from '../assets/avatar/tommyberesford.png'
 import brent from '../assets/avatar/brent.png'
 import satter from '../assets/avatar/satterthwaite.png'
 
-const FormularioCrearPartida: React.FC = ( { wsId, setScreen, setGameId, setPlayer } ) => {
+interface FormularioCrearPartidaProps {
+    wsId: string | null;
+    setScreen: React.Dispatch<React.SetStateAction<string>> | ((screen: string) => void);
+    setGameId: React.Dispatch<React.SetStateAction<number>>;
+    setPlayer: React.Dispatch<React.SetStateAction<any>>;
+}
+
+const FormularioCrearPartida: React.FC<FormularioCrearPartidaProps> = ( { wsId, setScreen, setGameId, setPlayer } ) => {
     const [mostrarFormulario, setMostrarFormulario] = useState<boolean>(true);
     const [nombre, setNombre] = useState<string>('');
     const [fechaNacimiento, setFechaNacimiento] = useState<Date | null>(null);
     const [minJugadores, setMinJugadores] = useState<number>(2);
     const [maxJugadores, setMaxJugadores] = useState<number>(6);
     const [avatarSeleccionado, setAvatarSeleccionado] = useState<string>(poirot);
-    const [cargado, setCargado] = useState<boolean>(false);
-    const [idJugador, setIdJugador] = useState<number>(0);
-    const [idGame, setIdGame] = useState<number>(0);
-    const [asesino, setAsesino] = useState<boolean>(false);
-    const [cantJugadores, setCantJugadores] = useState<number>(0);
-    const [estado, setEstado] = useState<string>('waiting');
-    const [idHost, setIdHost] = useState<number>(0);
-    const [idTurno, setIdTurno] = useState<number>(0);
+    // const [cargado, setCargado] = useState<boolean>(false);
+    const [idJugador, _setIdJugador] = useState<number>(0);
+    const [idGame, _setIdGame] = useState<number>(0);
+    const [asesino, _setAsesino] = useState<boolean>(false);
+    const [cantJugadores, _setCantJugadores] = useState<number>(0);
+    const [estado, _setEstado] = useState<string>('waiting');
+    const [idHost, _setIdHost] = useState<number>(0);
+    const [idTurno, _setIdTurno] = useState<number>(0);
     const hoy = new Date();
     const yyyy = hoy.getFullYear();
     const mm = String(hoy.getMonth() + 1).padStart(2, '0');
@@ -62,7 +69,7 @@ const FormularioCrearPartida: React.FC = ( { wsId, setScreen, setGameId, setPlay
 
     const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setCargado(true);
+    // setCargado(true);
     
     const avatarFinal = avatarSeleccionado;
     //console.log("avatar final:", avatarFinal);
@@ -104,7 +111,7 @@ const FormularioCrearPartida: React.FC = ( { wsId, setScreen, setGameId, setPlay
         console.error('Error:', error);
         alert('Error al crear partida');
     } finally {
-        setCargado(false);
+        // setCargado(false);
     }
     setScreen("lobby");
   };
