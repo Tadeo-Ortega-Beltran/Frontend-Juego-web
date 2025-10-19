@@ -9,6 +9,7 @@ import ModalSeleccionCartas from './ModalSeleccionCartas/ModalSeleccionCartas';
 import SeleccionarJugador from '../Seleccionar/SeleccionarJugador';
 import SeleccionarSecreto from '../Seleccionar/SeleccionarSecreto';
 import SeleccionarSet from '../Seleccionar/SeleccionarSet';
+import VentanaDelayEscape from '../VentanaDelayEscape/VentanaDelayEscape';
 
 export interface Secret {
   secret_id: number;
@@ -52,6 +53,8 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
   const [cartaEventoEnJuego, setCartaEventoEnJuego] = useState<Card | null>(null);
   const [draftCards, setDraftCards] = useState<Card[]>([]);
   const [descarteCompleto, setDescarteCompleto] = useState(false);
+  const [mostrarNotificacion, setMostrarNotificacion] = useState(false);
+  const [mensajeNotificacion, setMensajeNotificacion] = useState("");
 
   // ADAPTADOR DE DATOS DEL BACKEND
   const adaptPlayers = (playersRaw: any[]): Player[] => playersRaw.map(p => ({
@@ -138,10 +141,17 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
         }
     };
     on("elegir_cartas", handleShowAshesOptions);
+
+    const handleEventoJugado = (payload: any) => {
+        setMensajeNotificacion("Se retrasa el escape del asesino");
+        setMostrarNotificacion(true);
+    };
+    on("evento_jugado", handleEventoJugado);
       
     return () => {
       off("partida_termino", handlePartidaTermino);
       off("elegir_cartas", handleShowAshesOptions);
+      off("evento_jugado", handleEventoJugado);
     };
     // eslint-disable-next-line
   }, [gameId]);
@@ -268,7 +278,13 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
         />
         )}
         <SeleccionarSet myPlayerID={myPlayerID} players={players} setDescarteCompleto={setDescarteCompleto}/>
+        <VentanaDelayEscape
+          isOpen={mostrarNotificacion}
+          mensaje={mensajeNotificacion}
+          onCerrar={() => setMostrarNotificacion(false)}
+      />
     </div>
+    
   );
 }
 
