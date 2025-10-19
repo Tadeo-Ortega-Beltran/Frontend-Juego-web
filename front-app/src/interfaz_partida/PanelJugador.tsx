@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { on, off } from '../services/Websocket';
-import type { Card, Secret } from './InterfazPartida';
+import type { Card } from './InterfazPartida';
 import './PanelJugador.css';
 import Api from '../services/Api';
 import JugarSet from '../JugarSet/JugarSet';
@@ -13,8 +13,6 @@ function PanelJugador({
   setPrimerTurno,
   myCards,
   setMyCards,
-  mySecrets,
-  setMySecrets,
   onEndTurn,
   onJugarCarta,
   descarteCompleto,
@@ -24,11 +22,9 @@ function PanelJugador({
   myPlayerID: number;
   miTurno: boolean;
   setMiTurno: React.Dispatch<React.SetStateAction<boolean>>;
-  setPrimerTurno: React.Dispatch<React.SetStateAction<number>>;
+    setPrimerTurno: React.Dispatch<React.SetStateAction<number | null>>;
   myCards: Card[];
   setMyCards: React.Dispatch<React.SetStateAction<Card[]>>;
-  mySecrets: Secret[];
-  setMySecrets: React.Dispatch<React.SetStateAction<Secret[]>>;
   onEndTurn: () => void;
   onJugarCarta: (carta: Card) => void;
   descarteCompleto: boolean,
@@ -38,9 +34,6 @@ function PanelJugador({
     const [selectedCards, setSelectedCards] = useState<number[]>([]);
     const [selectedDescription, setSelectedDescription] = useState<string[]>([]);
     
-    const tieneAsesinoComplice = mySecrets.some(
-    secret => secret.secret_id === 3 || secret.secret_id === 4
-    );
 
     // ESCUCHA A EVENTOS DEL WEBSOCKET
     useEffect(() => {
@@ -171,16 +164,6 @@ function PanelJugador({
             src={`/cartas/${card.description}.png`}
             alt={`Carta ${card.description}`}
             onClick={() => toggleCardSelection(card.card_id, card.description)} // seleccionar carta al hacer click
-            />
-        ))}
-        </div>
-        <div id="secretos">
-        {mySecrets.map(secret => (
-            <img
-            key={secret.secret_id}
-            src={`/cartas/${secret.description}.png`}
-            alt={`Secreto ${secret.description}`}
-            className={`carta_secreto${[3, 4].includes(Number(secret.description)) ? " asesino_complice" : ""}`}
             />
         ))}
         </div>

@@ -92,7 +92,7 @@ describe("Jugadores", () => {
     }
   });
 
-  it("renderiza 2 cartas de secreto para cada jugador", () => {
+  it("renderiza 2 cartas de secreto por jugador NO propio (mi slot no muestra ocultas)", () => {
     render(
       <Jugadores
         players={mockPlayers}
@@ -104,17 +104,19 @@ describe("Jugadores", () => {
         mySecrets={[]}
       />
     );
-
-    // Para cada jugador, debe haber 2 imágenes de secreto
+    // Para cada jugador distinto de mí, debe haber 2 imágenes de secreto oculto; para mi slot: 0
     mockPlayers.forEach((player, i) => {
       const slot = screen.getByTestId(`player-slot-${i}`);
       const secretos = slot.querySelectorAll("img.secreto_jugadores");
-      expect(secretos.length).toBe(2);
-      
-      // Verifica que el src sea el esperado (carta oculta)
-      secretos.forEach(s =>
-        expect(s.getAttribute("src")).toBe("/cartas/5.png")
-      );
+      if (player.player_id === 1) {
+        expect(secretos.length).toBe(0);
+      } else {
+        expect(secretos.length).toBe(2);
+        // Verifica que el src sea el esperado (carta oculta)
+        secretos.forEach(s =>
+          expect(s.getAttribute("src")).toBe("/cartas/5.png")
+        );
+      }
     });
   });
 
@@ -241,8 +243,10 @@ describe("Jugadores", () => {
 
     // Esperar que cambie la carta revelada
     await waitFor(() => {
-      const carta2 = screen.getByAltText("Carta 2");
-      expect(carta2).toHaveAttribute("src", "/cartas/2.png");
+      const img = document.getElementById("secreto_jugadores_101");
+      expect(img).toBeTruthy();
+      expect(img).toHaveAttribute("src", "/cartas/2.png");
+      expect(img).toHaveAttribute("alt", "Carta 2");
     });
   });
 
@@ -254,10 +258,10 @@ describe("Jugadores", () => {
         player_name: "Alice",
         player_avatar: "/cartas/alice.png",
         player_secrets: [
-          { secret_id: 101, card_id: 201, description: "2", revelado: true },
-          { secret_id: 102, card_id: 202, description: "3", revelado: false },
+          { secret_id: 101, description: "2", revelado: true },
+          { secret_id: 102, description: "3", revelado: false },
         ],
-        player_cards: [{ card_id: 201 }, { card_id: 202 }],
+        player_cards: [{ card_id: 201, description: "2" }, { card_id: 202, description: "3" }],
       },
     ];
 
@@ -268,10 +272,10 @@ describe("Jugadores", () => {
 
     render(
       <WrapperRevelado
-        myPlayerID={1}
+        myPlayerID={2}
         asesino={99}
         complice={2}
-        primerTurno={1}
+        primerTurno={2}
         mySecrets={[]}
       />
     );
@@ -291,9 +295,9 @@ describe("Jugadores", () => {
       handlers["ocultar_secreto"].forEach(h => h(payload));
     });
 
-    // Esperar que la carta vuelva a estar oculta
+    // Esperar que la carta vuelva a estar oculta (id usa secret_id)
     await waitFor(() => {
-      const cartaOculta = document.getElementById("secreto_jugadores_201");
+      const cartaOculta = document.getElementById("secreto_jugadores_101");
       expect(cartaOculta).toHaveAttribute("src", "/cartas/5.png");
       expect(cartaOculta).toHaveAttribute("alt", "Carta Oculta");
     });
@@ -348,9 +352,9 @@ describe("Jugadores", () => {
         player_name: "Bob",
         player_avatar: "/cartas/bob.png",
         player_secrets: [
-          { secret_id: 103, card_id: 203, description: "4", revelado: true },
+          { secret_id: 103, description: "4", revelado: true },
         ],
-        player_cards: [{ card_id: 203 }],
+        player_cards: [{ card_id: 203, description: "4" }],
       },
     ];
 

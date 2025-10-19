@@ -60,7 +60,7 @@ function App() {
       case "form_unirse_partida":
         return <FormularioUnirse wsId = {wsId} setPlayer={setPlayer} gameId={gameId} setScreen={setScreen}/>
       case "interfaz_partida":
-        return <InterfazPartida setScreen={setScreen} gameId={gameId} player={player} setGanadores={setGanadores}/>;
+  return <InterfazPartida setScreen={setScreen} gameId={gameId} player={player} setGanadores={setGanadores}/>;
       case "victory":
         return <PantallaVictoria ganadores={ganadores}/>;
     }

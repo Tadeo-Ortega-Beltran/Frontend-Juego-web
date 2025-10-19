@@ -8,15 +8,22 @@ import tommy from '../assets/avatar/tommyberesford.png'
 import brent from '../assets/avatar/brent.png'
 import satter from '../assets/avatar/satterthwaite.png'
 
-const FormularioUnirse: React.FC = ({wsId, gameId, setPlayer, setScreen}) => {
+interface FormularioUnirseProps {
+    wsId: string | null;
+    gameId: number;
+    setPlayer: React.Dispatch<React.SetStateAction<any>>;
+    setScreen: React.Dispatch<React.SetStateAction<string>> | ((screen: string) => void);
+}
+
+const FormularioUnirse: React.FC<FormularioUnirseProps> = ({wsId, gameId, setPlayer, setScreen}) => {
     const [mostrarFormulario, setMostrarFormulario] = useState<boolean>(true);
     const [nombre, setNombre] = useState<string>('');
     const [fechaNacimiento, setFechaNacimiento] = useState<Date | null>(null);
     const[avatarSeleccionado, setAvatarSeleccionado] = useState<string>(poirot);
-    const[cargado, setCargado] = useState<boolean>(false);
-    const [idJugador, setIdJugador] = useState<number>(0);
-    const [idGame, setIdGame] = useState<number>(0);
-    const [asesino, setAsesino] = useState<boolean>(false);
+    // const[cargado, setCargado] = useState<boolean>(false);
+    const [idJugador, _setIdJugador] = useState<number>(0);
+    const [idGame, _setIdGame] = useState<number>(0);
+    const [asesino, _setAsesino] = useState<boolean>(false);
     const hoy = new Date();
     const yyyy = hoy.getFullYear();
     const mm = String(hoy.getMonth() + 1).padStart(2, '0');
@@ -52,7 +59,7 @@ const FormularioUnirse: React.FC = ({wsId, gameId, setPlayer, setScreen}) => {
 
     const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setCargado(true);
+    // setCargado(true);
 
     const avatarFinal = avatarSeleccionado;
     try {
@@ -80,7 +87,7 @@ const FormularioUnirse: React.FC = ({wsId, gameId, setPlayer, setScreen}) => {
         console.error('Error:', error);
         alert('Error al unirse a partida');
     } finally {
-        setCargado(false);
+        // setCargado(false);
     }
   };
 

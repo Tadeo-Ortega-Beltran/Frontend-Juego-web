@@ -51,6 +51,7 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
   const [cartasParaElegir, setCartasParaElegir] = useState<Card[]>([]);
   const [cartaEventoEnJuego, setCartaEventoEnJuego] = useState<Card | null>(null);
   const [draftCards, setDraftCards] = useState<Card[]>([]);
+  const [turnos, setTurnos] = useState<number[]>([]);
   const [descarteCompleto, setDescarteCompleto] = useState(false);
 
   // ADAPTADOR DE DATOS DEL BACKEND
@@ -69,6 +70,7 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
   const getDataPartida = async () => {
     try {
       const data = await Api.getData(`partida/${gameId}/iniciada`);
+
       // Adapta el array de jugadores al formato frontend
       const adaptedPlayers = adaptPlayers(data.players ?? []);
       setPlayers(adaptedPlayers);
@@ -89,7 +91,24 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
       setCompliceId(data.accomplice_player_id);
       // hay que agregarles el campo de discarded = false o q venga del back  
       setDraftCards(Array.isArray(data.draft_cards)? data.draft_cards : []);
-
+      
+  // Normaliza "turnos" a number[] (player_id en orden)
+  // Soporta distintas claves del backend: turnos | turns | turn_order
+  const turnosRaw = (data as any)?.turnos ?? (data as any)?.turns ?? (data as any)?.turn_order ?? [];
+      let normalized: number[] = [];
+      if (Array.isArray(turnosRaw)) {
+        normalized =
+          typeof turnosRaw[0] === 'number'
+            ? turnosRaw as number[]
+            : turnosRaw.map((t: any) => Number(t?.player_id)).filter(Number.isFinite);
+      } else if (turnosRaw && typeof turnosRaw === 'object') {
+        // ejemplo: { "1": 5, "2": 7, "3": 10 } => [5,7,10]
+        normalized = Object.keys(turnosRaw)
+          .sort((a, b) => Number(a) - Number(b))
+          .map(k => Number((turnosRaw as any)[k]))
+          .filter(Number.isFinite);
+      }
+      setTurnos(normalized);
     } catch (err) {
       console.log("error al traer datos partida iniciada:", err);
     }
@@ -151,13 +170,13 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
       if (myCards.length >= 6) {
         
         // Solo pasar el turno sin intentar robar
-        const data = await Api.putData(`pasar_turno/${gameId}`);
+  const data = await Api.putData(`pasar_turno/${gameId}`, {});
         setPrimerTurno(data.new_turn_player_id);
         setMiTurno(false);
         return;
       }
 
-      const dataCards = await Api.putData(`robar/${gameId}/${myPlayerID}`);
+  const dataCards = await Api.putData(`robar/${gameId}/${myPlayerID}`, {});
       if(dataCards.player_id === myPlayerID){  
         setMyCards(
           dataCards.new_player_hand.map((c: any) => ({
@@ -169,7 +188,7 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
         );
       }
       
-      const data = await Api.putData(`pasar_turno/${gameId}`);
+  const data = await Api.putData(`pasar_turno/${gameId}`, {});
       setPrimerTurno(data.new_turn_player_id);
       setMiTurno(false);
     } catch (err) {
@@ -240,7 +259,10 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
         myPlayerID={myPlayerID} 
         asesino={asesino} 
         complice={complice} 
-        primerTurno={primerTurno} />
+        primerTurno={primerTurno}
+        mySecrets={mySecrets} 
+        setMySecrets={setMySecrets}
+        turnos={turnos} />
       <Barajas 
         draft_cards={draftCards}
       />
@@ -252,12 +274,11 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
         setPrimerTurno={setPrimerTurno}
         myCards={myCards} 
         setMyCards={setMyCards} 
-        mySecrets={mySecrets} 
-        setMySecrets={setMySecrets}
-        onEndTurn={handleEndTurn}
-        onJugarCarta={handleJugarCarta}
-        descarteCompleto={descarteCompleto}
-        setDescarteCompleto={setDescarteCompleto}/>
+  onEndTurn={handleEndTurn}
+  onJugarCarta={handleJugarCarta}
+  descarteCompleto={descarteCompleto}
+  setDescarteCompleto={setDescarteCompleto}
+      />
         <SeleccionarJugador myPlayerID={myPlayerID} players={players} />
         <SeleccionarSecreto myPlayerID={myPlayerID} players={players} />
         {mostrarModalAshes && (
