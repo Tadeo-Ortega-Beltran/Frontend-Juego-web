@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen, act, waitFor } from '@testing-library/react';
 import { describe, test, expect, vi, beforeEach } from 'vitest';
-import InterfazPartida from './InterfazPartida'; // Ajusta la ruta
+import InterfazPartida from './InterfazPartida';
 import Api from '../services/Api';
 import { on, off } from '../services/Websocket';
 
