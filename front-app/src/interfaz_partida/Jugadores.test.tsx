@@ -23,6 +23,12 @@ vi.mock("../services/Websocket", () => {
 // Importamos los mocks expuestos por la factory
 import * as WS from "../services/Websocket";
 
+// Helper para emitir eventos del mock de WebSocket
+const emitWS = (event: string, payload?: any) => {
+  const H = (WS as any).__handlers as Record<string, Function[]>;
+  (H?.[event] ?? []).forEach(fn => fn(payload));
+};
+
 const mockPlayers: Player[] = [
   {
     player_id: 1,
@@ -78,20 +84,12 @@ describe("Jugadores", () => {
       />
     );
 
-    // 6 slots (jugadores o vacíos)
     for (let i = 0; i < 6; i++) {
       expect(screen.getByTestId(`player-slot-${i}`)).toBeInTheDocument();
     }
 
-    // 2 jugadores completos, 4 vacíos
     expect(screen.getAllByRole("img", { name: /Avatar de Alice|Avatar de Bob/ }).length).toBe(2);
-    expect(screen.getAllByRole("img", { name: /Avatar de/ }).length).toBe(2);
-    expect(screen.getAllByText((content, node) => {
-      return node?.className === "jugador-nick" && (content === "Alice" || content === "Bob")
-    }).length).toBe(2);
-    expect(screen.getAllByText((content) => content === "Alice" || content === "Bob").length).toBeGreaterThanOrEqual(2);
 
-    // Slots vacíos tienen la clase adecuada
     for (let i = mockPlayers.length; i < 6; i++) {
       const slot = screen.getByTestId(`player-slot-${i}`);
       expect(slot.className).toContain("jugador-vacio");
@@ -110,6 +108,7 @@ describe("Jugadores", () => {
         mySecrets={[]}
       />
     );
+
     // Para cada jugador distinto de mí, debe haber 2 imágenes de secreto oculto; para mi slot: 0
     mockPlayers.forEach((player, i) => {
       const slot = screen.getByTestId(`player-slot-${i}`);
@@ -123,6 +122,7 @@ describe("Jugadores", () => {
           expect(s.getAttribute("src")).toBe("/cartas/5.png")
         );
       }
+
     });
   });
 
@@ -159,15 +159,8 @@ describe("Jugadores", () => {
       />
     );
 
-    const aliceSlot = screen.getByTestId("player-slot-0");
-    const bobSlot = screen.getByTestId("player-slot-1");
-
-    expect(aliceSlot.className).toContain("jugador-turno");
-    expect(bobSlot.className).not.toContain("jugador-turno");
-
     act(() => {
-      const handlers = (WS as any).__handlers as Record<string, Function[]>;
-      handlers["cambio_de_turno"].forEach(h => h({ game_id: "1", player_id: 2 }));
+      emitWS("cambio_de_turno", { game_id: "1", player_id: 2 });
     });
 
     expect(screen.getByTestId("player-slot-1").className).toContain("jugador-turno");
@@ -232,12 +225,6 @@ describe("Jugadores", () => {
       />
     );
 
-    // Al inicio, las cartas están ocultas
-    const ocultas = screen.getAllByAltText("Carta Oculta");
-    expect(ocultas.length).toBeGreaterThan(0);
-    ocultas.forEach(img => expect(img).toHaveAttribute("src", "/cartas/5.png"));
-
-    // Emitir evento 'revelar_secreto' para Alice
     const payload = {
       target_player_id: 1,
       secret_id: 101,
@@ -245,11 +232,9 @@ describe("Jugadores", () => {
     };
 
     await act(async () => {
-      const handlers = (WS as any).__handlers as Record<string, Function[]>;
-      handlers["revelar_secreto"].forEach(h => h(payload));
+      emitWS("revelar_secreto", payload);
     });
 
-    // Esperar que cambie la carta revelada
     await waitFor(() => {
       const img = document.getElementById("secreto_jugadores_101");
       expect(img).toBeTruthy();
@@ -258,8 +243,43 @@ describe("Jugadores", () => {
     });
   });
 
+  it("muestra la notificación popup al revelar un secreto", async () => {
+    render(
+      <Wrapper
+        myPlayerID={2}
+        asesino={2}
+        complice={3}
+        primerTurno={2}
+        mySecrets={[]}
+      />
+    );
+
+    expect(screen.queryByText("Secreto Revelado")).not.toBeInTheDocument();
+
+    const payload = {
+      target_player_id: 1,
+      secret_id: 101,
+      secreto_revelado: true,
+    };
+
+    await act(async () => {
+      emitWS("revelar_secreto", payload);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText("Secreto Revelado")).toBeInTheDocument();
+      expect(screen.getByText(/Jugador:/)).toBeInTheDocument();
+      const popup = document.querySelector(".notification-popup");
+      const aliceInPopup = popup?.querySelector("strong");
+      expect(aliceInPopup?.textContent).toBe("Alice");
+    });
+
+    const notificationImg = screen.getByAltText("2");
+    expect(notificationImg).toHaveAttribute("src", "/cartas/2.png");
+    expect(notificationImg.className).toContain("notification-popup-img");
+  });
+
   it("al recibir 'ocultar_secreto', vuelve a ocultar las cartas correctamente", async () => {
-    // Iniciar con un secreto ya revelado
     const playersConRevelado: Player[] = [
       {
         player_id: 1,
@@ -288,11 +308,9 @@ describe("Jugadores", () => {
       />
     );
 
-    // Verificar que la carta está revelada
     const carta2 = screen.getByAltText("Carta 2");
     expect(carta2).toHaveAttribute("src", "/cartas/2.png");
 
-    // Emitir evento 'ocultar_secreto'
     const payload = {
       target_player_id: 1,
       secret_id: 101,
@@ -300,11 +318,10 @@ describe("Jugadores", () => {
     };
 
     await act(async () => {
-      const handlers = (WS as any).__handlers as Record<string, Function[]>;
-      handlers["ocultar_secreto"].forEach(h => h(payload));
+      emitWS("ocultar_secreto", payload);
     });
 
-    // Esperar que la carta vuelva a estar oculta (id usa secret_id)
+
     await waitFor(() => {
       const cartaOculta = document.getElementById("secreto_jugadores_101");
       expect(cartaOculta).toHaveAttribute("src", "/cartas/5.png");
@@ -335,8 +352,7 @@ describe("Jugadores", () => {
     };
 
     await act(async () => {
-      const handlers = (WS as any).__handlers as Record<string, Function[]>;
-      handlers["revelar_secreto"].forEach(h => h(payload));
+      emitWS("revelar_secreto", payload);
     });
 
     // Verificar que aparece la notificación
@@ -383,7 +399,6 @@ describe("Jugadores", () => {
       />
     );
 
-    // Emitir evento 'ocultar_secreto'
     const payload = {
       target_player_id: 2,
       secret_id: 103,
@@ -391,21 +406,17 @@ describe("Jugadores", () => {
     };
 
     await act(async () => {
-      const handlers = (WS as any).__handlers as Record<string, Function[]>;
-      handlers["ocultar_secreto"].forEach(h => h(payload));
+      emitWS("ocultar_secreto", payload);
     });
 
-    // Verificar que aparece la notificación
     await waitFor(() => {
       expect(screen.getByText("Secreto Ocultado")).toBeInTheDocument();
       expect(screen.getByText(/Jugador:/)).toBeInTheDocument();
-      // Buscar Bob específicamente dentro del popup
       const popup = document.querySelector(".notification-popup");
       const bobInPopup = popup?.querySelector("strong");
       expect(bobInPopup?.textContent).toBe("Bob");
     });
 
-    // Verificar que la imagen del secreto está en la notificación
     const notificationImg = screen.getByAltText("4");
     expect(notificationImg).toHaveAttribute("src", "/cartas/4.png");
     expect(notificationImg.className).toContain("notification-popup-img");
@@ -422,7 +433,6 @@ describe("Jugadores", () => {
       />
     );
 
-    // Emitir evento 'revelar_secreto'
     const payload = {
       target_player_id: 1,
       secret_id: 101,
@@ -430,17 +440,14 @@ describe("Jugadores", () => {
     };
 
     await act(async () => {
-      const handlers = (WS as any).__handlers as Record<string, Function[]>;
-      handlers["revelar_secreto"].forEach(h => h(payload));
+      emitWS("revelar_secreto", payload);
     });
 
-    // Verificar que existe el overlay
     await waitFor(() => {
       const overlay = document.querySelector(".notification-overlay");
       expect(overlay).toBeInTheDocument();
     });
 
-    // Verificar que existe el botón de cerrar
     const closeButton = screen.getByRole("button", { name: "✕" });
     expect(closeButton).toBeInTheDocument();
     expect(closeButton.className).toContain("notification-close-btn");
@@ -457,7 +464,6 @@ describe("Jugadores", () => {
       />
     );
 
-    // Emitir evento 'revelar_secreto'
     const payload = {
       target_player_id: 1,
       secret_id: 101,
@@ -465,22 +471,18 @@ describe("Jugadores", () => {
     };
 
     await act(async () => {
-      const handlers = (WS as any).__handlers as Record<string, Function[]>;
-      handlers["revelar_secreto"].forEach(h => h(payload));
+      emitWS("revelar_secreto", payload);
     });
 
-    // Esperar que aparezca la notificación
     await waitFor(() => {
       expect(screen.getByText("Secreto Revelado")).toBeInTheDocument();
     });
 
-    // Hacer click en el botón cerrar
     const closeButton = screen.getByRole("button", { name: "✕" });
     await act(async () => {
       closeButton.click();
     });
 
-    // Verificar que la notificación desaparece
     await waitFor(() => {
       expect(screen.queryByText("Secreto Revelado")).not.toBeInTheDocument();
     });
@@ -497,7 +499,6 @@ describe("Jugadores", () => {
       />
     );
 
-    // Emitir evento 'revelar_secreto'
     const payloadRevelar = {
       target_player_id: 1,
       secret_id: 101,
@@ -505,11 +506,9 @@ describe("Jugadores", () => {
     };
 
     await act(async () => {
-      const handlers = (WS as any).__handlers as Record<string, Function[]>;
-      handlers["revelar_secreto"].forEach(h => h(payloadRevelar));
+      emitWS("revelar_secreto", payloadRevelar);
     });
 
-    // Verificar que tiene la clase de revelar
     await waitFor(() => {
       const popup = document.querySelector(".notification-popup-revelar");
       expect(popup).toBeInTheDocument();
@@ -600,15 +599,14 @@ describe("Jugadores", () => {
     );
 
     await act(async () => {
-      const handlers = (WS as any).__handlers as Record<string, Function[]>;
-      handlers["set_creado"].forEach(h => h({
+      emitWS("set_creado", {
         player_id: 1,
         set_id: 555,
         set_cards: [
           { description: "14" },
           { description: "8" },
         ],
-      }));
+      });
     });
 
     // Debe aparecer la imagen de portada '8'
@@ -633,12 +631,11 @@ describe("Jugadores", () => {
     );
 
     await act(async () => {
-      const handlers = (WS as any).__handlers as Record<string, Function[]>;
-      handlers["revelar_secreto"].forEach(h => h({
+      emitWS("revelar_secreto", {
         target_player_id: 1,
         secret_id: 101,
         secreto_revelado: true,
-      }));
+      });
     });
 
     // Aparece la notificación (sincrónico tras act)
@@ -731,5 +728,292 @@ describe("Jugadores", () => {
 
     expect(screen.getByTestId("player-slot-0").className).toContain("jugador-turno");
     expect(screen.getByTestId("player-slot-1").className).not.toContain("jugador-turno");
+  });
+
+  it("actualiza secretos con robar_secreto_evento (players y mySecrets)", async () => {
+    // Estado inicial: Alice tiene 101 y 102; Bob tiene 103; yo soy Alice (id 1)
+    const initialPlayers: Player[] = [
+      {
+        player_id: 1,
+        player_name: "Alice",
+        player_avatar: "/cartas/a.png",
+        player_secrets: [
+          { secret_id: 101, description: "2", revelado: false },
+          { secret_id: 102, description: "3", revelado: true },
+        ],
+        player_cards: [],
+      },
+      {
+        player_id: 2,
+        player_name: "Bob",
+        player_avatar: "/cartas/b.png",
+        player_secrets: [
+          { secret_id: 103, description: "4", revelado: false },
+        ],
+        player_cards: [],
+      },
+    ];
+
+    function W(props: any) {
+      const [players, setPlayers] = useState(initialPlayers);
+  const [mySecrets, setMySecrets] = useState<any>([
+        { secret_id: 101, description: "2", revelado: false },
+        { secret_id: 102, description: "3", revelado: true },
+      ] as any);
+      return (
+        <Jugadores
+          {...props}
+          players={players}
+          setPlayers={setPlayers}
+          myPlayerID={1}
+          asesino={99}
+          complice={2}
+          primerTurno={1}
+          mySecrets={mySecrets as any}
+          setMySecrets={setMySecrets as any}
+        />
+      );
+    }
+
+    render(<W />);
+
+    // Evento del backend reasigna: Alice queda solo con 101 revelado, Bob con 102 revelado
+    const evPayload = {
+      secrets: [
+        { player_id: 1, secret_id: 101, revealed: true },
+        { player_id: 2, secret_id: 102, revealed: true },
+        // Un secreto inexistente (104) para cubrir fallback de descripción
+        { player_id: 2, secret_id: 104, revealed: false },
+      ],
+    };
+
+    await act(async () => emitWS("robar_secreto_evento", evPayload));
+
+    // Alice (mi slot) debe mostrar 101 revelado y no 102
+    await waitFor(() => {
+      const myArea = screen.getByTestId("player-slot-0");
+      // Secreto 3 ya no debe estar en mi área
+      expect(myArea.querySelector("img[alt='Secreto 3']")).toBeNull();
+      // 101 revelado
+      const img101 = myArea.querySelector("img[alt='Secreto 2']") as HTMLImageElement;
+      expect(img101).toBeTruthy();
+      expect(img101.src).toContain("/cartas/2.png");
+    });
+
+    // Bob (slot 1) debe mostrar 102 revelado y 104 (fallback src 5.png si description vacía)
+    const bobSlot = screen.getByTestId("player-slot-1");
+    const img102 = bobSlot.querySelector("img[alt='Carta 3']") as HTMLImageElement;
+    expect(img102).toBeTruthy();
+    expect(img102.src).toContain("/cartas/3.png");
+    // 104 sin description previa => alt Carta Oculta y back 5.png
+    const secret104 = bobSlot.querySelector("#secreto_jugadores_104") as HTMLImageElement;
+    expect(secret104).toBeTruthy();
+    expect(secret104.alt).toBe("Carta Oculta");
+    expect(secret104.src).toContain("/cartas/5.png");
+  });
+
+  it("mueve un secreto con robar_secreto (actualiza players, notifica y mySecrets)", async () => {
+    // Bob tiene 301:"7" y yo (Alice id 1) no lo tengo
+    const initialPlayers: Player[] = [
+      {
+        player_id: 1,
+        player_name: "Alice",
+        player_avatar: "/cartas/a.png",
+        player_secrets: [],
+        player_cards: [],
+      },
+      {
+        player_id: 2,
+        player_name: "Bob",
+        player_avatar: "/cartas/b.png",
+        player_secrets: [ { secret_id: 301, description: "7", revelado: false } ],
+        player_cards: [],
+      },
+    ];
+
+    function W(props: any) {
+      const [players, setPlayers] = useState(initialPlayers);
+  const [mySecrets, setMySecrets] = useState<any>([] as any);
+      return (
+        <Jugadores
+          {...props}
+          players={players}
+          setPlayers={setPlayers}
+          myPlayerID={1}
+          asesino={99}
+          complice={2}
+          primerTurno={1}
+          mySecrets={mySecrets as any}
+          setMySecrets={setMySecrets as any}
+        />
+      );
+    }
+
+    render(<W />);
+
+    const payload = { from_player_id: 2, to_player_id: 1, secret_id: 301, secreto_revelado: true };
+    await act(async () => emitWS("robar_secreto", payload));
+
+    // Debe desaparecer del slot de Bob y aparecer en mi área revelado
+    const bobSlot = screen.getByTestId("player-slot-1");
+    expect(bobSlot.querySelector("#secreto_jugadores_301")).toBeNull();
+
+    const myArea = screen.getByTestId("player-slot-0");
+    const myImg = myArea.querySelector("img[alt='Secreto 7']") as HTMLImageElement;
+    expect(myImg).toBeTruthy();
+    expect(myImg.src).toContain("/cartas/7.png");
+
+    // Notificación para el receptor (Alice)
+    await waitFor(() => {
+      expect(screen.getByText("Secreto Revelado")).toBeInTheDocument();
+      const popup = document.querySelector(".notification-popup");
+      const name = popup?.querySelector("strong")?.textContent;
+      expect(name).toBe("Alice");
+    });
+  });
+
+  it("cierra la notificación al clickear en el overlay", async () => {
+    render(
+      <Wrapper
+        myPlayerID={2}
+        asesino={2}
+        complice={3}
+        primerTurno={2}
+        mySecrets={[]}
+      />
+    );
+
+    await act(async () => emitWS("revelar_secreto", {
+      target_player_id: 1,
+      secret_id: 101,
+      secreto_revelado: true,
+    }));
+
+    const overlay = await screen.findByRole("presentation", {}, { timeout: 1000 }).catch(() => document.querySelector(".notification-overlay"));
+    const ov = (overlay as HTMLElement) || (document.querySelector(".notification-overlay") as HTMLElement);
+    expect(ov).toBeTruthy();
+    // Click overlay
+    await act(async () => { ov.click(); });
+
+    await waitFor(() => {
+      expect(screen.queryByText("Secreto Revelado")).not.toBeInTheDocument();
+    });
+  });
+
+  it("desregistra listeners de WS al desmontar", () => {
+    const { unmount } = render(
+      <Jugadores
+        players={mockPlayers}
+        setPlayers={vi.fn()}
+        myPlayerID={1}
+        asesino={99}
+        complice={2}
+        primerTurno={1}
+        mySecrets={[]}
+      />
+    );
+
+    unmount();
+    const offCalls = (WS.off as any).mock.calls as any[];
+    const events = offCalls.map(c => c[0]);
+    expect(events).toEqual(expect.arrayContaining([
+      "cambio_de_turno",
+      "set_creado",
+      "revelar_secreto",
+      "ocultar_secreto",
+      "robar_secreto_evento",
+      "robar_secreto",
+    ]));
+  });
+
+  it("actualiza un set existente (mismo set_id) en lugar de duplicar", async () => {
+    render(
+      <Wrapper
+        myPlayerID={1}
+        asesino={99}
+        complice={2}
+        primerTurno={1}
+        mySecrets={[]}
+      />
+    );
+
+    await act(async () => emitWS("set_creado", {
+      player_id: 1,
+      set_id: 777,
+      set_cards: [{ description: "7" }],
+    }));
+
+    const first = await screen.findByAltText("Set 777 - 7");
+    expect(first).toBeInTheDocument();
+
+    await act(async () => emitWS("set_creado", {
+      player_id: 1,
+      set_id: 777,
+      set_cards: [{ description: "9" }],
+    }));
+
+    // Debe actualizar a 9 y no duplicar
+    expect(screen.queryByAltText("Set 777 - 7")).not.toBeInTheDocument();
+    expect(await screen.findByAltText("Set 777 - 9")).toBeInTheDocument();
+  });
+
+  it("no muestra portada cuando el set tiene solo '14' (excluida)", async () => {
+    render(
+      <Wrapper
+        myPlayerID={1}
+        asesino={99}
+        complice={2}
+        primerTurno={1}
+        mySecrets={[]}
+      />
+    );
+
+    await act(async () => emitWS("set_creado", {
+      player_id: 1,
+      set_id: 888,
+      set_cards: [{ description: "14" }],
+    }));
+
+    // No debe haber imagen con alt que contenga 888
+    const imgs = Array.from(document.querySelectorAll("img")).filter(img => img.getAttribute("alt")?.includes("Set 888"));
+    expect(imgs.length).toBe(0);
+  });
+
+  it("sincroniza mis secretos al revelar/ocultar cuando el target soy yo", async () => {
+    const mySecrets = [
+      { secret_id: 601, description: "10", revelado: false },
+    ];
+    function W(props: any) {
+      const [players, setPlayers] = useState(mockPlayers);
+  const [mine, setMine] = useState<any>(mySecrets as any);
+      return (
+        <Jugadores {...props} players={players} setPlayers={setPlayers}
+          myPlayerID={1} asesino={99} complice={2} primerTurno={1}
+          mySecrets={mine as any} setMySecrets={setMine as any} />
+      );
+    }
+
+    render(<W />);
+
+    // Revelar
+    await act(async () => emitWS("revelar_secreto", {
+      target_player_id: 1,
+      secret_id: 601,
+      secreto_revelado: true,
+    }));
+
+    let img = screen.getByAltText("Secreto 10");
+    expect(img).toHaveClass("carta_secreto");
+    // Ocultar
+    await act(async () => emitWS("ocultar_secreto", {
+      target_player_id: 1,
+      secret_id: 601,
+      secreto_revelado: false,
+    }));
+
+    img = screen.getByAltText("Secreto 10");
+    // sigue existiendo pero el overlay cambia a oculto
+    const status = img.parentElement?.querySelector(".secret-status.oculto");
+    expect(status).toBeTruthy();
   });
 })

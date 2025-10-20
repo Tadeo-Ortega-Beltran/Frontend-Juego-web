@@ -69,7 +69,6 @@ function Jugadores({
     return ordered.slice(0, MAX_PLAYERS);
   }, [players, turnos]);
 
-  // ESCUCHO EL TURNO ACTUAL
   const [turnoActual, setTurnoActual] = useState<number | null>(primerTurno);
   const [notification, setNotification] = useState<Notification | null>(null);
   useEffect(() => {
@@ -174,7 +173,6 @@ function Jugadores({
       const targetId = Number(datos?.target_player_id);
       const secretId = Number(datos?.secret_id);
       // esperado false/0/“false”
-      const isHidden = !asBool(datos?.secreto_revelado) || datos?.secreto_revelado === false;
 
       if (!Number.isFinite(targetId) || !Number.isFinite(secretId)) return;
 
@@ -200,23 +198,254 @@ function Jugadores({
         );
       }
     };
+    
+    const handleRobarSecretoEV = (data) => {
+      console.log("Evento robar_secreto_evento recibido:", data);
+
+      const secretsUpdate = data.secrets;
+
+      if (!secretsUpdate) {
+        console.error("No se encontraron secretos en el evento", data);
+        return;
+      }
+
+      console.log("Secretos a actualizar:", secretsUpdate);
+
+      // Mapa para almacenar las descripciones encontradas
+      const secretDescriptionsMap = new Map<number, { description: string; card_type: string }>();
+
+      setPlayers(prevPlayers => {
+        // Recolectar descripciones de prevPlayers DENTRO del closure
+        prevPlayers.forEach(player => {
+          player.player_secrets?.forEach(secret => {
+            if (!secretDescriptionsMap.has(secret.secret_id) && secret.description) {
+              secretDescriptionsMap.set(secret.secret_id, {
+                description: secret.description,
+                card_type: secret.card_type || "secret"
+              });
+            }
+          });
+        });
+
+        return prevPlayers.map(player => {
+          const newSecretsFromBackend = secretsUpdate.filter(
+            s => s.player_id === player.player_id
+          );
+
+          if (newSecretsFromBackend.length === 0) {
+            return { ...player, player_secrets: [] };
+          }
+
+          const updatedSecrets = newSecretsFromBackend.map(backendSecret => {
+            const existingSecret = player.player_secrets.find(
+              s => s.secret_id === backendSecret.secret_id
+            );
+
+            if (existingSecret) {
+              return {
+                ...existingSecret,
+                player_id: backendSecret.player_id,
+                revelado: backendSecret.revealed
+              };
+            } else {
+              const secretInfo = secretDescriptionsMap.get(backendSecret.secret_id);
+
+              return {
+                secret_id: backendSecret.secret_id,
+                card_type: secretInfo?.card_type || "secret",
+                description: secretInfo?.description || "",
+                player_id: backendSecret.player_id,
+                revelado: backendSecret.revealed
+              };
+            }
+          });
+
+          console.log(`Jugador ${player.player_name} (ID: ${player.player_id}) secretos actualizados:`, updatedSecrets);
+
+          return { ...player, player_secrets: updatedSecrets };
+        });
+      });
+
+      // Actualizar mySecrets
+      _setMySecrets(prevMySecrets => {
+        // Recolectar descripciones de prevMySecrets también
+        prevMySecrets.forEach(secret => {
+          if (!secretDescriptionsMap.has(secret.secret_id) && secret.description) {
+            secretDescriptionsMap.set(secret.secret_id, {
+              description: secret.description,
+              card_type: secret.card_type || "secret"
+            });
+          }
+        });
+
+        const mySecretsFromBackend = secretsUpdate.filter(
+          s => s.player_id === myPlayerID
+        );
+
+        if (mySecretsFromBackend.length === 0) {
+          return [];
+        }
+
+        return mySecretsFromBackend.map(backendSecret => {
+          const existingSecret = prevMySecrets.find(
+            s => s.secret_id === backendSecret.secret_id
+          );
+
+          if (existingSecret) {
+            return {
+              ...existingSecret,
+              player_id: backendSecret.player_id,
+              revelado: backendSecret.revealed
+            };
+          } else {
+            const secretInfo = secretDescriptionsMap.get(backendSecret.secret_id);
+
+            return {
+              secret_id: backendSecret.secret_id,
+              card_type: secretInfo?.card_type || "secret",
+              description: secretInfo?.description || "",
+              player_id: backendSecret.player_id,
+              revelado: backendSecret.revealed
+            };
+          }
+        });
+      });
+    };
+
+    const handleRobarSecreto = (data) => {
+      const { from_player_id, to_player_id, secret_id, secreto_revelado } = data;
+
+      // Variable para almacenar la descripción encontrada
+      let foundDescription = "";
+      let foundCardType = "secret";
+
+      setPlayers(prevPlayers => {
+        // Buscar la descripción dentro del closure donde tenemos prevPlayers actualizado
+        const fromPlayer = prevPlayers.find(p => p.player_id === from_player_id);
+        if (fromPlayer) {
+          const secret = fromPlayer.player_secrets?.find(s => s.secret_id === secret_id);
+          if (secret?.description) {
+            foundDescription = secret.description;
+            foundCardType = secret.card_type || "secret";
+          }
+        }
+
+        return prevPlayers.map(player => {
+          if (player.player_id === from_player_id) {
+            const updatedSecrets = player.player_secrets.filter(
+              secret => secret.secret_id !== secret_id
+            );
+            return { ...player, player_secrets: updatedSecrets };
+          }
+
+          if (player.player_id === to_player_id) {
+            const secretExists = player.player_secrets.some(
+              secret => secret.secret_id === secret_id
+            );
+
+            if (secretExists) {
+              const updatedSecrets = player.player_secrets.map(secret =>
+                secret.secret_id === secret_id
+                  ? { ...secret, revelado: secreto_revelado }
+                  : secret
+              );
+              return { ...player, player_secrets: updatedSecrets };
+            }
+
+            const newSecret = {
+              secret_id: secret_id,
+              card_type: foundCardType,
+              description: foundDescription,
+              revelado: secreto_revelado
+            };
+
+            if (foundDescription) {
+              showNotification(player.player_name, foundDescription, 'revelar');
+            }
+
+            return { 
+              ...player, 
+              player_secrets: [...player.player_secrets, newSecret] 
+            };
+          }
+
+          return player;
+        });
+      });
+
+      // Actualizar mySecrets
+      _setMySecrets(prevMySecrets => {
+        // Si yo pierdo el secreto
+        if (from_player_id === myPlayerID) {
+          // Si soy yo quien pierde, buscar en prevMySecrets
+          if (!foundDescription) {
+            const mySecret = prevMySecrets.find(s => s.secret_id === secret_id);
+            if (mySecret?.description) {
+              foundDescription = mySecret.description;
+              foundCardType = mySecret.card_type || "secret";
+            }
+          }
+          return prevMySecrets.filter(secret => secret.secret_id !== secret_id);
+        }
+
+        // Si yo recibo el secreto
+        if (to_player_id === myPlayerID) {
+          const secretExists = prevMySecrets.some(
+            secret => secret.secret_id === secret_id
+          );
+
+          if (secretExists) {
+            return prevMySecrets.map(secret =>
+              secret.secret_id === secret_id
+                ? { ...secret, revelado: secreto_revelado }
+                : secret
+            );
+          }
+
+          // Si soy yo quien recibe pero no encontramos descripción en players,
+          // buscar en prevMySecrets (caso edge donde ya lo tenía)
+          if (!foundDescription) {
+            const myExistingSecret = prevMySecrets.find(s => s.secret_id === secret_id);
+            if (myExistingSecret?.description) {
+              foundDescription = myExistingSecret.description;
+              foundCardType = myExistingSecret.card_type || "secret";
+            }
+          }
+
+          const newSecret: Secret = {
+            secret_id: secret_id,
+            card_type: foundCardType,
+            description: foundDescription,
+            revelado: secreto_revelado
+          };
+
+          return [...prevMySecrets, newSecret];
+        }
+
+        return prevMySecrets;
+      });
+    };
 
     on('cambio_de_turno', handleCambioDeTurno);
     on('set_creado', handleSetCreado);
     on('revelar_secreto', handleRevelarSecreto);
     on('ocultar_secreto', handleOcultarSecreto);
+    on("robar_secreto_evento", handleRobarSecretoEV);
+    on("robar_secreto", handleRobarSecreto);
 
     return () => {
       off('cambio_de_turno', handleCambioDeTurno);
       off('set_creado', handleSetCreado);
       off('revelar_secreto', handleRevelarSecreto);
       off('ocultar_secreto', handleOcultarSecreto);
+      off("robar_secreto_evento", handleRobarSecretoEV);
+      off("robar_secreto", handleRobarSecreto);
+
     };
   }, [setPlayers]);
 
   return (
     <>
-      {/* Popup de notificación */}
       {notification && (
         <>
           <div className="notification-overlay" onClick={() => setNotification(null)} />
@@ -275,6 +504,7 @@ function Jugadores({
                     )}
                   </p>
                 </div>
+
                 {player.player_id === myPlayerID && (
                   <div id="secretos">
                     {mySecrets.map(secret => {
@@ -328,6 +558,7 @@ function Jugadores({
                       </div>
                     );
                   })}
+
                 </div>
               </>
             )}
