@@ -72,3 +72,9 @@ export const off = (evento: string, callback: (datos: any) => void): void => {
 };
 
 export { socket }; // solo para test
+
+// Utilidad solo para tests: reinicia el estado interno del módulo
+export const __resetForTests = () => {
+  socket = null;
+  listeners = {};
+};

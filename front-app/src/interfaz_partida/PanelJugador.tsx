@@ -128,6 +128,7 @@ function PanelJugador({
 
         onJugarCarta(cartaParaJugar);
         setSelectedCards([]);
+        setSelectedDescription([]);
     };
         
     return (

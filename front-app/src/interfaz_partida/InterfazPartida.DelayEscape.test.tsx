@@ -1,9 +1,8 @@
-import React from 'react';
-import { render, screen, act, waitFor } from '@testing-library/react';
+import { render, screen, act } from '@testing-library/react';
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import InterfazPartida from './InterfazPartida';
 import Api from '../services/Api';
-import { on, off } from '../services/Websocket';
+import { on } from '../services/Websocket';
 
 vi.mock('../services/Api');
 vi.mock('../services/Websocket');
@@ -16,7 +15,7 @@ vi.mock('../Seleccionar/SeleccionarSecreto', () => ({ default: () => <div data-t
 vi.mock('../Seleccionar/SeleccionarSet', () => ({ default: () => <div data-testid="seleccionar-set-mock"></div> }));
 vi.mock('./ModalSeleccionCartas/ModalSeleccionCartas', () => ({ default: () => <div data-testid="modal-ashes-mock"></div> }));
 
-vi.mock('./VentanaDelayEscape/VentanaDelayEscape', () => ({ 
+vi.mock('../VentanaDelayEscape/VentanaDelayEscape', () => ({ 
   default: ({ isOpen, mensaje }) => {
     if (!isOpen) return null;
     return (
@@ -34,7 +33,7 @@ describe('InterfazPartida - Flujo de Delay Escape', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    (Api.getData as vi.Mock).mockResolvedValue({ 
+    (Api.getData as any).mockResolvedValue({ 
       players: [mockPlayer], 
       current_turn_player_id: 1 
     });
@@ -52,13 +51,13 @@ describe('InterfazPartida - Flujo de Delay Escape', () => {
 
     expect(screen.queryByText("se acaba de retrasar el escape del asesino")).not.toBeInTheDocument();
 
-    const onMock = on as vi.Mock;
+  const onMock = on as any;
     const handler = onMock.mock.calls.find(call => call[0] === 'evento_jugado')[1];
     
     expect(handler).toBeDefined();
 
     act(() => {
-      handler({});
+      handler({ datos: { event_name: 'delay_murderer_escape', game_id: 1 } });
     });
 
     expect(await screen.findByText("Se retrasa el escape del asesino")).toBeInTheDocument();

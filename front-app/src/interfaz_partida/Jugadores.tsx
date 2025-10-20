@@ -5,6 +5,10 @@ import './Jugadores.css';
 
 const MAX_PLAYERS = 6;
 
+const asBool = (v: any) =>
+  v === true || Number(v) === 1 || String(v).toLowerCase() === 'true';
+
+
 interface Notification {
   id: number;
   playerName: string;
@@ -129,62 +133,70 @@ function Jugadores({
       }
     };
 
-    const handleRevelarSecreto = (payload: {
-      target_player_id: number;
-      secret_id: number;
-      secreto_revelado: boolean;
-    }) => {
+    // Handler para REVELAR secreto
+    const handleRevelarSecreto = (payload: any) => {
+      const datos = payload?.datos ?? payload;
+      const targetId = Number(datos?.target_player_id);
+      const secretId = Number(datos?.secret_id);
+      const revealed = asBool(datos?.secreto_revelado);
+
+      if (!Number.isFinite(targetId) || !Number.isFinite(secretId)) return;
+
+      // 1) Actualiza el estado de players (otros slots)
       setPlayers(prevPlayers =>
         prevPlayers.map(player => {
-          if (player.player_id !== payload.target_player_id) return player;
-          
-          const hasSecret = player.player_secrets.some(
-           secret => secret.secret_id === payload.secret_id
-          );
-      
-          // Si no tiene el secreto, no hacer nada
-          if (!hasSecret) return player;
+          if (Number(player.player_id) !== targetId) return player;
 
-          const updatedSecrets = player.player_secrets.map(secret =>
-            secret.secret_id === payload.secret_id
-              ? { ...secret, revelado: payload.secreto_revelado }
-              : secret
+          const updatedSecrets = (player.player_secrets || []).map(s =>
+            Number(s.secret_id) === secretId ? { ...s, revelado: revealed } : s
           );
 
-          const secretoActualizado = updatedSecrets.find(s => s.secret_id === payload.secret_id);
-          if (secretoActualizado) {
-            showNotification(player.player_name, String(secretoActualizado.description ?? ''), 'revelar');
+          const sUpd = updatedSecrets.find(s => Number(s.secret_id) === secretId);
+          if (sUpd) {
+            showNotification(player.player_name, String(sUpd.description ?? ''), 'revelar');
           }
-
           return { ...player, player_secrets: updatedSecrets };
         })
       );
+
+      // 2) Si soy yo, sincroniza también mis secretos propios (overlay REVELADO/OCULTO)
+      if (targetId === Number(myPlayerID)) {
+        _setMySecrets(prev =>
+          prev.map(s => (Number(s.secret_id) === secretId ? { ...s, revelado: true } : s))
+        );
+      }
     };
 
-  
-    const handleOcultarSecreto = (payload: {
-      target_player_id: number;
-      secret_id: number;
-      secreto_revelado: boolean;
-    }) => {
+    // Handler para OCULTAR secreto
+    const handleOcultarSecreto = (payload: any) => {
+      const datos = payload?.datos ?? payload;
+      const targetId = Number(datos?.target_player_id);
+      const secretId = Number(datos?.secret_id);
+      // esperado false/0/“false”
+
+      if (!Number.isFinite(targetId) || !Number.isFinite(secretId)) return;
+
       setPlayers(prevPlayers =>
         prevPlayers.map(player => {
-          if (player.player_id !== payload.target_player_id) return player;
+          if (Number(player.player_id) !== targetId) return player;
 
-          const updatedSecrets = player.player_secrets.map(secret =>
-            secret.secret_id === payload.secret_id
-              ? { ...secret, revelado: payload.secreto_revelado }
-              : secret
+          const updatedSecrets = (player.player_secrets || []).map(s =>
+            Number(s.secret_id) === secretId ? { ...s, revelado: false } : s
           );
 
-          const secretoActualizado = updatedSecrets.find(s => s.secret_id === payload.secret_id);
-          if (secretoActualizado) {
-            showNotification(player.player_name, String(secretoActualizado.description ?? ''), 'ocultar');
+          const sUpd = updatedSecrets.find(s => Number(s.secret_id) === secretId);
+          if (sUpd) {
+            showNotification(player.player_name, String(sUpd.description ?? ''), 'ocultar');
           }
-
           return { ...player, player_secrets: updatedSecrets };
         })
       );
+
+      if (targetId === Number(myPlayerID)) {
+        _setMySecrets(prev =>
+          prev.map(s => (Number(s.secret_id) === secretId ? { ...s, revelado: false } : s))
+        );
+      }
     };
     
     const handleRobarSecretoEV = (data) => {
@@ -495,18 +507,26 @@ function Jugadores({
 
                 {player.player_id === myPlayerID && (
                   <div id="secretos">
-                    {mySecrets.map(secret => (
-                      <div key={secret.secret_id} className="secreto-propio">
-                        <img
-                          src={`/cartas/${secret.description}.png`}
-                          alt={`Secreto ${secret.description}`}
-                          className={`carta_secreto${[3, 4].includes(Number(secret.description)) ? ' asesino_complice' : ''}`}
-                        />
-                      </div>
-                    ))}
+                    {mySecrets.map(secret => {
+                      const isRev = !!secret.revelado;
+                      return (
+                        <div key={secret.secret_id} className={`secreto-propio ${isRev ? 'revelado' : 'oculto'}`}>
+                          <img
+                            src={`/cartas/${secret.description}.png`}
+                            alt={`Secreto ${secret.description}`}
+                            className={`carta_secreto${[3, 4].includes(Number(secret.description)) ? ' asesino_complice' : ''}`}
+                          />
+                          <p
+                            className={`secret-status ${isRev ? 'revelado' : 'oculto'}`}
+                            aria-label={isRev ? 'Secreto revelado' : 'Secreto oculto'}
+                          >
+                            {isRev ? '👁' : '🛇'}
+                          </p>
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
-
                 {player.player_id !== myPlayerID && (
                   <div className="secretos_jugadores">
                     {(player.player_secrets || []).map(secret => (
