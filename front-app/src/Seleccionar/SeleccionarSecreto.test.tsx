@@ -200,4 +200,37 @@ describe("SeleccionarSecreto", () => {
     unmount();
     expect(off).toHaveBeenCalledWith("elegir_secreto_set", expect.any(Function));
   });
+
+  it("muestra solo secretos revelados de de todos los jugadores cuando llega un evento", async () => {
+    render(<SeleccionarSecreto myPlayerID={1} players={players} />);
+
+    const handler = (on as any).mock.calls.find(([event]) => event === "elegir_secreto_evento")[1];
+
+    act(() => {
+      handler({
+        actor_player_id: 1,
+        game_id: 60,
+        set_id: 80,
+        event_card_id: 101,
+        secrets: secretsMock,
+      });
+    });
+
+    expect(await screen.findByText("Seleccionar Secreto")).toBeInTheDocument();
+
+    const anaGroup = screen.getByText("Ana").closest(".grupoJugador")!;
+    const elegirButton = within(anaGroup).getByText("Elegir");
+
+    fireEvent.click(elegirButton);
+
+    await waitFor(() => {
+      expect(mockedPutData).toHaveBeenCalledWith("elegir_secreto_evento", {
+        player_id: 1,
+        game_id: 60,
+        event_card_id: 101,
+        secret_id: 102, // Ana revelado
+      });
+    });
+  });
+
 });
