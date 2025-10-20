@@ -11,6 +11,7 @@ import SeleccionarJugadorEvento from '../seleccionarJugadorEvento/SeleccionarJug
 import SeleccionarSecreto from '../Seleccionar/SeleccionarSecreto';
 import SeleccionarSet from '../Seleccionar/SeleccionarSet';
 import VentanaDelayEscape from '../VentanaDelayEscape/VentanaDelayEscape';
+import VentanaEarlyTrainToPaddington from '../VentanaEarlyTrainToPaddington/VentanaEarlyTrainToPaddington';
 
 export interface Secret {
   secret_id: number;
@@ -57,6 +58,9 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
   const [descarteCompleto, setDescarteCompleto] = useState(false);
   const [mostrarNotificacion, setMostrarNotificacion] = useState(false);
   const [mensajeNotificacion, setMensajeNotificacion] = useState("");
+  const [mostrarEarlyTrain, setMostrarEarlyTrain] = useState(false);
+  const [mensajeEarlyTrain, setMensajeEarlyTrain] = useState("");
+
 
   // ADAPTADOR DE DATOS DEL BACKEND
   const adaptPlayers = (playersRaw: any[]): Player[] => playersRaw.map(p => ({
@@ -163,8 +167,21 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
     on("elegir_cartas", handleShowAshesOptions);
 
     const handleEventoJugado = (payload: any) => {
+      // debuging
+      console.groupCollapsed('[WS evento_jugado]');
+      console.log('raw payload:', payload);
+
+      const datos = payload?.datos ?? payload;
+      const eventId = Number(datos?.event_id ?? datos?.eventId);
+      if (eventId === 23) {
         setMensajeNotificacion("Se retrasa el escape del asesino");
         setMostrarNotificacion(true);
+      } else if (eventId === 24) {
+        setMensajeEarlyTrain("El escape del Asesino está cerca, las primeras 6 cartas del mazo regular han sido descartadas");
+        setMostrarEarlyTrain(true);
+      } else {
+        console.warn("evento_jugado desconocido", datos);
+      }
     };
     on("evento_jugado", handleEventoJugado);
       
@@ -310,7 +327,12 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
           isOpen={mostrarNotificacion}
           mensaje={mensajeNotificacion}
           onCerrar={() => setMostrarNotificacion(false)}
-      />
+        />
+        <VentanaEarlyTrainToPaddington
+        isOpen={mostrarEarlyTrain}
+        mensaje={mensajeEarlyTrain}
+        onCerrar={() => setMostrarEarlyTrain(false)}
+        />
     </div>
     
   );
