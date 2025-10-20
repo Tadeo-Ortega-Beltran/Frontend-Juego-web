@@ -167,10 +167,7 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
     on("elegir_cartas", handleShowAshesOptions);
 
     const handleEventoJugado = (payload: any) => {
-      // debuging
-      console.groupCollapsed('[WS evento_jugado]');
-      console.log('raw payload:', payload);
-
+      
       const datos = payload?.datos ?? payload;
       const eventName = String(datos?.event_name ?? datos?.eventName);
       if (eventName === "delay_murderer_escape") {
