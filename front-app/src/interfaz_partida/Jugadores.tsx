@@ -125,6 +125,49 @@ function Jugadores({
         };
       });
     };
+    // Handler para SET robado (cambio de dueño)
+    const handleSetRobado = (payload: any) => {
+      const datos = payload?.datos ?? payload;
+      const setId = Number(datos?.set_id);
+      const fromId = Number(datos?.original_owner);
+      const toId = Number(datos?.new_owner);
+
+      if (!Number.isFinite(setId) || !Number.isFinite(toId)) return;
+
+      setDetectiveSetsByPlayer(prev => {
+        // Intenta tomar el dueño original del payload; si no estuviera, buscar en todo el mapa
+        let ownerId = Number.isFinite(fromId) ? fromId : NaN;
+        let moved: { setId: number; images: string[] } | undefined;
+
+        if (Number.isFinite(ownerId)) {
+          moved = (prev[ownerId] ?? []).find(s => s.setId === setId);
+        }
+        if (!moved) {
+          for (const [pidStr, arr] of Object.entries(prev)) {
+            const found = (arr as { setId: number; images: string[] }[]).find(s => s.setId === setId);
+            if (found) {
+              moved = found;
+              ownerId = Number(pidStr);
+              break;
+            }
+          }
+        }
+
+        if (!moved || !Number.isFinite(ownerId)) {
+          // No se encontró el set para mover o no hay dueño válido
+          return prev;
+        }
+
+        const fromArr = (prev[ownerId] ?? []).filter(s => s.setId !== setId);
+        const toArr = (prev[toId] ?? []).filter(s => s.setId !== setId);
+
+        return {
+          ...prev,
+          [ownerId]: fromArr,
+          [toId]: [...toArr, moved],
+        };
+      });
+    };
 
     // Cambio de turno
     const handleCambioDeTurno = (payload: { game_id: string; player_id: number }) => {
@@ -432,6 +475,7 @@ function Jugadores({
     on('ocultar_secreto', handleOcultarSecreto);
     on("robar_secreto_evento", handleRobarSecretoEV);
     on("robar_secreto", handleRobarSecreto);
+    on("set_robado", handleSetRobado);
 
     return () => {
       off('cambio_de_turno', handleCambioDeTurno);
@@ -440,6 +484,7 @@ function Jugadores({
       off('ocultar_secreto', handleOcultarSecreto);
       off("robar_secreto_evento", handleRobarSecretoEV);
       off("robar_secreto", handleRobarSecreto);
+      off("set_robado", handleSetRobado);
 
     };
   }, [setPlayers]);
