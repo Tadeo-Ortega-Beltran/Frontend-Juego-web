@@ -172,11 +172,11 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
       console.log('raw payload:', payload);
 
       const datos = payload?.datos ?? payload;
-      const eventId = Number(datos?.event_id ?? datos?.eventId);
-      if (eventId === 23) {
+      const eventName = String(datos?.event_name ?? datos?.eventName);
+      if (eventName === "delay_murderer_escape") {
         setMensajeNotificacion("Se retrasa el escape del asesino");
         setMostrarNotificacion(true);
-      } else if (eventId === 24) {
+      } else if (eventName === "early_train_to_paddington") {
         setMensajeEarlyTrain("El escape del Asesino está cerca, las primeras 6 cartas del mazo regular han sido descartadas");
         setMostrarEarlyTrain(true);
       } else {
