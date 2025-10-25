@@ -11,6 +11,8 @@ function SeleccionarSecreto({ myPlayerID, players }) {
     const [gameId, setGameId] = useState(0);
     const [groupedSecrets, setGroupedSecrets] = useState({});
     const [verSecrets, setVerSecrets] = useState(false);
+    const [actorPlayer, setActorPlayer] = useState(null);
+    const [eventSelect, setEventSelect] = useState(false);
 
     const elegirSecretoSet = async (secretId) => {
         try {
@@ -72,6 +74,11 @@ function SeleccionarSecreto({ myPlayerID, players }) {
                     setVerSecrets(false);
                     setGroupedSecrets(agruparPorJugador(filtrados));
                     setSelectSecret(true);
+                } else {
+                    setActorPlayer(
+                        players.find((p) => p.player_id === data.actor_player_id) || null
+                    );
+                    setEventSelect(false);
                 }
             } 
             else if (data.set_name === "Parker Pyne") {
@@ -82,6 +89,11 @@ function SeleccionarSecreto({ myPlayerID, players }) {
                     setVerSecrets(true);
                     setGroupedSecrets(agruparPorJugador(filtrados));
                     setSelectSecret(true);
+                } else {
+                    setActorPlayer(
+                        players.find((p) => p.player_id === data.actor_player_id) || null
+                    );
+                    setEventSelect(false);
                 }
             } 
             else {
@@ -94,6 +106,11 @@ function SeleccionarSecreto({ myPlayerID, players }) {
                     setVerSecrets(true);
                     setGroupedSecrets(agruparPorJugador(filtrados));
                     setSelectSecret(true);
+                } else {
+                    setActorPlayer(
+                        players.find((p) => p.player_id === data.target_player_id) || null
+                    );
+                    setEventSelect(false);
                 }
             }
         };
@@ -110,20 +127,54 @@ function SeleccionarSecreto({ myPlayerID, players }) {
               setGameId(data.game_id);
               setSelectSecretEV(true);
               setGroupedSecrets(agruparPorJugador(filtrados));
+            } else {
+                setActorPlayer(
+                    players.find((p) => p.player_id === data.actor_player_id) || null
+                )
+                setEventSelect(true);
             }
-           
-
         };
 
+        const handleQuitarEspectador = () => {
+            setActorPlayer(null);
+        }
+
         on("elegir_secreto_evento", handleElegirSecretoEv);
+        on("revelar_secreto", handleQuitarEspectador);
+        on("ocultar_secreto", handleQuitarEspectador);
+        on("robar_secreto", handleQuitarEspectador);
+        on("robar_secreto_evento", handleQuitarEspectador);
 
         return () => {
           off("elegir_secreto_set", handleElegirSecreto);
           off("elegir_secreto_evento", handleElegirSecretoEv);
+          off("revelar_secreto", handleQuitarEspectador);
+          off("ocultar_secreto", handleQuitarEspectador);
+          off("robar_secreto", handleQuitarEspectador);
+          off("robar_secreto_evento", handleQuitarEspectador);
         };
-    }, []);
+    }, [actorPlayer, selectSecret, selectSecretEV, players, eventSelect]);
 
-    if (!selectSecret && !selectSecretEV) return null;
+    if (actorPlayer !== null) {
+        return (
+            <div className="overlay">
+                <div className="seleccionarSecreto_espectador">
+                    {eventSelect ? (<h2>Se jugo la carta And Then There Was One More</h2>) : (null)}
+                    <h2>{actorPlayer.player_name} está seleccionando un secreto...</h2>
+                    <div className="jugadorCard">
+                        <img
+                            src={actorPlayer.player_avatar}
+                            alt={actorPlayer.player_name}
+                            className="jugadorAvatar"
+                        />
+                        <p className="jugadorNombre">{actorPlayer.player_name}</p>
+                    </div>
+                </div>
+            </div>
+        );
+    }   
+
+    if (!selectSecret && !selectSecretEV && actorPlayer === null) return null;
 
     const playerIds = Object.keys(groupedSecrets);
 

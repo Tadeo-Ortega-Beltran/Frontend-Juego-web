@@ -233,4 +233,87 @@ describe("SeleccionarSecreto", () => {
     });
   });
 
+  // Mostrar espectador cuando otro jugador está eligiendo un secreto
+  it("muestra el mensaje de espectador cuando otro jugador está eligiendo un secreto", async () => {
+    render(<SeleccionarSecreto myPlayerID={1} players={players} />);
+
+    const handler = (on as any).mock.calls.find(([event]) => event === "elegir_secreto_set")[1];
+
+    act(() => {
+      handler({
+        actor_player_id: 2, // Ana está eligiendo
+        game_id: 50,
+        set_id: 10,
+        set_name: "Hercule Poirot",
+        secrets: secretsMock,
+      });
+    });
+
+    // Verificar que se muestra la superposición de espectador
+    expect(await screen.findByText("Ana está seleccionando un secreto...")).toBeInTheDocument();
+    expect(screen.getByAltText("Ana")).toBeInTheDocument();
+  });
+
+  // Quitar mensaje de espectador cuando llega el evento que lo elimina
+  it("quita el mensaje de espectador cuando llega el evento revelar_secreto", async () => {
+    render(<SeleccionarSecreto myPlayerID={1} players={players} />);
+
+    // Primero simulamos que Ana está eligiendo un secreto
+    const handlerSet = (on as any).mock.calls.find(([event]) => event === "elegir_secreto_set")[1];
+    act(() => {
+      handlerSet({
+        actor_player_id: 2,
+        game_id: 50,
+        set_id: 10,
+        set_name: "Hercule Poirot",
+        secrets: secretsMock,
+      });
+    });
+
+    expect(await screen.findByText("Ana está seleccionando un secreto...")).toBeInTheDocument();
+
+    // Ahora simulamos el evento para quitar la superposición
+    const handlerQuitar = (on as any).mock.calls.find(([event]) => event === "revelar_secreto")[1];
+    act(() => {
+      handlerQuitar();
+    });
+
+    // Esperar a que desaparezca
+    await waitFor(() => {
+      expect(screen.queryByText("Ana está seleccionando un secreto...")).toBeNull();
+    });
+  });
+
+  // Mostrar mensaje especial si llega evento de carta "And Then There Was One More"
+  it("muestra mensaje 'Se jugo la carta And Then There Was One More' cuando eventSelect es true", async () => {
+    render(<SeleccionarSecreto myPlayerID={1} players={players} />);
+
+    const handler = (on as any).mock.calls.find(([event]) => event === "elegir_secreto_set")[1];
+
+    act(() => {
+      handler({
+        actor_player_id: 2,
+        game_id: 50,
+        set_id: 10,
+        set_name: "Otro Set",
+        secrets: secretsMock,
+        target_player_id: 1,
+      });
+    });
+
+    // Simulamos que es evento de carta especial
+    const handlerEv = (on as any).mock.calls.find(([event]) => event === "elegir_secreto_evento")[1];
+    act(() => {
+      handlerEv({
+        actor_player_id: 2,
+        game_id: 50,
+        set_id: 10,
+        event_card_id: 999,
+        secrets: secretsMock,
+      });
+    });
+
+    expect(await screen.findByText("Se jugo la carta And Then There Was One More")).toBeInTheDocument();
+  });
+
 });

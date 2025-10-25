@@ -8,6 +8,7 @@ function SeleccionarSet ({myPlayerID, players, setDescarteCompleto}) {
   const [sets, setSets] = useState([]);
   const [gameId, setGameId] = useState(0);
   const [cardId, setCardId] = useState(0);
+  const [actorPlayer, setActorPlayer] = useState(null);
 
   const elegirSetClick = (playerId, setId) => {
     try {
@@ -32,16 +33,46 @@ function SeleccionarSet ({myPlayerID, players, setDescarteCompleto}) {
         setGameId(data.game_id);
         setCardId(data.card_id);
         setElegirSet(true);
+      } else {
+        setActorPlayer(
+            players.find((p) => p.player_id === data.actor_player_id) || null
+        );
       }
+    }
+    const handleQuitarEspectador = () => {
+      setActorPlayer(null);
     }
 
     on("elegir_set", handleElegirSet);
+    on("elegir_jugador_set", handleQuitarEspectador);
+    on("elegir_secreto_set", handleQuitarEspectador);
     return () => {
       off("elegir_set", handleElegirSet);
+      off("elegir_jugador_set", handleQuitarEspectador);
+      off("elegir_secreto_set", handleQuitarEspectador);
     }
   })
 
-  if(!elegirSet) return;
+  if (actorPlayer !== null) {
+        return (
+        <div className="overlay">
+            <div className="seleccionarSet_espectador">
+            <p> Se jugo Another Victim </p>
+            <h2>{actorPlayer.player_name} está seleccionando un Set</h2>
+            <div className="jugadorCard">
+                <img
+                src={actorPlayer.player_avatar}
+                alt={actorPlayer.player_name}
+                className="jugadorAvatar"
+                />
+                <p className="jugadorNombre">{actorPlayer.player_name}</p>
+            </div>
+            </div>
+        </div>
+        );
+  } 
+
+  if(!elegirSet && actorPlayer === null) return;
 
   return (
     <div className="overlay">

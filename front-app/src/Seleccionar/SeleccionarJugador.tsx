@@ -7,6 +7,7 @@ function SeleccionarJugador ({myPlayerID, players}) {
     const [selectPlayer, setSelectPlayer] = useState(false);
     const [setId, setSetId] = useState(0);
     const [gameId, setGameId] = useState(0);
+    const [actorPlayer, setActorPlayer] = useState(null);
     const otherPlayers = players.filter((p) => p.player_id !== myPlayerID);
 
     const elegirJugadorSet = async (target_playerId) => {
@@ -32,17 +33,48 @@ function SeleccionarJugador ({myPlayerID, players}) {
                 setSelectPlayer(true);
                 setSetId(data.set_id);
                 setGameId(data.game_id);
+            } else {
+                setActorPlayer(
+                    players.find((p) => p.player_id === data.actor_player_id) || null
+                )
+                setSelectPlayer(false);
             }
         }
 
+        const handleQuitarEspectador = () => {
+            setActorPlayer(null);
+            setSelectPlayer(false);
+        }
+
         on("elegir_jugador_set", handleElegirJugador);
+        on("elegir_secreto_set", handleQuitarEspectador);
 
         return () => {
             off("elegir_jugador_set", handleElegirJugador);
+            off("elegir_secreto_set", handleQuitarEspectador);
         }
-    }, [selectPlayer]);
+    }, [selectPlayer, actorPlayer, players]);
 
-    if (!selectPlayer) return;
+    // Si sos espectador, mostrás al jugador que está eligiendo
+    if (actorPlayer !== null) {
+        return (
+        <div className="overlay">
+            <div className="seleccionarJugador_espectador">
+            <h2>{actorPlayer.player_name} está seleccionando un jugador</h2>
+            <div className="jugadorCard">
+                <img
+                src={actorPlayer.player_avatar}
+                alt={actorPlayer.player_name}
+                className="jugadorAvatar"
+                />
+                <p className="jugadorNombre">{actorPlayer.player_name}</p>
+            </div>
+            </div>
+        </div>
+        );
+    } 
+
+    if (!selectPlayer && actorPlayer === null) return;
 
     return(
         <div className="overlay">
