@@ -1,17 +1,17 @@
-import { useState, useEffect } from 'react';
-import { on, off } from '../services/Websocket';
+import { useState, useEffect } from "react";
+import { on, off } from "../services/Websocket";
 import Api from "../services/Api";
 import Jugadores from "./Jugadores";
 import Barajas from "./Barajas";
 import PanelJugador from "./PanelJugador";
-import './InterfazPartida.css';
-import ModalSeleccionCartas from './ModalSeleccionCartas/ModalSeleccionCartas';
-import SeleccionarJugador from '../Seleccionar/SeleccionarJugador';
-import SeleccionarJugadorEvento from '../seleccionarJugadorEvento/SeleccionarJugadorEvento'; 
-import SeleccionarSecreto from '../Seleccionar/SeleccionarSecreto';
-import SeleccionarSet from '../Seleccionar/SeleccionarSet';
-import VentanaDelayEscape from '../VentanaDelayEscape/VentanaDelayEscape';
-import VentanaEarlyTrainToPaddington from '../VentanaEarlyTrainToPaddington/VentanaEarlyTrainToPaddington';
+import "./InterfazPartida.css";
+import ModalSeleccionCartas from "./ModalSeleccionCartas/ModalSeleccionCartas";
+import SeleccionarJugador from "../Seleccionar/SeleccionarJugador";
+import SeleccionarJugadorEvento from "../seleccionarJugadorEvento/SeleccionarJugadorEvento";
+import SeleccionarSecreto from "../Seleccionar/SeleccionarSecreto";
+import SeleccionarSet from "../Seleccionar/SeleccionarSet";
+import VentanaDelayEscape from "../VentanaDelayEscape/VentanaDelayEscape";
+import VentanaEarlyTrainToPaddington from "../VentanaEarlyTrainToPaddington/VentanaEarlyTrainToPaddington";
 
 export interface Secret {
   secret_id: number;
@@ -36,9 +36,17 @@ export interface Player {
   is_host?: boolean;
 }
 
-function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScreen: (screen: string) => void;
- gameId: number; player: any; setGanadores: (g: string[]) => void }) {
-
+function InterfazPartida({
+  setScreen,
+  gameId,
+  player,
+  setGanadores,
+}: {
+  setScreen: (screen: string) => void;
+  gameId: number;
+  player: any;
+  setGanadores: (g: string[]) => void;
+}) {
   // INICIALIZACION DE VARIABLES
 
   // Usa player_id para identificar al jugador propio (más robusto que por nombre)
@@ -52,7 +60,9 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
   const [complice, setCompliceId] = useState<number | null>(null);
   const [mostrarModalAshes, setMostrarModalAshes] = useState(false);
   const [cartasParaElegir, setCartasParaElegir] = useState<Card[]>([]);
-  const [cartaEventoEnJuego, setCartaEventoEnJuego] = useState<Card | null>(null);
+  const [cartaEventoEnJuego, setCartaEventoEnJuego] = useState<Card | null>(
+    null,
+  );
   const [draftCards, setDraftCards] = useState<Card[]>([]);
   const [turnos, setTurnos] = useState<number[]>([]);
   const [descarteCompleto, setDescarteCompleto] = useState(false);
@@ -61,19 +71,18 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
   const [mostrarEarlyTrain, setMostrarEarlyTrain] = useState(false);
   const [mensajeEarlyTrain, setMensajeEarlyTrain] = useState("");
 
-
   // ADAPTADOR DE DATOS DEL BACKEND
-  const adaptPlayers = (playersRaw: any[]): Player[] => playersRaw.map(p => ({
-    player_id: p.player_id,
-    player_name: p.name ?? "", // fallback a string vacío si no existe
-    player_avatar: p.avatar ?? "",
-    player_secrets: Array.isArray(p.hand_secrets) ? p.hand_secrets : [],
-    player_cards: Array.isArray(p.hand_cards) ? p.hand_cards : [],
-    murderer: !!p.murderer,
-    accomplice: !!p.accomplice,
-    is_host: !!p.is_host,
-  }));
-  
+  const adaptPlayers = (playersRaw: any[]): Player[] =>
+    playersRaw.map((p) => ({
+      player_id: p.player_id,
+      player_name: p.name ?? "", // fallback a string vacío si no existe
+      player_avatar: p.avatar ?? "",
+      player_secrets: Array.isArray(p.hand_secrets) ? p.hand_secrets : [],
+      player_cards: Array.isArray(p.hand_cards) ? p.hand_cards : [],
+      murderer: !!p.murderer,
+      accomplice: !!p.accomplice,
+      is_host: !!p.is_host,
+    }));
 
   const getDataPartida = async () => {
     try {
@@ -86,34 +95,40 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
       setPrimerTurno(
         typeof data.current_turn_player_id === "number"
           ? data.current_turn_player_id
-          : null
+          : null,
       );
 
       // Busca al jugador propio usando player_id
-      const me = adaptedPlayers.find(p => p.player_id === myPlayerID);
+      const me = adaptedPlayers.find((p) => p.player_id === myPlayerID);
       setMyCards(me?.player_cards ?? []);
       setMySecrets(me?.player_secrets ?? []);
       setMiTurno(data.current_turn_player_id === myPlayerID);
 
       setAsesinoId(data.murderer_player_id);
       setCompliceId(data.accomplice_player_id);
-      // hay que agregarles el campo de discarded = false o q venga del back  
-      setDraftCards(Array.isArray(data.draft_cards)? data.draft_cards : []);
-      
-  // Normaliza "turnos" a number[] (player_id en orden)
-  // Soporta distintas claves del backend: turnos | turns | turn_order
-  const turnosRaw = (data as any)?.turnos ?? (data as any)?.turns ?? (data as any)?.turn_order ?? [];
+      // hay que agregarles el campo de discarded = false o q venga del back
+      setDraftCards(Array.isArray(data.draft_cards) ? data.draft_cards : []);
+
+      // Normaliza "turnos" a number[] (player_id en orden)
+      // Soporta distintas claves del backend: turnos | turns | turn_order
+      const turnosRaw =
+        (data as any)?.turnos ??
+        (data as any)?.turns ??
+        (data as any)?.turn_order ??
+        [];
       let normalized: number[] = [];
       if (Array.isArray(turnosRaw)) {
         normalized =
-          typeof turnosRaw[0] === 'number'
-            ? turnosRaw as number[]
-            : turnosRaw.map((t: any) => Number(t?.player_id)).filter(Number.isFinite);
-      } else if (turnosRaw && typeof turnosRaw === 'object') {
+          typeof turnosRaw[0] === "number"
+            ? (turnosRaw as number[])
+            : turnosRaw
+                .map((t: any) => Number(t?.player_id))
+                .filter(Number.isFinite);
+      } else if (turnosRaw && typeof turnosRaw === "object") {
         // ejemplo: { "1": 5, "2": 7, "3": 10 } => [5,7,10]
         normalized = Object.keys(turnosRaw)
           .sort((a, b) => Number(a) - Number(b))
-          .map(k => Number((turnosRaw as any)[k]))
+          .map((k) => Number((turnosRaw as any)[k]))
           .filter(Number.isFinite);
       }
       setTurnos(normalized);
@@ -122,7 +137,7 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
     }
   };
 
-    // HANDLER DE FINALIZACION PARTIDA
+  // HANDLER DE FINALIZACION PARTIDA
 
   useEffect(() => {
     getDataPartida();
@@ -130,24 +145,29 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
     const handlePartidaTermino = (payload: any) => {
       // 1. Extraer IDs de ganadores (filtrando campos del sistema)
       const ganadoresIds: number[] = Object.keys(payload)
-        .filter(key => key !== 'game_id' && key !== 'state')
-        .map(key => payload[key])
-        .filter(v => v !== null && v !== undefined && v !== '')
-        .map(v => (typeof v === 'number' ? v : Number(v)))
-        .filter(id => Number.isFinite(id));
+        .filter((key) => key !== "game_id" && key !== "state")
+        .map((key) => payload[key])
+        .filter((v) => v !== null && v !== undefined && v !== "")
+        .map((v) => (typeof v === "number" ? v : Number(v)))
+        .filter((id) => Number.isFinite(id));
 
       // 2. Consultar el estado actual de players en el momento de la ejecución
       setPlayers((currentPlayers) => {
-        const idToName = new Map(currentPlayers.map(p => [p.player_id, p.player_name]));
-        
+        const idToName = new Map(
+          currentPlayers.map((p) => [p.player_id, p.player_name]),
+        );
+
         // 3. Traducir IDs a nombres
         const ganadoresNombres: string[] = ganadoresIds
-          .map(id => idToName.get(id))
-          .filter((name): name is string => typeof name === 'string' && name.trim().length > 0);
-        
+          .map((id) => idToName.get(id))
+          .filter(
+            (name): name is string =>
+              typeof name === "string" && name.trim().length > 0,
+          );
+
         setGanadores(ganadoresNombres);
         setScreen("victory");
-        
+
         return currentPlayers; // No modificar el estado
       });
     };
@@ -155,33 +175,37 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
     on("partida_termino", handlePartidaTermino);
 
     const handleShowAshesOptions = (payload: any) => {
-        if (payload.player_id === myPlayerID) {
-          const cardOptions = payload.available_cards; //acá hay que ver que campo es el que debo poner
-          if (cardOptions && Array.isArray(cardOptions)) {
-            console.log("Recibidas cartas para 'Look into the Ashes':", cardOptions);
-            setCartasParaElegir(cardOptions);
-            setMostrarModalAshes(true); // Abre el modal ahora
-          }
+      if (payload.player_id === myPlayerID) {
+        const cardOptions = payload.available_cards; //acá hay que ver que campo es el que debo poner
+        if (cardOptions && Array.isArray(cardOptions)) {
+          console.log(
+            "Recibidas cartas para 'Look into the Ashes':",
+            cardOptions,
+          );
+          setCartasParaElegir(cardOptions);
+          setMostrarModalAshes(true); // Abre el modal ahora
         }
+      }
     };
     on("elegir_cartas", handleShowAshesOptions);
 
     const handleEventoJugado = (payload: any) => {
-      
       const datos = payload?.datos ?? payload;
       const eventName = String(datos?.event_name ?? datos?.eventName);
       if (eventName === "delay_murderer_escape") {
         setMensajeNotificacion("Se retrasa el escape del asesino");
         setMostrarNotificacion(true);
       } else if (eventName === "early_train_to_paddington") {
-        setMensajeEarlyTrain("El escape del Asesino está cerca, las primeras 6 cartas del mazo regular han sido descartadas");
+        setMensajeEarlyTrain(
+          "El escape del Asesino está cerca, las primeras 6 cartas del mazo regular han sido descartadas",
+        );
         setMostrarEarlyTrain(true);
       } else {
         console.warn("evento_jugado desconocido", datos);
       }
     };
     on("evento_jugado", handleEventoJugado);
-      
+
     return () => {
       off("partida_termino", handlePartidaTermino);
       off("elegir_cartas", handleShowAshesOptions);
@@ -193,27 +217,26 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
   const handleEndTurn = async () => {
     try {
       if (myCards.length >= 6) {
-        
         // Solo pasar el turno sin intentar robar
-  const data = await Api.putData(`pasar_turno/${gameId}`, {});
+        const data = await Api.putData(`pasar_turno/${gameId}`, {});
         setPrimerTurno(data.new_turn_player_id);
         setMiTurno(false);
         return;
       }
 
-  const dataCards = await Api.putData(`robar/${gameId}/${myPlayerID}`, {});
-      if(dataCards.player_id === myPlayerID){  
+      const dataCards = await Api.putData(`robar/${gameId}/${myPlayerID}`, {});
+      if (dataCards.player_id === myPlayerID) {
         setMyCards(
           dataCards.new_player_hand.map((c: any) => ({
             card_id: c.card_id,
             card_type: c.card_type,
             description: c.description,
-            discarded: c.discarded  
-          }))
+            discarded: c.discarded,
+          })),
         );
       }
-      
-  const data = await Api.putData(`pasar_turno/${gameId}`, {});
+
+      const data = await Api.putData(`pasar_turno/${gameId}`, {});
       setPrimerTurno(data.new_turn_player_id);
       setMiTurno(false);
     } catch (err) {
@@ -223,49 +246,54 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
 
   const handleJugarCarta = async (cartaJugada: Card) => {
     const datosDeLaJugada = {
-        player_id: myPlayerID,
-        game_id: gameId,
-        card_ids: [cartaJugada.card_id],
+      player_id: myPlayerID,
+      game_id: gameId,
+      card_ids: [cartaJugada.card_id],
     };
 
-    if (cartaJugada.description === '20') {
-        setCartaEventoEnJuego(cartaJugada);
+    if (cartaJugada.description === "20") {
+      setCartaEventoEnJuego(cartaJugada);
     }
 
     try {
-        const respuestaJugar = await Api.putData(`jugar_carta`, datosDeLaJugada);
-        console.log("Respuesta de /jugar_carta:", respuestaJugar);
-        // El frontend ya no abre el modal, espera el evento del WebSocket.
+      const respuestaJugar = await Api.putData(`jugar_carta`, datosDeLaJugada);
+      console.log("Respuesta de /jugar_carta:", respuestaJugar);
+      // El frontend ya no abre el modal, espera el evento del WebSocket.
     } catch (error) {
-        console.error("El servidor rechazó la jugada:", error);
-        alert("No puedes jugar esa carta en este momento.");
-        setCartaEventoEnJuego(null);
+      console.error("El servidor rechazó la jugada:", error);
+      alert("No puedes jugar esa carta en este momento.");
+      setCartaEventoEnJuego(null);
     }
   };
 
   const handleCartaElegidaDeCenizas = async (cartaElegida: Card) => {
     if (!cartaEventoEnJuego) {
-        console.error("Error crítico: No se encontró la carta de evento original.");
-        return;
+      console.error(
+        "Error crítico: No se encontró la carta de evento original.",
+      );
+      return;
     }
 
     const datosDeLaEleccion = {
-        player_id: myPlayerID,
-        game_id: gameId,
-        selected_card_id: cartaElegida.card_id,
-        event_name: "card_selection",
-        event_card_id: cartaEventoEnJuego.card_id,
-        available_cards: cartasParaElegir
+      player_id: myPlayerID,
+      game_id: gameId,
+      selected_card_id: cartaElegida.card_id,
+      event_name: "card_selection",
+      event_card_id: cartaEventoEnJuego.card_id,
+      available_cards: cartasParaElegir,
     };
 
     try {
-        const respuestaElegir = await Api.putData(`elegir_carta`, datosDeLaEleccion);
-        console.log("Respuesta de /elegir_carta:", respuestaElegir);
-        setMostrarModalAshes(false);
-        setCartaEventoEnJuego(null);
+      const respuestaElegir = await Api.putData(
+        `elegir_carta`,
+        datosDeLaEleccion,
+      );
+      console.log("Respuesta de /elegir_carta:", respuestaElegir);
+      setMostrarModalAshes(false);
+      setCartaEventoEnJuego(null);
     } catch (error) {
-        console.error("El servidor rechazó la elección:", error);
-        alert("No se pudo procesar tu elección.");
+      console.error("El servidor rechazó la elección:", error);
+      alert("No se pudo procesar tu elección.");
     }
   };
 
@@ -277,61 +305,63 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
   // HTML MODULO
 
   return (
-    <div id='main'>
-      <Jugadores 
-        players={players} 
+    <div id="main">
+      <Jugadores
+        players={players}
         setPlayers={setPlayers}
-        myPlayerID={myPlayerID} 
-        asesino={asesino} 
-        complice={complice} 
+        myPlayerID={myPlayerID}
+        asesino={asesino}
+        complice={complice}
         primerTurno={primerTurno}
-        mySecrets={mySecrets} 
+        mySecrets={mySecrets}
         setMySecrets={setMySecrets}
-        turnos={turnos} />
-      <Barajas 
-        draft_cards={draftCards}
+        turnos={turnos}
       />
+      <Barajas draft_cards={draftCards} setDraftCards={setDraftCards} />
       <PanelJugador
         gameId={gameId}
-        myPlayerID={myPlayerID} 
-        miTurno={miTurno} 
+        myPlayerID={myPlayerID}
+        miTurno={miTurno}
         setMiTurno={setMiTurno}
         setPrimerTurno={setPrimerTurno}
-        myCards={myCards} 
-        setMyCards={setMyCards} 
-  onEndTurn={handleEndTurn}
-  onJugarCarta={handleJugarCarta}
-  descarteCompleto={descarteCompleto}
-  setDescarteCompleto={setDescarteCompleto}
+        myCards={myCards}
+        setMyCards={setMyCards}
+        onEndTurn={handleEndTurn}
+        onJugarCarta={handleJugarCarta}
+        descarteCompleto={descarteCompleto}
+        setDescarteCompleto={setDescarteCompleto}
       />
-        <SeleccionarJugador myPlayerID={myPlayerID} players={players} />
-        <SeleccionarJugadorEvento 
-          myPlayerID={myPlayerID} 
-          players={players} 
-          gameId={gameId}
-        />
-        
-        <SeleccionarSecreto myPlayerID={myPlayerID} players={players} />
-        {mostrarModalAshes && (
+      <SeleccionarJugador myPlayerID={myPlayerID} players={players} />
+      <SeleccionarJugadorEvento
+        myPlayerID={myPlayerID}
+        players={players}
+        gameId={gameId}
+      />
+
+      <SeleccionarSecreto myPlayerID={myPlayerID} players={players} />
+      {mostrarModalAshes && (
         <ModalSeleccionCartas
           cartas={cartasParaElegir}
           onCartaSeleccionada={handleCartaElegidaDeCenizas}
           onCerrar={handleCerrarModal}
         />
-        )}
-        <SeleccionarSet myPlayerID={myPlayerID} players={players} setDescarteCompleto={setDescarteCompleto}/>
-        <VentanaDelayEscape
-          isOpen={mostrarNotificacion}
-          mensaje={mensajeNotificacion}
-          onCerrar={() => setMostrarNotificacion(false)}
-        />
-        <VentanaEarlyTrainToPaddington
+      )}
+      <SeleccionarSet
+        myPlayerID={myPlayerID}
+        players={players}
+        setDescarteCompleto={setDescarteCompleto}
+      />
+      <VentanaDelayEscape
+        isOpen={mostrarNotificacion}
+        mensaje={mensajeNotificacion}
+        onCerrar={() => setMostrarNotificacion(false)}
+      />
+      <VentanaEarlyTrainToPaddington
         isOpen={mostrarEarlyTrain}
         mensaje={mensajeEarlyTrain}
         onCerrar={() => setMostrarEarlyTrain(false)}
-        />
+      />
     </div>
-    
   );
 }
 
