@@ -317,7 +317,12 @@ function InterfazPartida({
         setMySecrets={setMySecrets}
         turnos={turnos}
       />
-      <Barajas draft_cards={draftCards} setDraftCards={setDraftCards} />
+      <Barajas
+        draft_cards={draftCards}
+        setDraftCards={setDraftCards}
+        myPlayerID={myPlayerID}
+        gameId={gameId}
+      />
       <PanelJugador
         gameId={gameId}
         myPlayerID={myPlayerID}

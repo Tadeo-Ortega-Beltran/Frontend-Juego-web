@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { on, off } from "../services/Websocket";
-import type { Card } from "./InterfazPartida.tsx";
+import type { Card, Player } from "./InterfazPartida.tsx";
 import "./Barajas.css";
 import SetActual from "../SetActual/SetActual";
 import Api from "../services/Api";
@@ -8,17 +8,26 @@ import Api from "../services/Api";
 function Barajas({
   draft_cards,
   setDraftCards,
+  myPlayerID,
+  gameId,
 }: {
   draft_cards: Card[];
   setDraftCards: React.Dispatch<React.SetStateAction<Card[]>>;
+  myPlayerID: number;
+  gameId: number;
 }) {
   const [ultimaCarta, setUltimaCarta] = useState(1);
 
-  const handleRobarDraft = async (carta_robada: Card) => {
+  const onClickRobarDraft = async (card_id: number) => {
+    const datosDraft = {
+      game_id: gameId,
+      player_id: myPlayerID,
+      card_id: card_id,
+    };
     try {
-      const data = await Api.putData(`robar_draft/`, carta_robada);
-      const new_draft = Array.isArray(data.draft_cards) ? data.draft_cards : [];
-      setDraftCards(new_draft);
+      await Api.putData(`robar_draft/`, datosDraft);
+      //const new_draft = Array.isArray(data.draft_cards) ? data.draft_cards : [];
+      //setDraftCards(new_draft);
     } catch (err) {
       console.log("Error al actualizar y pedir draft card", err);
     }
@@ -35,6 +44,20 @@ function Barajas({
     };
     // Suscribirse al evento
     on("jugador_descarta", handleJugadorDescarta);
+    const handleRobarDraft = (payload: any) => {
+      if (payload.game_id !== gameId) return;
+      // traduzco a Card
+      const newDraftCards: Card[] = payload.draft_cards.map((c: any) => ({
+        card_id: c.card_id,
+        card_type: c.card_type,
+        description: c.description,
+        discarded: false,
+      }));
+
+      // Actualizo
+      setDraftCards(newDraftCards);
+    };
+    on("robar_draft", handleRobarDraft);
     // Cleanup al desmontar
     return () => {
       off("jugador_descarta", handleJugadorDescarta);
@@ -55,7 +78,7 @@ function Barajas({
             className="carta_draft"
             src={`/cartas/${card.description}.png`}
             alt={`Carta ${card.description}`}
-            onClick={() => handleRobarDraft(card)}
+            onClick={() => onClickRobarDraft(card.card_id)}
           />
         ))}
       </div>
