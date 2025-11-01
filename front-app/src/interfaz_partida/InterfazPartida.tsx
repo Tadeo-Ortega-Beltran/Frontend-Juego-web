@@ -224,17 +224,7 @@ function InterfazPartida({
         return;
       }
 
-      const dataCards = await Api.putData(`robar/${gameId}/${myPlayerID}`, {});
-      if (dataCards.player_id === myPlayerID) {
-        setMyCards(
-          dataCards.new_player_hand.map((c: any) => ({
-            card_id: c.card_id,
-            card_type: c.card_type,
-            description: c.description,
-            discarded: c.discarded,
-          })),
-        );
-      }
+      await Api.putData(`robar/${gameId}/${myPlayerID}`, {});
 
       const data = await Api.putData(`pasar_turno/${gameId}`, {});
       setPrimerTurno(data.new_turn_player_id);
