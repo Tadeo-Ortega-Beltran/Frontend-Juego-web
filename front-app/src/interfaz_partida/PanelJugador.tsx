@@ -156,15 +156,16 @@ function PanelJugador({
         )}
         </div>
         <div id="cartas_mano">
-        {myCards.map(card => (
+        {myCards.map((card, idx) => (
             <img
             key={card.card_id}
+            id={idx === myCards.length - 1 ? "carta_mano_ultima" : undefined}
             className={`carta_mano${miTurno ? " carta_mano_mi_turno" : ""} ${
-                        selectedCards.includes(card.card_id) ? " carta_seleccionada" : ""
+                selectedCards.includes(card.card_id) ? " carta_seleccionada" : ""
             }`}
             src={`/cartas/${card.description}.png`}
             alt={`Carta ${card.description}`}
-            onClick={() => toggleCardSelection(card.card_id, card.description)} // seleccionar carta al hacer click
+            onClick={() => toggleCardSelection(card.card_id, card.description)}
             />
         ))}
         </div>
