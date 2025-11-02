@@ -77,6 +77,10 @@
   position: relative;
 }
 
+#carta_mano_ultima:hover {
+  transform-origin: bottom right; /* Hace que la carta crezca hacia la izquierda y arriba */
+}
+
 .carta_seleccionada {
     border: 0.6vh solid #ebde2e;
 }
