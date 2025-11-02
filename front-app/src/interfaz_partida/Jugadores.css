@@ -139,7 +139,7 @@
 /* contenedor de cada carta propia: referencia para el icono */
 #secretos .secreto-propio {
   position: relative;
-  height: 100%;
+  height: 90%;
   width: 25%;
   margin-top: 1vh;
   display: inline-block;
