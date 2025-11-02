@@ -25,7 +25,7 @@ function Barajas({
       card_id: card_id,
     };
     try {
-      await Api.putData(`robar_draft/`, datosDraft);
+      await Api.putData(`robar_draft`, datosDraft);
       //const new_draft = Array.isArray(data.draft_cards) ? data.draft_cards : [];
       //setDraftCards(new_draft);
     } catch (err) {
