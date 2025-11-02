@@ -178,6 +178,7 @@ function Jugadores({
 
     // Handler para REVELAR secreto
     const handleRevelarSecreto = (payload: any) => {
+      console.log("datos: ", payload);
       const datos = payload?.datos ?? payload;
       const targetId = Number(datos?.target_player_id);
       const secretId = Number(datos?.secret_id);

@@ -181,7 +181,7 @@ function InterfazPartida({ setScreen, gameId, player, setGanadores }: { setScree
       }
     };
     on("evento_jugado", handleEventoJugado);
-      
+    
     return () => {
       off("partida_termino", handlePartidaTermino);
       off("elegir_cartas", handleShowAshesOptions);
