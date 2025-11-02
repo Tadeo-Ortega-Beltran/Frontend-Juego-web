@@ -131,9 +131,8 @@
 
 
 .secreto_jugadores  {
-    height: 100%;
+    height: 80%;
     width: 25%;
-    margin-top: 1vh;
     border: 2px solid black;
 }
 
