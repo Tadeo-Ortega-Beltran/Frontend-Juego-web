@@ -185,29 +185,68 @@
     justify-content: center;
     align-items: center;
     width: 90%;
+    max-width: 90%;
     height: 40%;
-    gap: 5%;
+    gap: 0%;
     margin:0%;
     padding: 0%;
     box-sizing: border-box;
 }
 
 .set_detective_card {
-  height: 10vh;
+  width: 2vw;
   display: block;
   object-fit: contain;
-  border: 2px solid black;
+  border: 1px solid rgb(231, 231, 176);
   transform-origin: top left;
   transition: 0.3s;
 }
+.set_detective_overlay {
+  display: none;  
+  position: absolute; 
+  top: 110%; /* arriba de la portada */
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(30, 30, 30, 0.97);
+  padding: 8px 12px;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px #0008;
+  z-index: 20;
+  white-space: nowrap;
+}
 
+.set_detective:hover .set_detective_overlay {
+  display: flex;
+  gap: 6px;
+}
+
+.set_detective_overlay_card {
+  width: 23vh;
+  height: auto;
+  border-radius: 4px;
+  box-shadow: 0 1px 4px #0006;
+  background: #222;
+}
+
+/* Si es el primer jugador (borde izquierdo), alinea a la izquierda */
+.set-detective-left .set_detective_overlay {
+  left: 0;
+  transform: none;
+}
+
+/* Si es el último jugador (borde derecho), alinea a la derecha */
+.set-detective-right .set_detective_overlay {
+  left: auto;
+  right: 0;
+  transform: none;
+}
 /* ahora añadimos un hover efecto para agrandar la carta al pasar el ratón por encima */
-.set_detective_card:hover {
+/*.set_detective_card:hover {
   transform: scale(4);
   z-index: 10;
   position: relative;
   
-}
+}*/
 
 .you-tag {
   font-size: 1em;
