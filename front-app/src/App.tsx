@@ -22,6 +22,9 @@ function App() {
   const [player, setPlayer] = useState<Player | null>(null);
   const [ganadores, setGanadores] = useState<string[]>([]);
 
+  const [asesino, setAsesino] = useState(null);
+  const [complice, setComplice] = useState(null);
+
   useEffect(() => {
     // 1. Conectar al WebSocket
     connectWebSocket();
@@ -35,14 +38,25 @@ function App() {
       }
     };
 
+    const revelarAsesino = (data) => {
+      const asesinoObj = data.asesino;
+      const compliceObj = data.complice;
+      setAsesino(asesinoObj);
+      if(data.complice) {
+        setComplice(compliceObj);
+      }
+      setScreen("asesinoRevelado");
+    }
+
     // 3. Escuchar el evento "ws_id" que manda el back
     on("websocket id", handleWsId);
+    on("revelar_asesino", revelarAsesino);
 
     // 4. Limpieza al desmontar
     return () => {
       off("websocket id", handleWsId);
     };
-  }, []);
+  }, [wsId, asesino, complice]);
 
   useEffect(() => {
     if (wsId) {
@@ -65,7 +79,7 @@ function App() {
       case "victory":
         return <PantallaVictoria ganadores={ganadores}/>;
       case "asesinoRevelado":
-        return <PantallaRevelarAsesino setScreen={setScreen}/>
+        return <PantallaRevelarAsesino asesino={asesino} complice={complice} setScreen={setScreen}/>
     }
   };
 

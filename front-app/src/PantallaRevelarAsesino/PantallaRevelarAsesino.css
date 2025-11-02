@@ -21,7 +21,7 @@
 .contenedorAsesino {
   margin-top: 20px;
   width: 20vw;
-  height: 70vh;
+  height: 72vh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -47,4 +47,17 @@
   width: 13vw;
   height: auto;
   border-radius: 1.5vh;
+}
+
+.volverBtn {
+  margin-top: 1vh;
+  transition: 0.5s;
+}
+
+.volverBtn:active {
+  border: none;
+}
+
+.volverBtn:hover {
+  background-color: #9c2424;
 }
