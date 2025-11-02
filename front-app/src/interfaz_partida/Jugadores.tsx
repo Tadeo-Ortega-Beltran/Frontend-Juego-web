@@ -588,23 +588,45 @@ function Jugadores({
                 )}
 
                 <div className="sets_detective">
-                  {(detectiveSetsByPlayer[player.player_id!] ?? []).map((setInfo) => {
-                    const cover = setInfo.images.find(d => String(d) !== '14');
-                    return (
-                      <div key={`set_${player.player_id}_${setInfo.setId}`} className="set_detective">
-                        {cover ? (
+                {(detectiveSetsByPlayer[player.player_id!] ?? []).map((setInfo) => {
+                  const cover = setInfo.images.find(d => String(d) !== '14');
+                  // i es el índice del slot actual (asegúrate de tenerlo disponible en el map de slots)
+                  const isFirst = i === 0;
+                  const isLast = i === MAX_PLAYERS - 1;
+                  return (
+                    <div
+                      key={`set_${player.player_id}_${setInfo.setId}`}
+                      className={
+                        "set_detective" +
+                        (isFirst ? " set-detective-left" : "") +
+                        (isLast ? " set-detective-right" : "")
+                      }
+                      style={{ position: "relative", display: "inline-block" }}
+                    >
+                      {cover ? (
+                        <img
+                          className="set_detective_card"
+                          src={`/cartas/${cover}.png`}
+                          alt={`Set ${setInfo.setId} - ${cover}`}
+                          onError={e => { e.currentTarget.src = '/cartas/back.png'; }}
+                        />
+                      ) : null}
+                      {/* Overlay de todas las cartas del set */}
+                      <div className="set_detective_overlay">
+                        {setInfo.images.map((desc, idx) => (
                           <img
-                            className="set_detective_card"
-                            src={`/cartas/${cover}.png`}
-                            alt={`Set ${setInfo.setId} - ${cover}`}
-                            onError={(e) => { e.currentTarget.src = '/cartas/back.png'; }}
+                            key={idx}
+                            className="set_detective_overlay_card"
+                            src={`/cartas/${desc}.png`}
+                            alt={`Detective ${desc}`}
+                            onError={e => { e.currentTarget.src = '/cartas/back.png'; }}
                           />
-                        ) : null}
+                        ))}
                       </div>
-                    );
-                  })}
-
-                </div>
+                    </div>
+                  );
+                })}
+              </div>
               </>
             )}
           </div>
