@@ -115,4 +115,80 @@ describe("SeleccionarSet", () => {
 
     expect(mockSetDescarteCompleto).toHaveBeenCalledWith(true);
   });
+
+  // Muestra superposición de espectador cuando otro jugador está eligiendo un set
+  it("muestra el mensaje de espectador cuando otro jugador está eligiendo un set", async () => {
+    render(
+      <SeleccionarSet
+        myPlayerID={1}
+        players={mockPlayers}
+        setDescarteCompleto={mockSetDescarteCompleto}
+      />
+    );
+
+    const handleElegirSet = mockedWebsocket.on.mock.calls[0][1];
+
+    await act(async () => {
+      handleElegirSet({
+        actor_player_id: 2, // Otro jugador
+        sets: [
+          {
+            set_id: 10,
+            owner_player_id: 2,
+            cards: [{ card_id: 100, description: "Carta1" }],
+          },
+        ],
+        game_id: 99,
+        card_id: 123,
+      });
+    });
+
+    expect(await screen.findByText(/Jugador 2 está seleccionando un Set/i)).toBeInTheDocument();
+    expect(screen.getByAltText("Jugador 2")).toBeInTheDocument();
+    expect(screen.getByText(/Se jugo Another Victim/i)).toBeInTheDocument();
+  });
+
+  // Quita superposición de espectador al recibir evento de otro tipo
+  it("quita la superposición de espectador al recibir evento elegir_jugador_set o elegir_secreto_set", async () => {
+    render(
+      <SeleccionarSet
+        myPlayerID={1}
+        players={mockPlayers}
+        setDescarteCompleto={mockSetDescarteCompleto}
+      />
+    );
+
+    const handleElegirSet = mockedWebsocket.on.mock.calls[0][1];
+
+    // Primero Ana está eligiendo
+    await act(async () => {
+      handleElegirSet({
+        actor_player_id: 2,
+        sets: [
+          {
+            set_id: 10,
+            owner_player_id: 2,
+            cards: [{ card_id: 100, description: "Carta1" }],
+          },
+        ],
+        game_id: 99,
+        card_id: 123,
+      });
+    });
+
+    expect(screen.getByText(/Jugador 2 está seleccionando un Set/i)).toBeInTheDocument();
+
+    // Simular evento para quitar
+    const handleQuitar = mockedWebsocket.on.mock.calls.find(
+      ([event]) => event === "elegir_jugador_set"
+    )[1];
+
+    await act(async () => {
+      handleQuitar();
+    });
+
+    // La superposición debería desaparecer
+    expect(screen.queryByText(/Jugador 2 está seleccionando un Set/i)).toBeNull();
+  });
+
 });
