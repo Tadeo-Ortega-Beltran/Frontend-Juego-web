@@ -7,6 +7,7 @@ import FormularioUnirse from './FormularioUnirse/FormularioUnirse'
 import InterfazPartida from './interfaz_partida/InterfazPartida'
 import './App.css'
 import PantallaVictoria from './PantallaVictoria/PantallaVictoria';
+import PantallaRevelarAsesino from './PantallaRevelarAsesino/PantallaRevelarAsesino';
 
 interface Player {
   player_id: number
@@ -21,6 +22,9 @@ function App() {
   const [player, setPlayer] = useState<Player | null>(null);
   const [ganadores, setGanadores] = useState<string[]>([]);
 
+  const [asesino, setAsesino] = useState(null);
+  const [complice, setComplice] = useState(null);
+
   useEffect(() => {
     // 1. Conectar al WebSocket
     connectWebSocket();
@@ -34,14 +38,25 @@ function App() {
       }
     };
 
+    const revelarAsesino = (data) => {
+      const asesinoObj = data.asesino;
+      const compliceObj = data.complice;
+      setAsesino(asesinoObj);
+      if(data.complice) {
+        setComplice(compliceObj);
+      }
+      setScreen("asesinoRevelado");
+    }
+
     // 3. Escuchar el evento "ws_id" que manda el back
     on("websocket id", handleWsId);
+    on("revelar_asesino", revelarAsesino);
 
     // 4. Limpieza al desmontar
     return () => {
       off("websocket id", handleWsId);
     };
-  }, []);
+  }, [wsId, asesino, complice]);
 
   useEffect(() => {
     if (wsId) {
@@ -60,9 +75,11 @@ function App() {
       case "form_unirse_partida":
         return <FormularioUnirse wsId = {wsId} setPlayer={setPlayer} gameId={gameId} setScreen={setScreen}/>
       case "interfaz_partida":
-  return <InterfazPartida setScreen={setScreen} gameId={gameId} player={player} setGanadores={setGanadores}/>;
+        return <InterfazPartida setScreen={setScreen} gameId={gameId} player={player} setGanadores={setGanadores}/>;
       case "victory":
         return <PantallaVictoria ganadores={ganadores}/>;
+      case "asesinoRevelado":
+        return <PantallaRevelarAsesino asesino={asesino} complice={complice} setScreen={setScreen}/>
     }
   };
 
