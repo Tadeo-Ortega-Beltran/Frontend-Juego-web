@@ -71,7 +71,7 @@ function App() {
       case "form_create_game":
         return <FormularioCrearPartida wsId = {wsId} setGameId={setGameId} setPlayer={setPlayer} setScreen={setScreen} />
       case "lobby":
-        return <Lobby player={player} gameId={gameId} setScreen={setScreen} />
+        return <Lobby player={player} gameId={gameId} setScreen={setScreen} wsId={wsId}/>
       case "form_unirse_partida":
         return <FormularioUnirse wsId = {wsId} setPlayer={setPlayer} gameId={gameId} setScreen={setScreen}/>
       case "interfaz_partida":

@@ -5,7 +5,7 @@ import "./Lobby.css";
 
 const avatars = import.meta.glob("../assets/avatar/*.{png,jpg,jpeg,svg}", { eager: true });
 
-function Lobby({player, gameId, setScreen}) {
+function Lobby({player, gameId, setScreen, wsId}) {
     const [players, setPlayers] = useState<any[]>([]);
     const [max, setMax] = useState(6);
     const [min, setMin] = useState(2);
@@ -20,7 +20,7 @@ function Lobby({player, gameId, setScreen}) {
             setMin(data.min_players);
             setHostId(data.host_id);
         } catch (err) {
-            console.log("error al traer datos lobby:", err);
+            console.error("error al traer datos lobby:", err);
         }
     }
 
@@ -29,9 +29,18 @@ function Lobby({player, gameId, setScreen}) {
             Api.putData(`iniciar_partida/${gameId}`, {});
             setScreen("lobby");
         } catch (err) {
-            console.log("error al iniciar:", err);
+            console.error("error al iniciar:", err);
         }
     });
+
+    const abandonarPartida = () => {
+        try {
+            Api.deleteData(`abandonar_partida/${player.player_id}/${wsId}`, {});
+            setScreen("homepage");
+        } catch (err) {
+            console.error("error al abandonar", err);
+        }
+    }
 
     useEffect(() => {
         // setPlayers([player]);
@@ -49,13 +58,21 @@ function Lobby({player, gameId, setScreen}) {
         const handleIniciar = ((data) => {
             // console.log("iniciarrrr");
             setScreen("interfaz_partida");
-        })
+        });
+
+        const handleCancelarPartida = (data) => {
+            // console.log("cancelar", data)
+            alert("Se cancelo la partida vuelves a la lista.")
+            setScreen("homepage");
+        }
 
         on("jugador_entro_lobby", handleJugadorSeUnio);
         on("partida_empieza", handleIniciar);
+        on("partida_cancelada", handleCancelarPartida);
         return () => {
             off("jugador_entro_lobby", handleJugadorSeUnio);
             off("partida_empieza", handleIniciar);
+            off("partida_cancelada", handleCancelarPartida);
         }
     }, []);
 
@@ -82,13 +99,23 @@ function Lobby({player, gameId, setScreen}) {
                 <h2 className="lobby_info"> Jugadores Conectados: {players.length}/{max} </h2>
                 <h2> Minimo de Jugadores: {min} </h2>
                 { player.player_id == hostId ? (
-                    <button className="iniciar_partida_btn" 
-                            onClick={() => iniciarPartida()} 
-                            disabled={players.length < min}> 
-                        Iniciar Partida 
-                    </button>
+                    <div className="btns_lobby">
+                        <button className="iniciar_partida_btn" 
+                                onClick={() => iniciarPartida()} 
+                                disabled={players.length < min}> 
+                            Iniciar Partida 
+                        </button>
+                        <button className="abandonar_partida" onClick={() => abandonarPartida()}>
+                            Cancelar Partida   
+                        </button>
+                    </div>
                   ) : (
-                    <p> Espera a que el host inicie la partida...</p>
+                    <div className="info_lobby">
+                        <p> Espera a que el host inicie la partida...</p>
+                        <button className="abandonar_partida" onClick={() => abandonarPartida()}>
+                            Abandonar Partida   
+                        </button>
+                    </div>
                   )  
                 }
             </div>

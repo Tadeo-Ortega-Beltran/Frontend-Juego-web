@@ -49,4 +49,22 @@ async function putData(endpoint: any, payload: any) {
   return data;
 }
 
-export default { getData, postData, putData };
+async function deleteData(endpoint: any, payload: any) {
+  const response = await fetch(`${API_URL}/${endpoint}`, {
+    method: "DELETE",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: payload ? JSON.stringify(payload) : null,
+  });
+
+  if (!response.ok) {
+    throw new Error("Network response was not ok");
+  }
+
+  // Algunas APIs no devuelven contenido en DELETE:
+  const text = await response.text();
+  return text ? JSON.parse(text) : null;
+}
+
+export default { getData, postData, putData, deleteData };
