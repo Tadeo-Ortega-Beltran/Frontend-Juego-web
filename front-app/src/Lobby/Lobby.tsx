@@ -62,6 +62,7 @@ function Lobby({player, gameId, setScreen, wsId}) {
 
         const handleCancelarPartida = (data) => {
             // console.log("cancelar", data)
+            alert("Se cancelo la partida vuelves a la lista.")
             setScreen("homepage");
         }
 
