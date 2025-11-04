@@ -66,6 +66,27 @@ describe("Api service", () => {
     expect(data).toBeNull();
   });
 
+  it("deleteData hace fetch con DELETE y manda payload", async () => {
+    (global.fetch as any).mockResolvedValueOnce({
+      ok: true,
+      text: async () => "", // Respuesta vacía → debe devolver null
+    });
+
+    const payload = { id: 10 };
+    const data = await Api.deleteData("eliminar", payload);
+
+    expect(global.fetch).toHaveBeenCalledWith(
+      "http://localhost:8000/eliminar",
+      expect.objectContaining({
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      })
+    );
+
+    expect(data).toBeNull();
+  });
+
   it("lanza error si fetch falla", async () => {
     (global.fetch as any).mockResolvedValueOnce({
       ok: false,
@@ -75,4 +96,29 @@ describe("Api service", () => {
       "Network response was not ok"
     );
   });
+
+  it("postData lanza error si fetch falla", async () => {
+    (global.fetch as any).mockResolvedValueOnce({ ok: false });
+
+    await expect(Api.postData("crear", { name: "x" })).rejects.toThrow(
+      "Network response was not ok"
+    );
+  });
+
+  it("putData lanza error si fetch falla", async () => {
+    (global.fetch as any).mockResolvedValueOnce({ ok: false });
+
+    await expect(Api.putData("actualizar", { id: 1 })).rejects.toThrow(
+      "Network response was not ok"
+    );
+  });
+
+  it("deleteData lanza error si fetch falla", async () => {
+    (global.fetch as any).mockResolvedValueOnce({ ok: false });
+
+    await expect(Api.deleteData("eliminar", { id: 10 })).rejects.toThrow(
+      "Network response was not ok"
+    );
+  });
+
 });

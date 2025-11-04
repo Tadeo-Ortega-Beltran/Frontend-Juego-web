@@ -8,6 +8,7 @@ vi.mock("../services/Api", () => ({
   default: {
     getData: vi.fn().mockResolvedValue({}),
     putData: vi.fn().mockRejectedValue({}),
+    deleteData: vi.fn().mockResolvedValue({}),
   },
 }));
 
@@ -20,6 +21,7 @@ describe("Lobby Component", () => {
   const mockSetScreen = vi.fn();
   const game_id = 1;
   const player = { player_id: 1, name: "Pablo", avatar: "../assets/avatar/0.jpg" };
+  const wsId = "wsId";
 
   beforeEach(() => {
   vi.clearAllMocks();
@@ -37,7 +39,7 @@ describe("Lobby Component", () => {
         host_id: 1
     });
 
-    render(< Lobby setScreen={mockSetScreen} player={player} gameId={game_id}/>);
+    render(< Lobby setScreen={mockSetScreen} player={player} gameId={game_id} wsId={wsId}/>);
 
     await waitFor(() => {
         expect(screen.getByText("SALA DE ESPERA")).toBeInTheDocument();
@@ -59,7 +61,7 @@ describe("Lobby Component", () => {
       host_id: 2
     });
 
-    render(<Lobby setScreen={mockSetScreen} player={player} gameId={game_id} />);
+    render(<Lobby setScreen={mockSetScreen} player={player} gameId={game_id} wsId={wsId}/>);
 
     await waitFor(() => {
       expect(screen.getByText("SALA DE ESPERA")).toBeInTheDocument();
@@ -81,7 +83,7 @@ describe("Lobby Component", () => {
       host_id: 1
     });
 
-    render(<Lobby setScreen={mockSetScreen} player={player} gameId={game_id} />);
+    render(<Lobby setScreen={mockSetScreen} player={player} gameId={game_id} wsId={wsId}/>);
 
     await waitFor(() => {
       const btn = screen.getByRole("button", { name: /Iniciar Partida/i });
@@ -101,7 +103,7 @@ describe("Lobby Component", () => {
       host_id: 1
     });
 
-    render(<Lobby setScreen={mockSetScreen} player={player} gameId={game_id} />);
+    render(<Lobby setScreen={mockSetScreen} player={player} gameId={game_id} wsId={wsId}/>);
 
     await waitFor(() => {
       const btn = screen.getByRole("button", { name: /Iniciar Partida/i });
@@ -120,7 +122,7 @@ describe("Lobby Component", () => {
       host_id: 1
     });
 
-    render(<Lobby setScreen={mockSetScreen} player={player} gameId={game_id} />);
+    render(<Lobby setScreen={mockSetScreen} player={player} gameId={game_id} wsId={wsId}/>);
 
     await waitFor(() => {
       expect(screen.getByText("Pablo")).toBeInTheDocument();
@@ -160,7 +162,7 @@ describe("Lobby Component", () => {
       host_id: 1
     });
 
-    render(<Lobby setScreen={mockSetScreen} player={player} gameId={game_id} />);
+    render(<Lobby setScreen={mockSetScreen} player={player} gameId={game_id} wsId={wsId}/>);
 
     const btn = await screen.findByRole("button", { name: /Iniciar Partida/i });
     await act(async () => btn.click());
@@ -178,7 +180,7 @@ describe("Lobby Component", () => {
       host_id: 1
     });
 
-    render(<Lobby setScreen={mockSetScreen} player={player} gameId={game_id} />);
+    render(<Lobby setScreen={mockSetScreen} player={player} gameId={game_id} wsId={wsId}/>);
 
     // Buscar el handler registrado
     const handleIniciar = (on as any).mock.calls.find(
@@ -193,6 +195,58 @@ describe("Lobby Component", () => {
     // Esperar que el estado se haya aplicado
     await waitFor(() => {
       expect(mockSetScreen).toHaveBeenCalledWith("interfaz_partida");
+    });
+  });
+
+  it("llama a la API y vuelve a homepage al presionar Abandonar Partida", async () => {
+    (Api.getData as any).mockResolvedValueOnce({
+      game_id: 1,
+      players: [
+        { player_id: 1, name: "Pablo", avatar: "../assets/avatar/0.jpg" },
+        { player_id: 2, name: "Juan", avatar: "../assets/avatar/0.jpg" }
+      ],
+      max_players: 6,
+      min_players: 2,
+      host_id: 1
+    });
+
+    render(<Lobby setScreen={mockSetScreen} player={player} gameId={game_id} wsId={"123"} />);
+
+    const abandonarBtn = await screen.findByRole("button", { name: /Abandonar Partida/i });
+
+    await act(async () => {
+      abandonarBtn.click();
+    });
+
+    expect(Api.deleteData).toHaveBeenCalledWith(`abandonar_partida/${player.player_id}/123`, {});
+    expect(mockSetScreen).toHaveBeenCalledWith("homepage");
+  });
+
+  it("cambia la pantalla cuando se cancela la partida ('partida_cancelada')", async () => {
+    (Api.getData as any).mockResolvedValueOnce({
+      game_id: 1,
+      players: [
+        { player_id: 1, name: "Pablo", avatar: "../assets/avatar/0.jpg" },
+      ],
+      max_players: 6,
+      min_players: 2,
+      host_id: 1
+    });
+
+    render(<Lobby setScreen={mockSetScreen} player={player} gameId={game_id} wsId={wsId}/>);
+
+    // Encontrar el callback registrado con on("partida_cancelada")
+    const handleCancelar = (on as any).mock.calls.find(
+      (call: any[]) => call[0] === "partida_cancelada"
+    )[1];
+
+    // Simular el evento WebSocket
+    await act(async () => {
+      handleCancelar({});
+    });
+
+    await waitFor(() => {
+      expect(mockSetScreen).toHaveBeenCalledWith("homepage");
     });
   });
 
