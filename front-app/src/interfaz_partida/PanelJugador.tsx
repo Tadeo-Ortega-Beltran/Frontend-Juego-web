@@ -17,6 +17,7 @@ function PanelJugador({
   onJugarCarta,
   descarteCompleto,
   setDescarteCompleto,
+  enDesgracia,
 }: {
   gameId: number;
   myPlayerID: number;
@@ -29,6 +30,7 @@ function PanelJugador({
   onJugarCarta: (carta: Card) => void;
   descarteCompleto: boolean;
   setDescarteCompleto: React.Dispatch<React.SetStateAction<boolean>>;
+  enDesgracia: boolean;
 }) {
   const [selectedCards, setSelectedCards] = useState<number[]>([]);
   const [selectedDescription, setSelectedDescription] = useState<string[]>([]);
@@ -82,7 +84,7 @@ function PanelJugador({
 
   // --- SELECCIONAR CARTA ---
   const toggleCardSelection = (cardID: number, cardDescription: string) => {
-    if (!miTurno || descarteCompleto) return;
+    if (!miTurno || descarteCompleto || enDesgracia) return;
 
     // verificamos si la carta ya está seleccionada
     const isSelected = selectedCards.includes(cardID);
@@ -195,7 +197,7 @@ function PanelJugador({
             id={idx === myCards.length - 1 ? "carta_mano_ultima" : undefined}
             className={`carta_mano${miTurno ? " carta_mano_mi_turno" : ""} ${
               selectedCards.includes(card.card_id) ? " carta_seleccionada" : ""
-            }`}
+            } ${enDesgracia ? " carta-desgracia" : ""}`}
             src={`/cartas/${card.description}.png`}
             alt={`Carta ${card.description}`}
             onClick={() => toggleCardSelection(card.card_id, card.description)}

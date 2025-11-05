@@ -84,3 +84,10 @@
 .carta_seleccionada {
     border: 0.6vh solid #ebde2e;
 }
+
+.carta-desgracia {
+    filter: grayscale(100%);
+    opacity: 0.7;
+    cursor: not-allowed;
+    pointer-events: none;
+}
