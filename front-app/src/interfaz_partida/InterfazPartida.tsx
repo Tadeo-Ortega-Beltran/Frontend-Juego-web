@@ -12,6 +12,7 @@ import SeleccionarSecreto from "../Seleccionar/SeleccionarSecreto";
 import SeleccionarSet from "../Seleccionar/SeleccionarSet";
 import VentanaDelayEscape from "../VentanaDelayEscape/VentanaDelayEscape";
 import VentanaEarlyTrainToPaddington from "../VentanaEarlyTrainToPaddington/VentanaEarlyTrainToPaddington";
+import NSFNotification from "../NotSoFastComponent/NSFNotification";
 
 export interface Secret {
   secret_id: number;
@@ -178,7 +179,6 @@ function InterfazPartida({
     on("partida_termino", handlePartidaTermino);
 
     const handleShowAshesOptions = (payload: any) => {
-      console.log("payload:", payload);
       if(payload.event_name === "look_into_ashes"){
         setActorId(payload.player_id);
         setCardId(payload.event_card_id);
@@ -202,7 +202,6 @@ function InterfazPartida({
     on("elegir_cartas", handleShowAshesOptions);
 
     const handleEventoJugado = (payload: any) => {
-      console.log("datos:", payload);
       const datos = payload?.datos ?? payload;
       if ( payload.event_code === "23") {
         setMensajeNotificacion("Se Jugo Delay The Murderer Scape");
@@ -383,6 +382,7 @@ function InterfazPartida({
         myPlayerID={myPlayerID}
         gameId={gameId}
       />
+      <NSFNotification players={players}/>
     </div>
   );
 }

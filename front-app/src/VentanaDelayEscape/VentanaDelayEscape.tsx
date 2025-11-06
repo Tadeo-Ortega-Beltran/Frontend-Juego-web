@@ -25,6 +25,7 @@ function VentanaDelayEscape({ isOpen, mensaje, onCerrar, myCards, myPlayerID, ga
   
   useEffect(() => {
     setMostrarNSF(false);
+    setIsConfirm(false);
 
     const handleMostrarNSF = (data) => {
       setCardId(data.event_card_id);

@@ -71,6 +71,8 @@ function SeleccionarSecreto({ myPlayerID, players, myCards}) {
             let filtrados = [];
             setSelectSecretEV(false);
             setSetId(data.set_id);
+            setGameId(data.game_id);
+
             if (data.set_name === "Hercule Poirot" || data.set_name === "Miss Marple") {
                 if (myPlayerID === data.actor_player_id) {
                     filtrados = data.secrets.filter((s) => s.player_id !== myPlayerID && !s.revealed);
@@ -146,6 +148,7 @@ function SeleccionarSecreto({ myPlayerID, players, myCards}) {
             let filtrados = [];
             setActorId(data.actor_player_id);
             setEventCardId(data.event_card_id);
+            setGameId(data.game_id);
 
             if (myPlayerID === data.actor_player_id) {
               filtrados = data.secrets.filter((s) => s.revealed);

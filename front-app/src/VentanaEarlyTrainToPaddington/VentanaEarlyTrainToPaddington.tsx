@@ -27,6 +27,7 @@ function VentanaEarlyTrainToPaddington({ isOpen, mensaje, onCerrar, myCards, myP
   
   useEffect(() => {
     setMostrarNSF(false);
+    setIsConfirm(false);
 
     const handleMostrarNSF = (data) => {
       setCardId(data.event_card_id);

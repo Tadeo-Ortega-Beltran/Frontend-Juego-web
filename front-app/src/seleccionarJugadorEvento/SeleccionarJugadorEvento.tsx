@@ -50,6 +50,9 @@ function SeleccionarJugadorEvento({
       setActorId(data.actor_player_id);
       setEventCardId(data.event_card_id);
       if(data.event_name === "Cards off the table") setMessageEvent("Cards off the table");
+      if(data.event_name === "and_then_there_was_one_more_choose_player") {
+        setMessageEvent("And Then There Was One More")
+      }
       if (myPlayerID === data.actor_player_id) {
         if(data.secret_id) {
           setEventSecretId(data.secret_id);
