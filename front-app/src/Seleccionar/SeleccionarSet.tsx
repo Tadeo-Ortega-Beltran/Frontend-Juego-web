@@ -10,6 +10,7 @@ function SeleccionarSet ({myPlayerID, players, setDescarteCompleto, myCards}) {
   const [gameId, setGameId] = useState(0);
   const [cardId, setCardId] = useState(0);
   const [actorPlayer, setActorPlayer] = useState(null);
+  const [actorId, setActorId] = useState(0);
 
   const elegirSetClick = (playerId, setId) => {
     try {
@@ -30,6 +31,7 @@ function SeleccionarSet ({myPlayerID, players, setDescarteCompleto, myCards}) {
 
   useEffect(() => {
     const handleElegirSet = (data) => {
+      setActorId(data.actor_player_id)
       if(myPlayerID === data.actor_player_id){
         setSets(data.sets);
         setGameId(data.game_id);
@@ -43,11 +45,14 @@ function SeleccionarSet ({myPlayerID, players, setDescarteCompleto, myCards}) {
     }
     const handleQuitarEspectador = () => {
       setActorPlayer(null);
+      setElegirSet(false);
     }
 
     on("elegir_set", handleElegirSet);
     on("elegir_jugador_set", handleQuitarEspectador);
     on("elegir_secreto_set", handleQuitarEspectador);
+    on("not_so_fast_jugada", handleQuitarEspectador);
+
     return () => {
       off("elegir_set", handleElegirSet);
       off("elegir_jugador_set", handleQuitarEspectador);
@@ -69,7 +74,8 @@ function SeleccionarSet ({myPlayerID, players, setDescarteCompleto, myCards}) {
                   />
                   <p className="jugadorNombre">{actorPlayer.player_name}</p>
               </div>
-              <NotSoFast myCards={myCards} myPlayerId={myPlayerID} gameId={gameId} effect_type={"detective_set"}/>
+              <NotSoFast myCards={myCards} myPlayerId={myPlayerID} gameId={gameId} effect_type={"event"}
+                         setId={0} actor_player_id={actorId} event_card_id={cardId}/>
             </div>
         </div>
         );

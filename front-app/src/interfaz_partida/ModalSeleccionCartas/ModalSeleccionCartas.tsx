@@ -11,10 +11,15 @@ interface ModalSeleccionCartasProps {
     myCards: Card[];
     mostrarModalAshes: boolean | null;
     setMostrarModalAshes: React.Dispatch<React.SetStateAction<boolean | null>>
+    myPlayerId: number,
+    gameId: number,
+    eventCardId: number,
+    actorId: number
 }
 
 const ModalSeleccionCartas: React.FC<ModalSeleccionCartasProps> = ({ 
-  cartas, onCartaSeleccionada, onCerrar, myCards, mostrarModalAshes, setMostrarModalAshes
+  cartas, onCartaSeleccionada, onCerrar, myCards, mostrarModalAshes, setMostrarModalAshes,
+  myPlayerId, gameId, eventCardId, actorId
  }) => {
 
   useEffect(() => {
@@ -34,7 +39,8 @@ const ModalSeleccionCartas: React.FC<ModalSeleccionCartasProps> = ({
       <div className="overlay">
             <div className="seleccionarCarta_espectador">
                 <h2>Se jugo Look Into The Ahes</h2>
-                <NotSoFast myCards={myCards} />
+                <NotSoFast myCards={myCards} myPlayerId={myPlayerId} gameId={gameId} effect_type={"event"}
+                           actor_player_id={actorId} event_card_id={eventCardId} setId={0} />
             </div>
         </div>
     );

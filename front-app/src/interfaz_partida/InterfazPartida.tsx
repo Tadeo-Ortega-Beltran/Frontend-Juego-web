@@ -70,7 +70,9 @@ function InterfazPartida({
   const [mensajeNotificacion, setMensajeNotificacion] = useState("");
   const [mostrarEarlyTrain, setMostrarEarlyTrain] = useState(false);
   const [mensajeEarlyTrain, setMensajeEarlyTrain] = useState("");
-  const [actorPlayer, setActorPlayer] = useState<Player | null>(null); // solo para look in to the ashes
+
+  const [cardId, setCardId] = useState(0); // solo para look into the ashes
+  const [actorId, setActorId] = useState(0); // solo para look in to the ashes
 
   // ADAPTADOR DE DATOS DEL BACKEND
   const adaptPlayers = (playersRaw: any[]): Player[] =>
@@ -176,7 +178,11 @@ function InterfazPartida({
     on("partida_termino", handlePartidaTermino);
 
     const handleShowAshesOptions = (payload: any) => {
+      console.log("payload:", payload);
       if(payload.event_name === "look_into_ashes"){
+        setActorId(payload.player_id);
+        setCardId(payload.event_card_id);
+
         if (payload.player_id === myPlayerID) {
           const cardOptions = payload.available_cards; //acá hay que ver que campo es el que debo poner
           if (cardOptions && Array.isArray(cardOptions)) {
@@ -198,25 +204,24 @@ function InterfazPartida({
     const handleEventoJugado = (payload: any) => {
       console.log("datos:", payload);
       const datos = payload?.datos ?? payload;
-      const eventName = String(datos?.event_name ?? datos?.eventName);
-      if (eventName === "delay_murderer_escape") {
-        setMensajeNotificacion("Se retrasa el escape del asesino");
+      if ( payload.event_code === "23") {
+        setMensajeNotificacion("Se Jugo Delay The Murderer Scape");
         setMostrarNotificacion(true);
-      } else if (eventName === "early_train_to_paddington") {
+      } else if ( payload.event_code === "24") {
         setMensajeEarlyTrain(
-          "El escape del Asesino está cerca, las primeras 6 cartas del mazo regular han sido descartadas",
+          "Se Jugo Early Train To Paddington",
         );
         setMostrarEarlyTrain(true);
       } else {
         console.warn("evento_jugado desconocido", datos);
       }
     };
-    on("evento_jugado", handleEventoJugado);
+    on("evento_pendiente", handleEventoJugado);
 
     return () => {
       off("partida_termino", handlePartidaTermino);
       off("elegir_cartas", handleShowAshesOptions);
-      off("evento_jugado", handleEventoJugado);
+      off("evento_pendiente", handleEventoJugado);
     };
     // eslint-disable-next-line
   }, [gameId]);
@@ -254,7 +259,7 @@ function InterfazPartida({
 
     try {
       const respuestaJugar = await Api.putData(`jugar_carta`, datosDeLaJugada);
-      console.log("Respuesta de /jugar_carta:", respuestaJugar);
+      // console.log("Respuesta de /jugar_carta:", respuestaJugar);
       // El frontend ya no abre el modal, espera el evento del WebSocket.
     } catch (error) {
       console.error("El servidor rechazó la jugada:", error);
@@ -350,6 +355,10 @@ function InterfazPartida({
         myCards={myCards}
         mostrarModalAshes={mostrarModalAshes}
         setMostrarModalAshes={setMostrarModalAshes}
+        gameId={gameId}
+        myPlayerId={myPlayerID}
+        eventCardId={cardId}
+        actorId={actorId}
       />
 
       <SeleccionarSet

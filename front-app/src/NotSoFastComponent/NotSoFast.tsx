@@ -23,7 +23,7 @@ function NotSoFast({
       actor_player_id: actor_player_id,
       event_card_id: event_card_id, 
       set_id: setId
-    }
+    } 
     try {
       console.log("request:", objRequest);
       const data = Api.putData("jugar_not_so_fast", objRequest);

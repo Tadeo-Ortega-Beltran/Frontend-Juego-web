@@ -13,6 +13,7 @@ function SeleccionarSecreto({ myPlayerID, players, myCards}) {
     const [groupedSecrets, setGroupedSecrets] = useState({});
     const [verSecrets, setVerSecrets] = useState(false);
     const [actorPlayer, setActorPlayer] = useState(null);
+    const [actorId, setActorId] = useState(0);
     const [eventSelect, setEventSelect] = useState(false);
     const [mostrarNSF, setMostrarNSF] = useState(false);
 
@@ -143,6 +144,8 @@ function SeleccionarSecreto({ myPlayerID, players, myCards}) {
 
         const handleElegirSecretoEv = (data) => {
             let filtrados = [];
+            setActorId(data.actor_player_id);
+            setEventCardId(data.event_card_id);
 
             if (myPlayerID === data.actor_player_id) {
               filtrados = data.secrets.filter((s) => s.revealed);
@@ -163,6 +166,8 @@ function SeleccionarSecreto({ myPlayerID, players, myCards}) {
 
         const handleQuitarEspectador = () => {
             setActorPlayer(null);
+            setSelectSecret(false);
+            setEventSelect(false);
             setMostrarNSF(false);
         }
 
@@ -171,6 +176,8 @@ function SeleccionarSecreto({ myPlayerID, players, myCards}) {
         on("ocultar_secreto", handleQuitarEspectador);
         on("robar_secreto", handleQuitarEspectador);
         on("robar_secreto_evento", handleQuitarEspectador);
+        on("elegir_jugador_evento", handleQuitarEspectador);
+        on("not_so_fast_jugada", handleQuitarEspectador)
 
         return () => {
           off("elegir_secreto_set", handleElegirSecreto);
@@ -179,6 +186,7 @@ function SeleccionarSecreto({ myPlayerID, players, myCards}) {
           off("ocultar_secreto", handleQuitarEspectador);
           off("robar_secreto", handleQuitarEspectador);
           off("robar_secreto_evento", handleQuitarEspectador);
+          off("not_so_fast_jugada", handleQuitarEspectador);
         };
     }, [actorPlayer, selectSecret, selectSecretEV, players, eventSelect, setId]);
 
@@ -198,9 +206,15 @@ function SeleccionarSecreto({ myPlayerID, players, myCards}) {
                         />
                         <p className="jugadorNombre">{actorPlayer.player_name}</p>
                     </div>
-                    { (mostrarNSF) ? <NotSoFast myCards={myCards} myPlayerId={myPlayerID} gameId={gameId} 
+                    { (mostrarNSF) ? ( !eventSelect ? (
+                        <NotSoFast myCards={myCards} myPlayerId={myPlayerID} gameId={gameId} 
                                                 effect_type={"detective_set"} setId={setId} actor_player_id={0}
-                                                event_card_id={0} /> : (null) }
+                                                event_card_id={0} />
+                        ) : (
+                        <NotSoFast myCards={myCards} myPlayerId={myPlayerID} gameId={gameId} 
+                                            effect_type={"event"} setId={0} actor_player_id={actorId}
+                                            event_card_id={eventCardId} />
+                        )) : (null) }
                 </div>
             </div>
         );
@@ -213,7 +227,9 @@ function SeleccionarSecreto({ myPlayerID, players, myCards}) {
             <div className="seleccionarSecreto">
                 <p> Seleccionar Secreto </p>
                 <div className="secretos">
-                    { (mostrarNSF) ? <NotSoFast myCards={myCards}/> : (null) }
+                    { (mostrarNSF) ? <NotSoFast myCards={myCards} myPlayerId={myPlayerID} gameId={gameId}
+                                                effect_type={"detective_set"} setId={setId} actor_player_id={0}
+                                                event_card_id={0} /> : (null) }
                     {playerIds.map((pid) => {
                         const { player_name, player_avatar } = getPlayerInfo(pid);
                         return (

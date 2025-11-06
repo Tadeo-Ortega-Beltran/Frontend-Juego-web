@@ -2,25 +2,53 @@ import React from 'react';
 import './VentanaEarlyTrainToPaddington.css'; 
 import { useEffect, useState } from 'react';
 import { on, off } from '../services/Websocket';
+import Api from '../services/Api';
 import NotSoFast from '../NotSoFastComponent/NotSoFast';
 
 function VentanaEarlyTrainToPaddington({ isOpen, mensaje, onCerrar, myCards, myPlayerID, gameId }) {
 
   const [mostrarNSF, setMostrarNSF] = useState(false);
+  const [isConfirm, setIsConfirm] = useState(false);
+  const [cardId, setCardId] = useState(0);
+  const [actorId, setActorId] = useState(0);
 
+  const confirmar = async () => {
+    try {
+      const objRquest = {
+        game_id: gameId,
+        player_id: myPlayerID,
+        event_card_id: cardId
+      };
+      await Api.putData("confirmar_evento", objRquest);
+    } catch (err) {
+      console.error("error al confirmar evento:", err);
+    }
+  }
+  
   useEffect(() => {
     setMostrarNSF(false);
 
     const handleMostrarNSF = (data) => {
-      if(myPlayerID !== data.player_id){
+      setCardId(data.event_card_id);
+      setActorId(data.actor_player_id);
+      if(myPlayerID !== data.actor_player_id){
         setMostrarNSF(true);
+      } else {
+        setMostrarNSF(false);
+        setTimeout(() => {
+          setIsConfirm(true);
+        }, 10000);
       }
     }
 
-    on("evento_jugado", handleMostrarNSF);
+    on("evento_pendiente", handleMostrarNSF);
+    on("evento_confirmado", onCerrar);
+    on("not_so_fast_jugada", onCerrar);
 
     return () => {
-      off("evento_jugado", handleMostrarNSF);
+      off("evento_pendiente", handleMostrarNSF);
+      off("evento_confirmado", onCerrar);
+      off("not_so_fast_jugada", onCerrar);
     }
   },[myPlayerID]);
   
@@ -32,8 +60,9 @@ function VentanaEarlyTrainToPaddington({ isOpen, mensaje, onCerrar, myCards, myP
     <div className="overlay-notificacion">
       <div className="modal-notificacion">
         <p>{mensaje}</p>
-        { mostrarNSF ? (<NotSoFast myCards={myCards} gameId={gameId} myPlayerId={myPlayerID} effect_type={"event"}/>) : (null) }
-        <button onClick={onCerrar}>Cerrar</button>
+        { mostrarNSF ? (<NotSoFast myCards={myCards} myPlayerId={myPlayerID} gameId={gameId} effect_type={"event"}
+                                   setId={0} event_card_id={cardId} actor_player_id={actorId}/>
+                    ) : <button disabled={!isConfirm} onClick={() => confirmar()} className='btn_confirm'> Confirmar Evento </button> }
       </div>
     </div>
   );
