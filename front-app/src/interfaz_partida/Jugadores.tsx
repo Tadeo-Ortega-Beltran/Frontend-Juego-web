@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { connectWebSocket, on, off } from '../services/Websocket';
 import type { Player, Secret } from './InterfazPartida';
+import type { DetectiveSetInfo } from "./InterfazPartida";
 import './Jugadores.css';
 
 const MAX_PLAYERS = 6;
@@ -20,6 +21,8 @@ function Jugadores({
   players = [],
   setPlayers = (() => {}) as React.Dispatch<React.SetStateAction<Player[]>>,
   myPlayerID,
+  detectiveSetsByPlayer,
+  setDetectiveSetsByPlayer,
   asesino = null,
   complice = null,
   primerTurno = null,
@@ -30,6 +33,8 @@ function Jugadores({
   players?: Player[];
   setPlayers?: React.Dispatch<React.SetStateAction<Player[]>>;
   myPlayerID: number;
+  detectiveSetsByPlayer: Record<number, DetectiveSetInfo[]>;
+  setDetectiveSetsByPlayer: React.Dispatch<React.SetStateAction<Record<number, DetectiveSetInfo[]>>>;
   asesino?: number | null ;
   complice?: number | null ;
   primerTurno?: number | null;
@@ -80,11 +85,8 @@ function Jugadores({
     if (turnos?.length) setTurnoActual(Number(turnos[0]));
   }, [turnos]);
 
-  // Tipo para sets de detective
-  type DetectiveSetInfo = { setId: number; images: string[] };
 
-  // Sets de detective por jugador: player_id -> array de { setId, images }
-  const [detectiveSetsByPlayer, setDetectiveSetsByPlayer] = useState<Record<number, DetectiveSetInfo[]>>({});
+  
   const showNotification = (playerName: string, secretDescription: string, type: 'revelar' | 'ocultar') => {
     const id = Date.now();
     
