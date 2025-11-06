@@ -53,3 +53,18 @@
     max-width: 120px; 
     display: block;
 }
+.seleccionarCarta_espectador {
+  background: #681818;
+  border-radius: 15px;
+  padding: 30px 40px;
+  text-align: center;
+  display: flex;
+  width: 25vw;
+  height: 30vh;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 2vh;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  animation: popup-appear 0.3s ease-out forwards;
+}

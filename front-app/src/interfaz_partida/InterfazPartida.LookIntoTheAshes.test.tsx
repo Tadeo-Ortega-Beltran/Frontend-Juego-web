@@ -5,7 +5,9 @@ import InterfazPartida from './InterfazPartida';
 import Api from '../services/Api';
 import { on } from '../services/Websocket';
 
-
+vi.mock("../NotSoFastComponent/NotSoFast", () => ({
+  default: () => <div>Mocked NotSoFast</div>,
+}));
 
 vi.mock('../services/Api');
 vi.mock('../services/Websocket');
@@ -87,7 +89,7 @@ describe('InterfazPartida - Flujo de Look into the Ashes', () => {
     const elegirCartasHandler = onMock.mock.calls.find(call => call[0] === 'elegir_cartas')[1];
     
 
-    elegirCartasHandler({ player_id: 1, available_cards: mockCartasDelBroadcast });
+    elegirCartasHandler({ event_name: "look_into_ashes", player_id: 1, available_cards: mockCartasDelBroadcast });
 
 
     expect(await screen.findByText('Selecciona una carta')).toBeInTheDocument();
@@ -103,7 +105,7 @@ describe('InterfazPartida - Flujo de Look into the Ashes', () => {
     const onMock = on as vi.Mock;
     const elegirCartasHandler = onMock.mock.calls.find(call => call[0] === 'elegir_cartas')[1];
     
-    elegirCartasHandler({ player_id: 1, available_cards: mockCartasDelBroadcast });
+    elegirCartasHandler({event_name: "look_into_ashes", player_id: 1, available_cards: mockCartasDelBroadcast });
 
     const cartaParaElegir = await screen.findByAltText('Carta 3');
     

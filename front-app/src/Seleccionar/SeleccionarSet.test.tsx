@@ -3,6 +3,7 @@ import SeleccionarSet from "./SeleccionarSet";
 import { vi, describe, it, beforeEach, expect } from "vitest";
 import * as Websocket from "../services/Websocket";
 import * as Api from "../services/Api";
+import NotSoFast from "../NotSoFastComponent/NotSoFast";
 
 // --- Mock de los módulos externos ---
 vi.mock("../services/Websocket", () => ({
@@ -16,6 +17,10 @@ vi.mock("../services/Api", () => ({
   },
 }));
 
+vi.mock("../NotSoFastComponent/NotSoFast", () => ({
+  default: () => <div>Mocked NotSoFast</div>,
+}));
+
 describe("SeleccionarSet", () => {
   const mockSetDescarteCompleto = vi.fn();
   const mockPlayers = [
@@ -25,6 +30,7 @@ describe("SeleccionarSet", () => {
 
   const mockedWebsocket = vi.mocked(Websocket, true);
   const mockedApi = (Api.default as { putData: ReturnType<typeof vi.fn> });
+  const mockMyCards = []
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -36,6 +42,7 @@ describe("SeleccionarSet", () => {
         myPlayerID={1}
         players={mockPlayers}
         setDescarteCompleto={mockSetDescarteCompleto}
+        myCards={mockMyCards}
       />
     );
 
@@ -78,6 +85,7 @@ describe("SeleccionarSet", () => {
         myPlayerID={1}
         players={mockPlayers}
         setDescarteCompleto={mockSetDescarteCompleto}
+        myCards={mockMyCards}
       />
     );
 
@@ -110,6 +118,7 @@ describe("SeleccionarSet", () => {
       player_id: 1,
       game_id: 99,
       set_id: 10,
+      event_type: "another_victim",
       card_id: 123,
     });
 
@@ -123,6 +132,7 @@ describe("SeleccionarSet", () => {
         myPlayerID={1}
         players={mockPlayers}
         setDescarteCompleto={mockSetDescarteCompleto}
+        myCards={mockMyCards}
       />
     );
 
@@ -155,6 +165,7 @@ describe("SeleccionarSet", () => {
         myPlayerID={1}
         players={mockPlayers}
         setDescarteCompleto={mockSetDescarteCompleto}
+        myCards={mockMyCards}
       />
     );
 

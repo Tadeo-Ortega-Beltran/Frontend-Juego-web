@@ -2,6 +2,11 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, test, expect, vi } from 'vitest';
 import VentanaDelayEscape from './VentanaDelayEscape';
+
+vi.mock("../NotSoFastComponent/NotSoFast", () => ({
+  default: () => <div>Mocked NotSoFast</div>,
+}));
+
 describe('VentanaDelayEscape', () => {
 
   test('no debería renderizarse si isOpen es false', () => {

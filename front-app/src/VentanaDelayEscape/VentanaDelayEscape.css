@@ -50,6 +50,7 @@
   cursor: pointer;
   font-weight: bold;
   transition: background 0.2s;
+  margin-top: 1vh;
 }
 
 .modal-notificacion button:hover {

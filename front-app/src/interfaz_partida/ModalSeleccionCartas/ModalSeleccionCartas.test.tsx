@@ -13,7 +13,15 @@ const mockCartas: Card[] = [
   { card_id: 105, description: '5' },
 ];
 
+vi.mock("../NotSoFastComponent/NotSoFast", () => ({
+  default: () => <div>Mocked NotSoFast</div>,
+}));
+
 describe('ModalSeleccionCartas', () => {
+
+  const mockMyCards = [];
+  const mockMostrarModalAshes = true;
+  const mockSetMostrarModalAshes = vi.fn()
 
   test('debería renderizar el título y las 5 imágenes de las cartas', () => {
     render(
@@ -21,6 +29,9 @@ describe('ModalSeleccionCartas', () => {
         cartas={mockCartas}
         onCartaSeleccionada={() => {}}
         onCerrar={() => {}}
+        myCards={mockMyCards}
+        mostrarModalAshes= {mockMostrarModalAshes}
+        setMostrarModalAshes={mockSetMostrarModalAshes}
       />
     );
 
@@ -44,6 +55,9 @@ describe('ModalSeleccionCartas', () => {
         cartas={mockCartas}
         onCartaSeleccionada={handleCartaSeleccionadaMock}
         onCerrar={() => {}}
+        myCards={mockMyCards}
+        mostrarModalAshes= {mockMostrarModalAshes}
+        setMostrarModalAshes={mockSetMostrarModalAshes}
       />
     );
 

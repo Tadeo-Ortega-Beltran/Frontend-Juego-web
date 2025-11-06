@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { on, off } from "../services/Websocket";
 import "./SeleccionarSecreto.css";
 import Api from "../services/Api";
+import NotSoFast from "../NotSoFastComponent/NotSoFast";
 
-function SeleccionarSecreto({ myPlayerID, players }) {
+function SeleccionarSecreto({ myPlayerID, players, myCards}) {
     const [selectSecret, setSelectSecret] = useState(false);
     const [selectSecretEV, setSelectSecretEV] = useState(false);
     const [setId, setSetId] = useState(0);
@@ -13,6 +14,7 @@ function SeleccionarSecreto({ myPlayerID, players }) {
     const [verSecrets, setVerSecrets] = useState(false);
     const [actorPlayer, setActorPlayer] = useState(null);
     const [eventSelect, setEventSelect] = useState(false);
+    const [mostrarNSF, setMostrarNSF] = useState(false);
 
     const elegirSecretoSet = async (secretId) => {
         try {
@@ -64,8 +66,10 @@ function SeleccionarSecreto({ myPlayerID, players }) {
 
     useEffect(() => {
         const handleElegirSecreto = (data) => {
+            console.log("data select secret:", data)
             let filtrados = [];
             setSelectSecretEV(false);
+            setSetId(data.set_id);
             if (data.set_name === "Hercule Poirot" || data.set_name === "Miss Marple") {
                 if (myPlayerID === data.actor_player_id) {
                     filtrados = data.secrets.filter((s) => s.player_id !== myPlayerID && !s.revealed);
@@ -74,26 +78,40 @@ function SeleccionarSecreto({ myPlayerID, players }) {
                     setVerSecrets(false);
                     setGroupedSecrets(agruparPorJugador(filtrados));
                     setSelectSecret(true);
+                    setMostrarNSF(false);
                 } else {
                     setActorPlayer(
                         players.find((p) => p.player_id === data.actor_player_id) || null
                     );
                     setEventSelect(false);
+                    setMostrarNSF(true);
                 }
             } 
             else if (data.set_name === "Parker Pyne") {
+                filtrados = data.secrets.filter((s) => s.revealed);
+
+                // Si NO hay secretos revelados → no mostrar nada a nadie
+                if (filtrados.length === 0) {
+                    setActorPlayer(null);
+                    setSelectSecret(false);
+                    setSelectSecretEV(false);
+                    setVerSecrets(false);
+                    setMostrarNSF(false);
+                    return;
+                }
                 if (myPlayerID === data.actor_player_id) {
-                    filtrados = data.secrets.filter((s) => s.revealed);
                     setSetId(data.set_id);
                     setGameId(data.game_id);
                     setVerSecrets(true);
                     setGroupedSecrets(agruparPorJugador(filtrados));
                     setSelectSecret(true);
+                    setMostrarNSF(false);
                 } else {
                     setActorPlayer(
                         players.find((p) => p.player_id === data.actor_player_id) || null
                     );
                     setEventSelect(false);
+                    setMostrarNSF(true);
                 }
             } 
             else {
@@ -106,11 +124,17 @@ function SeleccionarSecreto({ myPlayerID, players }) {
                     setVerSecrets(true);
                     setGroupedSecrets(agruparPorJugador(filtrados));
                     setSelectSecret(true);
+                    setMostrarNSF(true);
                 } else {
                     setActorPlayer(
                         players.find((p) => p.player_id === data.target_player_id) || null
                     );
                     setEventSelect(false);
+                    if(myPlayerID === data.actor_player_id){
+                        setMostrarNSF(false);
+                    } else {
+                        setMostrarNSF(true);
+                    }
                 }
             }
         };
@@ -127,16 +151,19 @@ function SeleccionarSecreto({ myPlayerID, players }) {
               setGameId(data.game_id);
               setSelectSecretEV(true);
               setGroupedSecrets(agruparPorJugador(filtrados));
+              setMostrarNSF(false);
             } else {
                 setActorPlayer(
                     players.find((p) => p.player_id === data.actor_player_id) || null
                 )
                 setEventSelect(true);
+                setMostrarNSF(true);
             }
         };
 
         const handleQuitarEspectador = () => {
             setActorPlayer(null);
+            setMostrarNSF(false);
         }
 
         on("elegir_secreto_evento", handleElegirSecretoEv);
@@ -153,13 +180,15 @@ function SeleccionarSecreto({ myPlayerID, players }) {
           off("robar_secreto", handleQuitarEspectador);
           off("robar_secreto_evento", handleQuitarEspectador);
         };
-    }, [actorPlayer, selectSecret, selectSecretEV, players, eventSelect]);
+    }, [actorPlayer, selectSecret, selectSecretEV, players, eventSelect, setId]);
+
+    const playerIds = Object.keys(groupedSecrets);
 
     if (actorPlayer !== null) {
         return (
             <div className="overlay">
                 <div className="seleccionarSecreto_espectador">
-                    {eventSelect ? (<h2>Se jugo la carta And Then There Was One More</h2>) : (null)}
+                    { eventSelect ? (<h2>Se jugo la carta And Then There Was One More</h2>) : (null) }
                     <h2>{actorPlayer.player_name} está seleccionando un secreto...</h2>
                     <div className="jugadorCard">
                         <img
@@ -169,6 +198,9 @@ function SeleccionarSecreto({ myPlayerID, players }) {
                         />
                         <p className="jugadorNombre">{actorPlayer.player_name}</p>
                     </div>
+                    { (mostrarNSF) ? <NotSoFast myCards={myCards} myPlayerId={myPlayerID} gameId={gameId} 
+                                                effect_type={"detective_set"} setId={setId} actor_player_id={0}
+                                                event_card_id={0} /> : (null) }
                 </div>
             </div>
         );
@@ -176,64 +208,48 @@ function SeleccionarSecreto({ myPlayerID, players }) {
 
     if (!selectSecret && !selectSecretEV && actorPlayer === null) return null;
 
-    const playerIds = Object.keys(groupedSecrets);
-
     return (
         <div className="overlay">
             <div className="seleccionarSecreto">
                 <p> Seleccionar Secreto </p>
-                {playerIds.length === 0 ? (
-                    <div className="noSecrets">
-                        <p>No hay secretos Revelados</p>
-                        <button
-                            className="btnCerrar"
-                            onClick={() => {
-                                setSelectSecret(false);
-                                setVerSecrets(false);
-                            }}
-                        >
-                            Volver
-                        </button>
-                    </div>
-                ) : (
-                    <div className="secretos">
-                        {playerIds.map((pid) => {
-                            const { player_name, player_avatar } = getPlayerInfo(pid);
-                            return (
-                                <div key={pid} className="grupoJugador">
-                                    <div className="jugadorHeader">
-                                        <img src={`${player_avatar}`} alt={player_name} 
-                                             className="avatarJugador" />
-                                        <h3>{player_name}</h3>
-                                    </div>
-                                    <div className="cartasJugador">
-                                        {groupedSecrets[pid].map((secret) => (
-                                            <div key={secret.secret_id} className="secretCard">
-                                                <img
-                                                    src={
-                                                        verSecrets
-                                                            ? `/cartas/${secret.description}.png`
-                                                            : "/cartas/5.png"
-                                                    }
-                                                    className="secretDesc"
-                                                />
-                                                <button
-                                                    className="btnElegir"
-                                                    onClick= {() => !selectSecretEV?
-                                                        elegirSecretoSet(secret.secret_id)
-                                                        :elegirSecretoEvento(secret.secret_id)
-                                                    }
-                                                >
-                                                    Elegir
-                                                </button>
-                                            </div>
-                                        ))}
-                                    </div>
+                <div className="secretos">
+                    { (mostrarNSF) ? <NotSoFast myCards={myCards}/> : (null) }
+                    {playerIds.map((pid) => {
+                        const { player_name, player_avatar } = getPlayerInfo(pid);
+                        return (
+                            <div key={pid} className="grupoJugador">
+                                <div className="jugadorHeader">
+                                    <img src={`${player_avatar}`} alt={player_name} 
+                                            className="avatarJugador" />
+                                    <h3>{player_name}</h3>
                                 </div>
-                            );
-                        })}
-                    </div>
-                )}
+                                <div className="cartasJugador">
+                                    {groupedSecrets[pid].map((secret) => (
+                                        <div key={secret.secret_id} className="secretCard">
+                                            <img
+                                                src={
+                                                    verSecrets
+                                                        ? `/cartas/${secret.description}.png`
+                                                        : "/cartas/5.png"
+                                                }
+                                                className="secretDesc"
+                                            />
+                                            <button
+                                                className="btnElegir"
+                                                onClick= {() => !selectSecretEV?
+                                                    elegirSecretoSet(secret.secret_id)
+                                                    :elegirSecretoEvento(secret.secret_id)
+                                                }
+                                            >
+                                                Elegir
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
             </div>
         </div>
     );
