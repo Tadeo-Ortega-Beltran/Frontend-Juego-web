@@ -35,7 +35,7 @@ function SeleccionarSetAñadirDet ({myPlayerID, players, setDescarteCompleto}) {
         setSets(payload.sets);
         setGameId(payload.game_id);
         setCardId(payload.card_id);
-        setEventType(payload.event_type || "");
+        setEventType(payload.event_type);
         setElegirSet(true);
       } else {
         setActorPlayer(

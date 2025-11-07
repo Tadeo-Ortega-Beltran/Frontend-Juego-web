@@ -8,6 +8,7 @@ function SeleccionarSet ({myPlayerID, players, setDescarteCompleto}) {
   const [sets, setSets] = useState([]);
   const [gameId, setGameId] = useState(0);
   const [cardId, setCardId] = useState(0);
+  const [eventType, setEventType] = useState("");
   const [actorPlayer, setActorPlayer] = useState(null);
 
   const elegirSetClick = (playerId, setId) => {
@@ -16,8 +17,10 @@ function SeleccionarSet ({myPlayerID, players, setDescarteCompleto}) {
         player_id: myPlayerID,
         game_id: gameId,
         set_id: setId,
+        event_type: eventType,
         card_id: cardId
       }
+      console.log("Request a endpoint:", request); // <-- LOG para debug
       const data = Api.putData("elegir_set_evento", request);
       setDescarteCompleto(true);
       setElegirSet(false);
@@ -28,10 +31,12 @@ function SeleccionarSet ({myPlayerID, players, setDescarteCompleto}) {
 
   useEffect(() => {
     const handleElegirSet = (data) => {
+      console.log("WS elegir_set payload:", data); // <-- LOG para debug
       if(myPlayerID === data.actor_player_id){
         setSets(data.sets);
         setGameId(data.game_id);
         setCardId(data.card_id);
+        setEventType(data.event_type);
         setElegirSet(true);
       } else {
         setActorPlayer(
