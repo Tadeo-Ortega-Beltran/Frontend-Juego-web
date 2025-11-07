@@ -49,6 +49,7 @@ describe("SeleccionarSet", () => {
         sets: [],
         game_id: 99,
         card_id: 123,
+        event_type: "add_card_to_set",
       });
     });
 
@@ -90,6 +91,7 @@ describe("SeleccionarSet", () => {
         sets,
         game_id: 99,
         card_id: 123,
+        event_type: "add_card_to_set",
       });
     });
 
@@ -110,6 +112,7 @@ describe("SeleccionarSet", () => {
       player_id: 1,
       game_id: 99,
       set_id: 10,
+      event_type: "add_card_to_set",
       card_id: 123,
     });
 
@@ -140,12 +143,13 @@ describe("SeleccionarSet", () => {
         ],
         game_id: 99,
         card_id: 123,
+        event_type: "add_card_to_set",
       });
     });
 
-    expect(await screen.findByText(/Jugador 2 está seleccionando un Set/i)).toBeInTheDocument();
-    expect(screen.getByAltText("Jugador 2")).toBeInTheDocument();
-    expect(screen.getByText(/Se jugo Another Victim/i)).toBeInTheDocument();
+  expect(await screen.findByText(/Jugador 2 está seleccionando un Set/i)).toBeInTheDocument();
+  expect(screen.getByAltText("Jugador 2")).toBeInTheDocument();
+  expect(screen.getByText(/Se está añadiendo un detective a un Set Existente/i)).toBeInTheDocument();
   });
 
   // Quita superposición de espectador al recibir evento de otro tipo
@@ -173,6 +177,7 @@ describe("SeleccionarSet", () => {
         ],
         game_id: 99,
         card_id: 123,
+        event_type: "add_card_to_set",
       });
     });
 

@@ -60,7 +60,16 @@ const mockPlayers: Player[] = [
 
 function Wrapper(props: any) {
   const [players, setPlayers] = useState(mockPlayers);
-  return <Jugadores {...props} players={players} setPlayers={setPlayers} />;
+  const [detectiveSetsByPlayer, setDetectiveSetsByPlayer] = useState({});
+  return (
+    <Jugadores
+      {...props}
+      players={players}
+      setPlayers={setPlayers}
+      detectiveSetsByPlayer={detectiveSetsByPlayer}
+      setDetectiveSetsByPlayer={setDetectiveSetsByPlayer}
+    />
+  );
 }
 
 describe("Jugadores", () => {
@@ -81,6 +90,8 @@ describe("Jugadores", () => {
         complice={2}
         primerTurno={1}
         mySecrets={[]}
+        detectiveSetsByPlayer={{}}
+        setDetectiveSetsByPlayer={vi.fn()}
       />
     );
 
@@ -106,6 +117,8 @@ describe("Jugadores", () => {
         complice={2}
         primerTurno={1}
         mySecrets={[]}
+        detectiveSetsByPlayer={{}}
+        setDetectiveSetsByPlayer={vi.fn()}
       />
     );
 
@@ -136,6 +149,8 @@ describe("Jugadores", () => {
         complice={2}
         primerTurno={1}
         mySecrets={[]}
+        detectiveSetsByPlayer={{}}
+        setDetectiveSetsByPlayer={vi.fn()}
       />
     );
 
@@ -156,6 +171,8 @@ describe("Jugadores", () => {
         complice={2}
         primerTurno={1}
         mySecrets={[]}
+        detectiveSetsByPlayer={{}}
+        setDetectiveSetsByPlayer={vi.fn()}
       />
     );
 
@@ -201,6 +218,8 @@ describe("Jugadores", () => {
         complice={3}
         primerTurno={2}
         mySecrets={[]}
+        detectiveSetsByPlayer={{}}
+        setDetectiveSetsByPlayer={vi.fn()}
       />
     );
 
@@ -295,7 +314,16 @@ describe("Jugadores", () => {
 
     function WrapperRevelado(props: any) {
       const [players, setPlayers] = useState(playersConRevelado);
-      return <Jugadores {...props} players={players} setPlayers={setPlayers} />;
+      const [detectiveSetsByPlayer, setDetectiveSetsByPlayer] = useState({});
+      return (
+        <Jugadores
+          {...props}
+          players={players}
+          setPlayers={setPlayers}
+          detectiveSetsByPlayer={detectiveSetsByPlayer}
+          setDetectiveSetsByPlayer={setDetectiveSetsByPlayer}
+        />
+      );
     }
 
     render(
@@ -386,7 +414,16 @@ describe("Jugadores", () => {
 
     function WrapperRevelado(props: any) {
       const [players, setPlayers] = useState(playersConRevelado);
-      return <Jugadores {...props} players={players} setPlayers={setPlayers} />;
+      const [detectiveSetsByPlayer, setDetectiveSetsByPlayer] = useState({});
+      return (
+        <Jugadores
+          {...props}
+          players={players}
+          setPlayers={setPlayers}
+          detectiveSetsByPlayer={detectiveSetsByPlayer}
+          setDetectiveSetsByPlayer={setDetectiveSetsByPlayer}
+        />
+      );
     }
 
     render(
@@ -526,6 +563,8 @@ describe("Jugadores", () => {
         primerTurno={1}
         mySecrets={[]}
         turnos={[2, 1]}
+        detectiveSetsByPlayer={{}}
+        setDetectiveSetsByPlayer={vi.fn()}
       />
     );
     // Slot 0 debe ser Bob (id 2) y Slot 1 Alice (id 1)
@@ -545,6 +584,8 @@ describe("Jugadores", () => {
         complice={2}
         primerTurno={1}
         mySecrets={[]}
+        detectiveSetsByPlayer={{}}
+        setDetectiveSetsByPlayer={vi.fn()}
       />
     );
     const mySlot = screen.getByTestId("player-slot-0");
@@ -566,6 +607,8 @@ describe("Jugadores", () => {
         complice={2}
         primerTurno={1}
         mySecrets={mySecrets as any}
+        detectiveSetsByPlayer={{}}
+        setDetectiveSetsByPlayer={vi.fn()}
       />
     );
     const ownCards = screen.getAllByRole("img", { name: /Secreto/ });
@@ -673,6 +716,8 @@ describe("Jugadores", () => {
         complice={2}
         primerTurno={1}
         mySecrets={[]}
+        detectiveSetsByPlayer={{}}
+        setDetectiveSetsByPlayer={vi.fn()}
       />
     );
 
@@ -692,6 +737,8 @@ describe("Jugadores", () => {
         complice={2}
         primerTurno={1}
         mySecrets={[]}
+        detectiveSetsByPlayer={{}}
+        setDetectiveSetsByPlayer={vi.fn()}
       />
     );
     expect(WS.connectWebSocket).toHaveBeenCalledTimes(1);
@@ -707,6 +754,8 @@ describe("Jugadores", () => {
         complice={2}
         primerTurno={2}
         mySecrets={[]}
+        detectiveSetsByPlayer={{}}
+        setDetectiveSetsByPlayer={vi.fn()}
       />
     );
     // Inicialmente resalta al id 2 (Bob)
@@ -723,6 +772,8 @@ describe("Jugadores", () => {
         primerTurno={2}
         mySecrets={[]}
         turnos={[1, 2]}
+        detectiveSetsByPlayer={{}}
+        setDetectiveSetsByPlayer={vi.fn()}
       />
     );
 
@@ -756,10 +807,11 @@ describe("Jugadores", () => {
 
     function W(props: any) {
       const [players, setPlayers] = useState(initialPlayers);
-  const [mySecrets, setMySecrets] = useState<any>([
+      const [mySecrets, setMySecrets] = useState<any>([
         { secret_id: 101, description: "2", revelado: false },
         { secret_id: 102, description: "3", revelado: true },
       ] as any);
+      const [detectiveSetsByPlayer, setDetectiveSetsByPlayer] = useState({});
       return (
         <Jugadores
           {...props}
@@ -771,6 +823,8 @@ describe("Jugadores", () => {
           primerTurno={1}
           mySecrets={mySecrets as any}
           setMySecrets={setMySecrets as any}
+          detectiveSetsByPlayer={detectiveSetsByPlayer}
+          setDetectiveSetsByPlayer={setDetectiveSetsByPlayer}
         />
       );
     }
@@ -833,7 +887,8 @@ describe("Jugadores", () => {
 
     function W(props: any) {
       const [players, setPlayers] = useState(initialPlayers);
-  const [mySecrets, setMySecrets] = useState<any>([] as any);
+      const [mySecrets, setMySecrets] = useState<any>([] as any);
+      const [detectiveSetsByPlayer, setDetectiveSetsByPlayer] = useState({});
       return (
         <Jugadores
           {...props}
@@ -845,6 +900,8 @@ describe("Jugadores", () => {
           primerTurno={1}
           mySecrets={mySecrets as any}
           setMySecrets={setMySecrets as any}
+          detectiveSetsByPlayer={detectiveSetsByPlayer}
+          setDetectiveSetsByPlayer={setDetectiveSetsByPlayer}
         />
       );
     }
@@ -910,6 +967,8 @@ describe("Jugadores", () => {
         complice={2}
         primerTurno={1}
         mySecrets={[]}
+        detectiveSetsByPlayer={{}}
+        setDetectiveSetsByPlayer={vi.fn()}
       />
     );
 
@@ -985,11 +1044,22 @@ describe("Jugadores", () => {
     ];
     function W(props: any) {
       const [players, setPlayers] = useState(mockPlayers);
-  const [mine, setMine] = useState<any>(mySecrets as any);
+      const [mine, setMine] = useState<any>(mySecrets as any);
+      const [detectiveSetsByPlayer, setDetectiveSetsByPlayer] = useState({});
       return (
-        <Jugadores {...props} players={players} setPlayers={setPlayers}
-          myPlayerID={1} asesino={99} complice={2} primerTurno={1}
-          mySecrets={mine as any} setMySecrets={setMine as any} />
+        <Jugadores
+          {...props}
+          players={players}
+          setPlayers={setPlayers}
+          myPlayerID={1}
+          asesino={99}
+          complice={2}
+          primerTurno={1}
+          mySecrets={mine as any}
+          setMySecrets={setMine as any}
+          detectiveSetsByPlayer={detectiveSetsByPlayer}
+          setDetectiveSetsByPlayer={setDetectiveSetsByPlayer}
+        />
       );
     }
 
