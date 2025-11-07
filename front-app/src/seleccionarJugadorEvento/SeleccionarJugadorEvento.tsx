@@ -24,6 +24,7 @@ function SeleccionarJugadorEvento({
   const [actorPlayer, setActorPlayer] = useState(null);
   const [actorId, setActorId] = useState(0);
   const [messageEvent, setMessageEvent] = useState("");
+  const [mostrarNSF, setMostrarNSF] = useState(false);
 
   const elegirJugadorEvento = async (target_playerId) => {
     try {
@@ -39,6 +40,7 @@ function SeleccionarJugadorEvento({
       setEventSecretId(null);
       setEventCardId(null);
       setOwnIncluded(false);
+      setMostrarNSF(false);
     } catch (err) {
       console.log("error al seleccionar jugador (evento):", err);
     }
@@ -49,9 +51,13 @@ function SeleccionarJugadorEvento({
       console.log("data", data);
       setActorId(data.actor_player_id);
       setEventCardId(data.event_card_id);
-      if(data.event_name === "Cards off the table") setMessageEvent("Cards off the table");
+      if(data.event_name === "Cards off the table") {
+        setMessageEvent("Cards off the table");
+        setMostrarNSF(false);
+      }
       if(data.event_name === "and_then_there_was_one_more_choose_player") {
-        setMessageEvent("And Then There Was One More")
+        setMessageEvent("And Then There Was One More");
+        setMostrarNSF(true);
       }
       if (myPlayerID === data.actor_player_id) {
         if(data.secret_id) {
@@ -101,8 +107,8 @@ function SeleccionarJugadorEvento({
                 />
                 <p className="jugadorNombre">{actorPlayer.player_name}</p>
               </div>
-              <NotSoFast myCards={myCards} myPlayerId={myPlayerID} gameId={gameId} effect_type={"event"} 
-                         event_card_id={eventCardId} actor_player_id={actorId} setId={0} />
+              { mostrarNSF ? <NotSoFast myCards={myCards} myPlayerId={myPlayerID} gameId={gameId} effect_type={"event"} 
+                         event_card_id={eventCardId} actor_player_id={actorId} setId={0} /> : (null) }
             </div>
           </div>
         );
