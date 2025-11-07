@@ -1,3 +1,21 @@
+// Handler para el evento WS 'set_actualizado'
+function handleSetActualizado(data, setDetectiveSetsByPlayer) {
+  const payload = data.datos ?? data;
+  console.log("WS set_actualizado payload:", payload); // <-- LOG para debug
+  const { owner_player_id, set_id, set_cards } = payload;
+  setDetectiveSetsByPlayer(prev => {
+    const sets = prev[owner_player_id] ?? [];
+    const exists = sets.some(set => set.setId === set_id);
+  const updatedSet = { setId: set_id, images: set_cards.map(card => String(card.description)) };
+    const updatedSets = exists
+      ? sets.map(set => (set.setId === set_id ? updatedSet : set))
+      : [...sets, updatedSet];
+    return {
+      ...prev,
+      [owner_player_id]: updatedSets,
+    };
+  });
+}
 import { useState, useEffect, useMemo } from 'react';
 import { connectWebSocket, on, off } from '../services/Websocket';
 import type { Player, Secret } from './InterfazPartida';
@@ -77,6 +95,10 @@ function Jugadores({
   const [turnoActual, setTurnoActual] = useState<number | null>(primerTurno);
   const [notification, setNotification] = useState<Notification | null>(null);
   useEffect(() => {
+    const handleSetActualizadoWS = (data) => {
+      handleSetActualizado(data, setDetectiveSetsByPlayer);
+    };
+    on("set_actualizado", handleSetActualizadoWS);
     setTurnoActual(primerTurno);
   }, [primerTurno]);
 
@@ -479,18 +501,22 @@ function Jugadores({
     on("robar_secreto_evento", handleRobarSecretoEV);
     on("robar_secreto", handleRobarSecreto);
     on("set_robado", handleSetRobado);
-
-    return () => {
-      off('cambio_de_turno', handleCambioDeTurno);
-      off('set_creado', handleSetCreado);
-      off('revelar_secreto', handleRevelarSecreto);
-      off('ocultar_secreto', handleOcultarSecreto);
-      off("robar_secreto_evento", handleRobarSecretoEV);
-      off("robar_secreto", handleRobarSecreto);
-      off("set_robado", handleSetRobado);
-
+    const handleSetActualizadoWS = (data) => {
+      handleSetActualizado(data, setDetectiveSetsByPlayer);
     };
-  }, [setPlayers]);
+    on("set_actualizado", handleSetActualizadoWS);
+
+  return () => {
+    off("set_actualizado", handleSetActualizadoWS);
+    off('cambio_de_turno', handleCambioDeTurno);
+    off('set_creado', handleSetCreado);
+    off('revelar_secreto', handleRevelarSecreto);
+    off('ocultar_secreto', handleOcultarSecreto);
+    off("robar_secreto_evento", handleRobarSecretoEV);
+    off("robar_secreto", handleRobarSecreto);
+    off("set_robado", handleSetRobado);
+  };
+}, [setPlayers, setDetectiveSetsByPlayer]);
 
   return (
     <>
@@ -592,8 +618,7 @@ function Jugadores({
 
                 <div className="sets_detective">
                 {(detectiveSetsByPlayer[player.player_id!] ?? []).map((setInfo) => {
-                  const cover = setInfo.images.find(d => String(d) !== '14');
-                  // i es el índice del slot actual (asegúrate de tenerlo disponible en el map de slots)
+                  const cover = setInfo.images.find(d => String(d) !== '14' && String(d) !== '15');                  // i es el índice del slot actual (asegúrate de tenerlo disponible en el map de slots)
                   const isFirst = i === 0;
                   const isLast = i === MAX_PLAYERS - 1;
                   return (
