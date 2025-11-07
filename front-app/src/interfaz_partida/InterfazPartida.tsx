@@ -234,7 +234,7 @@ function InterfazPartida({
         setMiTurno(false);
         return;
       }
-
+      console.log("robar:", gameId, myPlayerID);
       await Api.putData(`robar/${gameId}/${myPlayerID}`, {});
 
       const data = await Api.putData(`pasar_turno/${gameId}`, {});
@@ -257,6 +257,7 @@ function InterfazPartida({
     }
 
     try {
+      console.log("datos de la jugada:", datosDeLaJugada);
       const respuestaJugar = await Api.putData(`jugar_carta`, datosDeLaJugada);
       // console.log("Respuesta de /jugar_carta:", respuestaJugar);
       // El frontend ya no abre el modal, espera el evento del WebSocket.

@@ -21,6 +21,7 @@ function SeleccionarSet ({myPlayerID, players, setDescarteCompleto, myCards}) {
         event_type: "another_victim",
         card_id: cardId
       }
+      console.log("elegir_set:", request);
       const data = Api.putData("elegir_set_evento", request);
       setDescarteCompleto(true);
       setElegirSet(false);
@@ -31,19 +32,22 @@ function SeleccionarSet ({myPlayerID, players, setDescarteCompleto, myCards}) {
 
   useEffect(() => {
     const handleElegirSet = (data) => {
-      setActorId(data.actor_player_id)
+      setActorId(data.actor_player_id);
+      setCardId(data.card_id);
+      setGameId(data.game_id);
       if(myPlayerID === data.actor_player_id){
         setSets(data.sets);
         setGameId(data.game_id);
         setCardId(data.card_id);
         setElegirSet(true);
       } else {
+        console.log("espectador:", data);
         setActorPlayer(
             players.find((p) => p.player_id === data.actor_player_id) || null
         );
       }
     }
-    const handleQuitarEspectador = () => {
+    const handleQuitarEspectador = (data) => {
       setActorPlayer(null);
       setElegirSet(false);
     }
@@ -58,7 +62,9 @@ function SeleccionarSet ({myPlayerID, players, setDescarteCompleto, myCards}) {
       off("elegir_jugador_set", handleQuitarEspectador);
       off("elegir_secreto_set", handleQuitarEspectador);
     }
-  })
+  }, [players, myPlayerID]);
+
+  if(!elegirSet && actorPlayer === null) return null;
 
   if (actorPlayer !== null) {
         return (
@@ -80,8 +86,6 @@ function SeleccionarSet ({myPlayerID, players, setDescarteCompleto, myCards}) {
         </div>
         );
   } 
-
-  if(!elegirSet && actorPlayer === null) return;
 
   return (
     <div className="overlay">

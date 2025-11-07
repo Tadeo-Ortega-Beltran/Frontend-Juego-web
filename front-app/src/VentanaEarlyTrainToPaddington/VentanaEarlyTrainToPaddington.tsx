@@ -20,25 +20,29 @@ function VentanaEarlyTrainToPaddington({ isOpen, mensaje, onCerrar, myCards, myP
         event_card_id: cardId
       };
       await Api.putData("confirmar_evento", objRquest);
+      setIsConfirm(false);
+      setMostrarNSF(false);
     } catch (err) {
       console.error("error al confirmar evento:", err);
     }
   }
   
   useEffect(() => {
-    setMostrarNSF(false);
     setIsConfirm(false);
 
     const handleMostrarNSF = (data) => {
+      setIsConfirm(false);
       setCardId(data.event_card_id);
       setActorId(data.actor_player_id);
       if(myPlayerID !== data.actor_player_id){
         setMostrarNSF(true);
+        setIsConfirm(false);
       } else {
         setMostrarNSF(false);
-        setTimeout(() => {
+        const timeout = setTimeout(() => {
           setIsConfirm(true);
         }, 10000);
+        return () => clearTimeout(timeout);
       }
     }
 
@@ -51,7 +55,7 @@ function VentanaEarlyTrainToPaddington({ isOpen, mensaje, onCerrar, myCards, myP
       off("evento_confirmado", onCerrar);
       off("not_so_fast_jugada", onCerrar);
     }
-  },[myPlayerID]);
+  },[myPlayerID, onCerrar]);
   
   if (!isOpen) {
     return null;

@@ -67,7 +67,6 @@ function SeleccionarSecreto({ myPlayerID, players, myCards}) {
 
     useEffect(() => {
         const handleElegirSecreto = (data) => {
-            console.log("data select secret:", data)
             let filtrados = [];
             setSelectSecretEV(false);
             setSetId(data.set_id);
@@ -170,6 +169,7 @@ function SeleccionarSecreto({ myPlayerID, players, myCards}) {
         const handleQuitarEspectador = () => {
             setActorPlayer(null);
             setSelectSecret(false);
+            setSelectSecretEV(false);
             setEventSelect(false);
             setMostrarNSF(false);
         }
@@ -191,9 +191,11 @@ function SeleccionarSecreto({ myPlayerID, players, myCards}) {
           off("robar_secreto_evento", handleQuitarEspectador);
           off("not_so_fast_jugada", handleQuitarEspectador);
         };
-    }, [actorPlayer, selectSecret, selectSecretEV, players, eventSelect, setId]);
+    }, [myPlayerID, players]);
 
     const playerIds = Object.keys(groupedSecrets);
+
+    if (!selectSecret && !selectSecretEV && actorPlayer === null) return null;
 
     if (actorPlayer !== null) {
         return (
@@ -222,8 +224,6 @@ function SeleccionarSecreto({ myPlayerID, players, myCards}) {
             </div>
         );
     }   
-
-    if (!selectSecret && !selectSecretEV && actorPlayer === null) return null;
 
     return (
         <div className="overlay">
