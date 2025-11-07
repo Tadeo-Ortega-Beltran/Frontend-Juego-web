@@ -3,6 +3,7 @@ import { on, off } from "../services/Websocket";
 import "./SeleccionarSetAñadirDet.css";
 import Api from "../services/Api";
 
+
 function SeleccionarSetAñadirDet ({myPlayerID, players, setDescarteCompleto}) {
   const [elegirSet, setElegirSet] = useState(false);
   const [sets, setSets] = useState([]);
@@ -20,7 +21,7 @@ function SeleccionarSetAñadirDet ({myPlayerID, players, setDescarteCompleto}) {
         event_type: eventType,
         card_id: cardId
       }
-      Api.putData("elegir_set", request);
+      Api.putData("elegir_set_evento", request);
       setDescarteCompleto(true);
       setElegirSet(false);
     } catch (err) {
@@ -30,16 +31,20 @@ function SeleccionarSetAñadirDet ({myPlayerID, players, setDescarteCompleto}) {
 
   useEffect(() => {
     const handleElegirSet = (data) => {
-      const payload = data.datos ?? data;
-      if(myPlayerID === payload.actor_player_id){
-        setSets(payload.sets);
-        setGameId(payload.game_id);
-        setCardId(payload.card_id);
-        setEventType(payload.event_type);
+      console.log("sets recibidos por WS:", data.sets); // <-- aquí el log
+        const payload = data.datos ?? data;
+        // Normaliza event_type para comparar
+        const normalizedEventType = (payload.event_type || "").replace(/\s+/g, "_").toLowerCase();
+        if (normalizedEventType !== "add_card_to_set") return;
+      if(myPlayerID === data.actor_player_id){
+        setSets(data.sets);
+        setGameId(data.game_id);
+        setCardId(data.card_id);
+        setEventType(data.event_type);
         setElegirSet(true);
       } else {
         setActorPlayer(
-            players.find((p) => p.player_id === payload.actor_player_id) || null
+            players.find((p) => p.player_id === data.actor_player_id) || null
         );
       }
     }
@@ -86,7 +91,7 @@ function SeleccionarSetAñadirDet ({myPlayerID, players, setDescarteCompleto}) {
         {(sets.length !== 0) ? 
           (<div className="jugadores_elegir_set">
             {players
-              .filter((player) => player.player_id !== myPlayerID)
+              // .filter((player) => player.player_id !== myPlayerID)
               .map((player) => (
               <div key={player.player_id} className="jugadorCard_elegir_set">
                 <img
@@ -145,4 +150,4 @@ function SeleccionarSetAñadirDet ({myPlayerID, players, setDescarteCompleto}) {
   );
 }
 
-export default SeleccionarSet;
+export default SeleccionarSetAñadirDet;

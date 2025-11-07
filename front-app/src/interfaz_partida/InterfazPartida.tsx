@@ -10,6 +10,7 @@ import SeleccionarJugador from "../Seleccionar/SeleccionarJugador";
 import SeleccionarJugadorEvento from "../seleccionarJugadorEvento/SeleccionarJugadorEvento";
 import SeleccionarSecreto from "../Seleccionar/SeleccionarSecreto";
 import SeleccionarSet from "../Seleccionar/SeleccionarSet";
+import SeleccionarSetAñadirDet from "../VentanaAñadirDetective/SeleccionarSetAñadirDet";
 import VentanaDelayEscape from "../VentanaDelayEscape/VentanaDelayEscape";
 import VentanaEarlyTrainToPaddington from "../VentanaEarlyTrainToPaddington/VentanaEarlyTrainToPaddington";
 
@@ -351,6 +352,11 @@ function InterfazPartida({
         />
       )}
       <SeleccionarSet
+        myPlayerID={myPlayerID}
+        players={players}
+        setDescarteCompleto={setDescarteCompleto}
+      />
+      <SeleccionarSetAñadirDet
         myPlayerID={myPlayerID}
         players={players}
         setDescarteCompleto={setDescarteCompleto}

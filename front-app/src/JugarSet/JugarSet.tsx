@@ -72,16 +72,19 @@ function validarDetective(
 ): boolean {
   if (selected.length !== 1) return false;
   const c_ID = selected[0];
+  const sets = detectiveSetsByPlayer[myPlayerID] ?? [];
 
   // Si es un detective normal [7, 13]
   if (/^(7|8|9|10|11|12|13)$/.test(c_ID)) {
-    const sets = detectiveSetsByPlayer[myPlayerID] ?? [];
+    // Caso especial: c_ID es 12 y hay sets con 13, o c_ID es 13 y hay sets con 12
+    if (c_ID === "12" && sets.some(set => set.images.includes("13"))) return true;
+    if (c_ID === "13" && sets.some(set => set.images.includes("12"))) return true;
+    // Caso normal
     return sets.some(set => set.images.includes(c_ID));
   }
 
   // Si es Harley (14)
   if (c_ID === "14") {
-    const sets = detectiveSetsByPlayer[myPlayerID] ?? [];
     return sets.length > 0;
   }
 

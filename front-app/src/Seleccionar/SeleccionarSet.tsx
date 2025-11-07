@@ -32,6 +32,9 @@ function SeleccionarSet ({myPlayerID, players, setDescarteCompleto}) {
   useEffect(() => {
     const handleElegirSet = (data) => {
       console.log("WS elegir_set payload:", data); // <-- LOG para debug
+      // Normaliza event_type para comparar
+      const normalizedEventType = (data.event_type || "").replace(/\s+/g, "_").toLowerCase();
+      if (normalizedEventType !== "another_victim") return;
       if(myPlayerID === data.actor_player_id){
         setSets(data.sets);
         setGameId(data.game_id);
@@ -56,7 +59,7 @@ function SeleccionarSet ({myPlayerID, players, setDescarteCompleto}) {
       off("elegir_jugador_set", handleQuitarEspectador);
       off("elegir_secreto_set", handleQuitarEspectador);
     }
-  })
+  }, [myPlayerID, players]);
 
   if (actorPlayer !== null) {
         return (
