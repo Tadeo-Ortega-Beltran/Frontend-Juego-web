@@ -85,7 +85,7 @@ function validarDetective(
 
   // Si es Harley (14)
   if (c_ID === "14") {
-    return sets.length > 0;
+    return false; //sets.length > 0;
   }
 
   // Si es Ariadne Oliver (15)
