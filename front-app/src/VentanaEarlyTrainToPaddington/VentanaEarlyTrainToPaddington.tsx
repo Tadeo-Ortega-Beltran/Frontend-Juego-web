@@ -6,7 +6,6 @@ import Api from '../services/Api';
 import NotSoFast from '../NotSoFastComponent/NotSoFast';
 
 function VentanaEarlyTrainToPaddington({ isOpen, mensaje, onCerrar, myCards, myPlayerID, gameId }) {
-
   const [mostrarNSF, setMostrarNSF] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
   const [cardId, setCardId] = useState(0);

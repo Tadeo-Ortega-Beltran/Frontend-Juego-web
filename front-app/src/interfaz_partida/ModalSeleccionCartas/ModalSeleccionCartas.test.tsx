@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, test, expect, vi } from 'vitest';
 import ModalSeleccionCartas from './ModalSeleccionCartas';
 import type { Card } from '../InterfazPartida';
+import { on, off } from '../../services/Websocket';
 
 // Mantenemos el mock con 5 cartas para simular el caso real del juego.
 const mockCartas: Card[] = [
@@ -15,6 +16,11 @@ const mockCartas: Card[] = [
 
 vi.mock("../NotSoFastComponent/NotSoFast", () => ({
   default: () => <div>Mocked NotSoFast</div>,
+}));
+
+vi.mock('../../services/Websocket', () => ({
+  on: vi.fn(),
+  off: vi.fn(),
 }));
 
 describe('ModalSeleccionCartas', () => {
@@ -32,6 +38,10 @@ describe('ModalSeleccionCartas', () => {
         myCards={mockMyCards}
         mostrarModalAshes= {mockMostrarModalAshes}
         setMostrarModalAshes={mockSetMostrarModalAshes}
+        myPlayerId={1}
+        gameId={1}
+        eventCardId={1}
+        actorId={1}
       />
     );
 
@@ -58,6 +68,10 @@ describe('ModalSeleccionCartas', () => {
         myCards={mockMyCards}
         mostrarModalAshes= {mockMostrarModalAshes}
         setMostrarModalAshes={mockSetMostrarModalAshes}
+        myPlayerId={1}
+        gameId={1}
+        eventCardId={1}
+        actorId={1}
       />
     );
 
@@ -72,4 +86,65 @@ describe('ModalSeleccionCartas', () => {
     expect(handleCartaSeleccionadaMock).toHaveBeenCalledTimes(1);
     expect(handleCartaSeleccionadaMock).toHaveBeenCalledWith(mockCartas[3]); // 'soga' es el 4to elemento (índice 3)
   });
+
+  test('si mostrarModalAshes es false soy espectador', () => {
+    render(
+      <ModalSeleccionCartas
+        cartas={mockCartas}
+        onCartaSeleccionada={() => {}}
+        onCerrar={() => {}}
+        myCards={mockMyCards}
+        mostrarModalAshes= {false}
+        setMostrarModalAshes={mockSetMostrarModalAshes}
+        myPlayerId={1}
+        gameId={1}
+        eventCardId={1}
+        actorId={1}
+      />
+    );
+
+    expect(screen.queryByText('Selecciona una carta')).not.toBeInTheDocument();
+    expect(screen.getByText('Se jugo Look Into The Ashes')).toBeInTheDocument();
+  });
+
+  test('se cierra el modal al escuchar jugador_descarta', () => {
+    const setMostrarModalAshesMock = vi.fn();
+
+    // Guardamos la función callback que el componente registre con `on`
+    let callbackRegistrada: (() => void) | undefined;
+
+    (on as vi.Mock).mockImplementation((evento, callback) => {
+      if (evento === "jugador_descarta") {
+        callbackRegistrada = callback;
+      }
+    });
+
+    render(
+      <ModalSeleccionCartas
+        cartas={mockCartas}
+        onCartaSeleccionada={() => {}}
+        onCerrar={() => {}}
+        myCards={[]}
+        mostrarModalAshes={true}
+        setMostrarModalAshes={setMostrarModalAshesMock}
+        myPlayerId={1}
+        gameId={1}
+        eventCardId={1}
+        actorId={1}
+      />
+    );
+
+    // Simulamos que se recibe el evento jugador_descarta
+    expect(callbackRegistrada).toBeDefined();
+    callbackRegistrada!();
+
+    // Verificamos que se haya llamado a setMostrarModalAshes con null
+    expect(setMostrarModalAshesMock).toHaveBeenCalledTimes(1);
+    expect(setMostrarModalAshesMock).toHaveBeenCalledWith(null);
+
+    // Verificamos que se haya registrado y removido el listener correctamente
+    expect(on).toHaveBeenCalledWith("jugador_descarta", expect.any(Function));
+    expect(off).toHaveBeenCalledWith("jugador_descarta", expect.any(Function));
+  });
+
 });

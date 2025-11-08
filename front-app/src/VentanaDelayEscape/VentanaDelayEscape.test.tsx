@@ -1,11 +1,35 @@
-import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
 import { describe, test, expect, vi } from 'vitest';
 import VentanaDelayEscape from './VentanaDelayEscape';
+import Api from '../services/Api';
+import {on, off} from "../services/Websocket"
 
 vi.mock("../NotSoFastComponent/NotSoFast", () => ({
   default: () => <div>Mocked NotSoFast</div>,
 }));
+
+vi.mock("../services/Api", () => ({
+  default: {
+    putData: vi.fn(() => Promise.resolve()),
+  }
+}));
+
+vi.mock("../services/Websocket", () => ({
+  on: vi.fn(),
+  off: vi.fn(),
+}));  
+
+function emitirEventoPendiente(data) {
+  // tomar la última llamada a on("evento_pendiente")
+  const handlerCall = [...on.mock.calls]
+    .reverse()
+    .find(call => call[0] === "evento_pendiente");
+
+  if (!handlerCall) throw new Error("No hay suscripción a evento_pendiente");
+
+  const callback = handlerCall[1];
+  callback(data);
+}
 
 describe('VentanaDelayEscape', () => {
 
@@ -15,6 +39,9 @@ describe('VentanaDelayEscape', () => {
         isOpen={false}
         mensaje="Hola"
         onCerrar={() => {}} 
+        myCards={[]}
+        myPlayerID={1}
+        gameId={1}
       />
     );
 
@@ -28,26 +55,65 @@ describe('VentanaDelayEscape', () => {
         isOpen={true}
         mensaje={mensajeDePrueba}
         onCerrar={() => {}} 
+        myCards={[]}
+        myPlayerID={1}
+        gameId={1}
       />
     );
 
     expect(screen.getByText(mensajeDePrueba)).toBeInTheDocument();
-    expect(screen.getByText("Cerrar")).toBeInTheDocument();
+    expect(screen.getByText("Confirmar Evento")).toBeInTheDocument();
   });
 
-  test('debería llamar a onCerrar al hacer clic en el botón', () => {
-    const mockOnCerrar = vi.fn();
-
+  test("si soy el actor, se muestra el botón Confirmar", () => {
     render(
-      <VentanaDelayEscape 
+      <VentanaDelayEscape
         isOpen={true}
         mensaje="Test"
-        onCerrar={mockOnCerrar} 
+        onCerrar={() => {}}
+        myCards={[]}
+        myPlayerID={10}
+        gameId={1}
       />
     );
 
-    fireEvent.click(screen.getByText("Cerrar"));
+    emitirEventoPendiente({
+      event_card_id: 5,
+      actor_player_id: 10   // soy yo
+    });
 
-    expect(mockOnCerrar).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("Confirmar Evento")).toBeInTheDocument();
+    expect(screen.queryByText("Mocked NotSoFast")).not.toBeInTheDocument();
   });
+
+  test("si NO soy el actor, se muestra NotSoFast", async () => {
+    render(
+      <VentanaDelayEscape
+        isOpen={true}
+        mensaje="Test"
+        onCerrar={() => {}}
+        myCards={[]}
+        myPlayerID={10}
+        gameId={1}
+      />
+    );
+
+    await waitFor(() => {
+      expect(on).toHaveBeenCalledWith("evento_pendiente", expect.any(Function));
+    });
+
+    await act(async () => {
+      emitirEventoPendiente({
+        event_card_id: 5,
+        actor_player_id: 99
+      });
+    });
+
+    await waitFor(async () => {
+      expect(screen.getByText("Mocked NotSoFast")).toBeInTheDocument();
+    });
+    await waitFor(() => {
+      expect(screen.queryByText("Confirmar Evento")).not.toBeInTheDocument();
+    });
+  })
 });

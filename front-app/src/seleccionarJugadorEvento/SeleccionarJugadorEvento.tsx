@@ -50,7 +50,7 @@ function SeleccionarJugadorEvento({
     const handleElegirJugadorEvento = (data: any) => {
       console.log("data", data);
       setActorId(data.actor_player_id);
-      setEventCardId(data.event_card_id);
+      setEventCardId(data.event_card_id ?? null);
       if(data.event_name === "Cards off the table") {
         setMessageEvent("Cards off the table");
         setMostrarNSF(false);
@@ -62,7 +62,7 @@ function SeleccionarJugadorEvento({
       if (myPlayerID === data.actor_player_id) {
         if(data.secret_id) {
           setEventSecretId(data.secret_id);
-          setEventCardId(data.event_card_id);
+          setEventCardId(data.event_card_id ?? null);
           if(data.event_name === "and_then_there_was_one_more_choose_player") {
             setOwnIncluded(true);
           } else {

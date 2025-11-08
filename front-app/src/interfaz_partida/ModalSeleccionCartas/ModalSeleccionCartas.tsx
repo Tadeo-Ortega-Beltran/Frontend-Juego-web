@@ -38,7 +38,7 @@ const ModalSeleccionCartas: React.FC<ModalSeleccionCartasProps> = ({
     return(
       <div className="overlay">
             <div className="seleccionarCarta_espectador">
-                <h2>Se jugo Look Into The Ahes</h2>
+                <h2>Se jugo Look Into The Ashes</h2>
                 <NotSoFast myCards={myCards} myPlayerId={myPlayerId} gameId={gameId} effect_type={"event"}
                            actor_player_id={actorId} event_card_id={eventCardId} setId={0} />
             </div>

@@ -21,7 +21,6 @@ function SeleccionarSet ({myPlayerID, players, setDescarteCompleto, myCards}) {
         event_type: "another_victim",
         card_id: cardId
       }
-      console.log("elegir_set:", request);
       const data = Api.putData("elegir_set_evento", request);
       setDescarteCompleto(true);
       setElegirSet(false);
@@ -41,7 +40,6 @@ function SeleccionarSet ({myPlayerID, players, setDescarteCompleto, myCards}) {
         setCardId(data.card_id);
         setElegirSet(true);
       } else {
-        console.log("espectador:", data);
         setActorPlayer(
             players.find((p) => p.player_id === data.actor_player_id) || null
         );

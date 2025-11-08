@@ -186,10 +186,6 @@ function InterfazPartida({
         if (payload.player_id === myPlayerID) {
           const cardOptions = payload.available_cards; //acá hay que ver que campo es el que debo poner
           if (cardOptions && Array.isArray(cardOptions)) {
-            console.log(
-              "Recibidas cartas para 'Look into the Ashes':",
-              cardOptions,
-            );
             setCartasParaElegir(cardOptions);
             setMostrarModalAshes(true); // Abre el modal ahora
           }
@@ -290,7 +286,6 @@ function InterfazPartida({
         `elegir_carta`,
         datosDeLaEleccion,
       );
-      console.log("Respuesta de /elegir_carta:", respuestaElegir);
       setMostrarModalAshes(null);
       setCartaEventoEnJuego(null);
     } catch (error) {

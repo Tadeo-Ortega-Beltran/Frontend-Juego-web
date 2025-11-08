@@ -28,18 +28,19 @@ vi.mock('../Seleccionar/SeleccionarSecreto', () => ({ default: () => <div data-t
 vi.mock('../Seleccionar/SeleccionarSet', () => ({ default: () => <div data-testid="seleccionar-set-mock"></div> }));
 
 vi.mock('./ModalSeleccionCartas/ModalSeleccionCartas', () => ({ 
-  default: ({ cartas, onCartaSeleccionada }: { cartas: any[], onCartaSeleccionada: (carta: any) => void }) => (
-    <div data-testid="modal-ashes-mock">
-      <h1>Selecciona una carta</h1>
-      
-      {cartas.map(carta => (
-        <img 
-          key={carta.card_id}
-          alt={`Carta ${carta.description}`}
-          onClick={() => onCartaSeleccionada(carta)}
-        />
-      ))}
-    </div>
+  default: ({ cartas, onCartaSeleccionada, mostrarModalAshes }) => (
+    mostrarModalAshes ? (
+      <div data-testid="modal-ashes-mock">
+        <h1>Selecciona una carta</h1>
+        {cartas.map(carta => (
+          <img 
+            key={carta.card_id}
+            alt={`Carta ${carta.description}`}
+            onClick={() => onCartaSeleccionada(carta)}
+          />
+        ))}
+      </div>
+    ) : null
   )
 }));
 
