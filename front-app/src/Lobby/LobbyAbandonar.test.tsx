@@ -117,7 +117,8 @@ describe('Lobby - Funcionalidad de Abandonar Partida (Invitado)', () => {
     
     const eventoPayload = {
       exit_player_id: 2,
-      message: 'El jugador "Invitado" ha abandonado el lobby.'
+      exit_player_name: 'Invitado',
+      message: 'El jugador "Invitado" ha abandonado la partida.'
     };
     
     act(() => {
@@ -125,7 +126,7 @@ describe('Lobby - Funcionalidad de Abandonar Partida (Invitado)', () => {
     });
 
     await waitFor(() => {
-      expect(window.alert).toHaveBeenCalledWith(eventoPayload.message);
+      expect(window.alert).toHaveBeenCalledWith(eventoPayload.exit_player_name + " ha abandonado la partida.");
       
       expect(screen.queryByText('Invitado')).not.toBeInTheDocument();
     });
