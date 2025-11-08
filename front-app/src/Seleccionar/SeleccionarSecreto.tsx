@@ -179,6 +179,7 @@ function SeleccionarSecreto({ myPlayerID, players }) {
   }, [actorPlayer, selectSecret, selectSecretEV, players, eventSelect]);
 
   if (actorPlayer !== null) {
+    if (activeEvent === "Point Your Suspicions") return null;
     return (
       <div className="overlay">
         <div className="seleccionarSecreto_espectador">

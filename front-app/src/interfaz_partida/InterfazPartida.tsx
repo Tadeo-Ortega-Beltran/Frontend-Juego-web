@@ -12,6 +12,7 @@ import SeleccionarSecreto from "../Seleccionar/SeleccionarSecreto";
 import SeleccionarSet from "../Seleccionar/SeleccionarSet";
 import VentanaDelayEscape from "../VentanaDelayEscape/VentanaDelayEscape";
 import VentanaEarlyTrainToPaddington from "../VentanaEarlyTrainToPaddington/VentanaEarlyTrainToPaddington";
+import VotacionPYS from "../VotacionPYS/VotacionPYS";
 
 export interface Secret {
   secret_id: number;
@@ -356,6 +357,7 @@ function InterfazPartida({
         mensaje={mensajeEarlyTrain}
         onCerrar={() => setMostrarEarlyTrain(false)}
       />
+      <VotacionPYS myPlayerID={myPlayerID} players={players} />
     </div>
   );
 }
