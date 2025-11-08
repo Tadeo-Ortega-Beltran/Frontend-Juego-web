@@ -12,6 +12,7 @@ import SeleccionarSecreto from "../Seleccionar/SeleccionarSecreto";
 import SeleccionarSet from "../Seleccionar/SeleccionarSet";
 import VentanaDelayEscape from "../VentanaDelayEscape/VentanaDelayEscape";
 import VentanaEarlyTrainToPaddington from "../VentanaEarlyTrainToPaddington/VentanaEarlyTrainToPaddington";
+import ElegirDireccion from "../ElegirDireccion/ElegirDireccion";
 
 export interface Secret {
   secret_id: number;
@@ -63,6 +64,7 @@ function InterfazPartida({
   const [cartaEventoEnJuego, setCartaEventoEnJuego] = useState<Card | null>(
     null,
   );
+  const [eventoIdFromPayload, setEventoIdFromPayload] = useState<number | null>(null);
   const [draftCards, setDraftCards] = useState<Card[]>([]);
   const [turnos, setTurnos] = useState<number[]>([]);
   const [descarteCompleto, setDescarteCompleto] = useState(false);
@@ -176,18 +178,42 @@ function InterfazPartida({
 
     const handleShowAshesOptions = (payload: any) => {
       if (payload.player_id === myPlayerID) {
-        const cardOptions = payload.available_cards; //acá hay que ver que campo es el que debo poner
+        const cardOptions = payload.available_cards;
         if (cardOptions && Array.isArray(cardOptions)) {
           console.log(
             "Recibidas cartas para 'Look into the Ashes':",
             cardOptions,
           );
           setCartasParaElegir(cardOptions);
-          setMostrarModalAshes(true); // Abre el modal ahora
+          setMostrarModalAshes(true);
         }
       }
     };
-    on("elegir_cartas", handleShowAshesOptions);
+
+
+    const handleDeadCardFolly_ElegirCarta = (payload: any) => {
+    setCartasParaElegir(myCards); 
+    setMostrarModalAshes(true);
+    
+    console.log(
+      "Recibidas cartas para 'Dead Card Folly':",
+      myCards,
+    );
+  };
+
+  const handleElegirCartasRouter = (payload: any) => {
+    const eventName = payload.event_name; 
+
+    if (eventName === "dead_card_folly") {
+      setEventoIdFromPayload(payload.event_card_id);
+      handleDeadCardFolly_ElegirCarta(payload);
+    } 
+    else {
+      setEventoIdFromPayload(null);
+      handleShowAshesOptions(payload);
+    }
+  };
+  on("elegir_cartas", handleElegirCartasRouter);
 
     const handleEventoJugado = (payload: any) => {
       const datos = payload?.datos ?? payload;
@@ -208,11 +234,11 @@ function InterfazPartida({
 
     return () => {
       off("partida_termino", handlePartidaTermino);
-      off("elegir_cartas", handleShowAshesOptions);
+      off("elegir_cartas", handleElegirCartasRouter);
       off("evento_jugado", handleEventoJugado);
     };
     // eslint-disable-next-line
-  }, [gameId]);
+  }, [gameId, myCards]);
 
   const handleEndTurn = async () => {
     try {
@@ -241,14 +267,13 @@ function InterfazPartida({
       card_ids: [cartaJugada.card_id],
     };
 
-    if (cartaJugada.description === "20") {
+    if (cartaJugada.description === "20" || cartaJugada.description === "19") {
       setCartaEventoEnJuego(cartaJugada);
     }
 
     try {
       const respuestaJugar = await Api.putData(`jugar_carta`, datosDeLaJugada);
       console.log("Respuesta de /jugar_carta:", respuestaJugar);
-      // El frontend ya no abre el modal, espera el evento del WebSocket.
     } catch (error) {
       console.error("El servidor rechazó la jugada:", error);
       alert("No puedes jugar esa carta en este momento.");
@@ -257,7 +282,17 @@ function InterfazPartida({
   };
 
   const handleCartaElegidaDeCenizas = async (cartaElegida: Card) => {
-    if (!cartaEventoEnJuego) {
+    let evento_id_a_enviar: number | null = null;
+    
+    if (eventoIdFromPayload) {
+      // Es "Dead Card Folly", usamos el ID que guardamos del payload
+      evento_id_a_enviar = eventoIdFromPayload;
+    } else if (cartaEventoEnJuego) {
+      // Es "Look into the Ashes", usamos el ID que guardamos al jugar la carta
+      evento_id_a_enviar = cartaEventoEnJuego.card_id;
+    }
+
+    if (!evento_id_a_enviar) {
       console.error(
         "Error crítico: No se encontró la carta de evento original.",
       );
@@ -269,7 +304,7 @@ function InterfazPartida({
       game_id: gameId,
       selected_card_id: cartaElegida.card_id,
       event_name: "card_selection",
-      event_card_id: cartaEventoEnJuego.card_id,
+      event_card_id: evento_id_a_enviar,
       available_cards: cartasParaElegir,
     };
 
@@ -281,6 +316,7 @@ function InterfazPartida({
       console.log("Respuesta de /elegir_carta:", respuestaElegir);
       setMostrarModalAshes(false);
       setCartaEventoEnJuego(null);
+      setEventoIdFromPayload(null);
     } catch (error) {
       console.error("El servidor rechazó la elección:", error);
       alert("No se pudo procesar tu elección.");
@@ -355,6 +391,10 @@ function InterfazPartida({
         isOpen={mostrarEarlyTrain}
         mensaje={mensajeEarlyTrain}
         onCerrar={() => setMostrarEarlyTrain(false)}
+      />
+      <ElegirDireccion 
+        myPlayerID={myPlayerID} 
+        players={players} 
       />
     </div>
   );
