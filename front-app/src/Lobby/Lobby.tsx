@@ -67,7 +67,7 @@ function Lobby({player, gameId, setScreen, wsId}) {
         }
 
         const handleJugadorAbandona = (data) => {
-            alert(data.message);
+            alert(data.exit_player_name + " ha abandonado la partida.");
 
             setPlayers((prevPlayers) => 
                 prevPlayers.filter(p => p.player_id !== data.exit_player_id)
