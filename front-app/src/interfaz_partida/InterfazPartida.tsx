@@ -13,6 +13,7 @@ import SeleccionarSet from "../Seleccionar/SeleccionarSet";
 import SeleccionarSetAñadirDet from "../VentanaAñadirDetective/SeleccionarSetAñadirDet";
 import VentanaDelayEscape from "../VentanaDelayEscape/VentanaDelayEscape";
 import VentanaEarlyTrainToPaddington from "../VentanaEarlyTrainToPaddington/VentanaEarlyTrainToPaddington";
+import VentanaCardTrade from "../VentanaCardTrade/VentanaCardTrade";
 
 export interface Secret {
   secret_id: number;
@@ -77,6 +78,7 @@ function InterfazPartida({
   const [mensajeNotificacion, setMensajeNotificacion] = useState("");
   const [mostrarEarlyTrain, setMostrarEarlyTrain] = useState(false);
   const [mensajeEarlyTrain, setMensajeEarlyTrain] = useState("");
+  const [mostrarVentanaCardTrade, setMostrarVentanaCardTrade] = useState(false);
 
   // ADAPTADOR DE DATOS DEL BACKEND
   const adaptPlayers = (playersRaw: any[]): Player[] =>
@@ -182,18 +184,21 @@ function InterfazPartida({
     on("partida_termino", handlePartidaTermino);
 
     const handleShowAshesOptions = (payload: any) => {
-      if (payload.player_id === myPlayerID) {
-        const cardOptions = payload.available_cards; //acá hay que ver que campo es el que debo poner
-        if (cardOptions && Array.isArray(cardOptions)) {
-          console.log(
-            "Recibidas cartas para 'Look into the Ashes':",
-            cardOptions,
-          );
-          setCartasParaElegir(cardOptions);
-          setMostrarModalAshes(true); // Abre el modal ahora
+      if (payload.event_name === "look_into_ashes") {
+        if (payload.player_id === myPlayerID) {
+          const cardOptions = payload.available_cards; //acá hay que ver que campo es el que debo poner
+          if (cardOptions && Array.isArray(cardOptions)) {
+            console.log(
+              "Recibidas cartas para 'Look into the Ashes':",
+              cardOptions,
+            );
+            setCartasParaElegir(cardOptions);
+            setMostrarModalAshes(true); // Abre el modal ahora
+          }
         }
-      }
+      };
     };
+
     on("elegir_cartas", handleShowAshesOptions);
 
     const handleEventoJugado = (payload: any) => {
@@ -370,6 +375,9 @@ function InterfazPartida({
         isOpen={mostrarEarlyTrain}
         mensaje={mensajeEarlyTrain}
         onCerrar={() => setMostrarEarlyTrain(false)}
+      />
+      <VentanaCardTrade
+        myPlayerID={myPlayerID}
       />
     </div>
   );
