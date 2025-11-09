@@ -247,13 +247,6 @@ function InterfazPartida({
     }
   }, [mySecrets]);
 
-  useEffect(() => {
-    if (miTurno && enDesgracia) {
-      console.log("TURNO SALTADO: Estás en Desgracia Social.");
-      handleEndTurn();
-    }
-  }, [miTurno, enDesgracia, handleEndTurn]);
-
 
   const handleJugarCarta = async (cartaJugada: Card) => {
     const datosDeLaJugada = {

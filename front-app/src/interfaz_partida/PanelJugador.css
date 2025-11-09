@@ -1,93 +1,103 @@
-#panel {
-    background-color: #ae3e2d;
+#panel { 
+    background-color: #ae3e2d; 
+    box-sizing: border-box; 
+    width: 100vw; 
+    height: 35vh; 
+    display: flex; 
+    flex-direction: row; 
+    align-items:center; 
+    border-top: 2px solid #220303; 
+} 
+#turno_holder { 
+    background-color: #ae3e2d; 
+    width: 10%; 
+    height: 95%; 
+} 
+
+#controles { 
+    background-color: #ae3e2d; 
+    display: flex; 
+    flex-direction: column; 
+    width: 100%; 
+    height: 100%; 
+    align-items: flex-end; 
+} 
+
+#aviso_turno { 
+    width: 100%; 
+    height: 25%; 
+    text-align: center; 
+    font-size: medium; 
+    font-weight: bolder; 
+    color: black; 
+    stroke-width: 3px; 
+    background-color: #ae3e2d; 
+} 
+
+#controles button { 
+    height: 45%; 
+    width: 100%; 
+    color: yellow; 
+    border-radius: 0%; 
+    border: 2px solid yellow; 
+    background-color: rgb(41, 34, 34); 
+} 
+
+#controles button:disabled { 
+    background-color: #555; 
+    cursor: not-allowed; 
+    opacity: 0.5; 
+    border-color: #777; 
+} 
+
+
+#cartas_mano { 
+    display: flex; 
+    flex-direction: row; 
+    width: 90%; 
+    height: 95%; 
+    background-color: #ae3e2d; 
+    align-items: center; 
+    padding-right: 1vw; 
     box-sizing: border-box;
-    width: 100vw;
-    height: 35vh;
-    display: flex;
-    flex-direction: row;
-    align-items:center;
-    border-top: 2px solid #220303;
-}
-#turno_holder {
-    background-color: #ae3e2d;
-    width: 10%;
-    height: 95%;
-}
+} 
 
-#controles {
-    background-color: #ae3e2d;
-    display: flex;
-    flex-direction: column;
+.carta_mano { 
+    box-sizing: border-box; 
+    border: 1px solid black; 
     width: 100%;
-    height: 100%;
-    align-items: flex-end;
-}
+    height: 100%; 
+    max-width: 30vh; 
+    transform-origin: bottom center; 
+    transition: 0.3s; 
+    margin-left: 1vw; 
+} 
 
-#aviso_turno {
-    width: 100%;
-    height: 25%;
-    text-align: center;
-    font-size: medium;
-    font-weight: bolder;
-    color: black;
-    stroke-width: 3px;
-    background-color: #ae3e2d;
-}
+.carta_mano:hover { 
+  transform: scale(1.5); 
+  z-index: 10; 
+  position: relative; 
+} 
 
-#controles button {
-    height: 45%;
-    width: 100%;
-    color: yellow;
-    border-radius: 0%;
-    border: 2px solid yellow;
-    background-color: rgb(41, 34, 34);
-}
+#carta_mano_ultima:hover { 
+  transform-origin: bottom right; 
+} 
 
-#controles button:disabled {
-    background-color: #555;
-    cursor: not-allowed;
-    opacity: 0.5;
-    border-color: #777;
-}
+.carta_seleccionada { 
+    border: 0.6vh solid #ebde2e; 
+} 
 
+.carta-desgracia { 
+    filter: grayscale(100%); 
+    opacity: 0.7; 
+} 
 
-#cartas_mano {
-    display: flex;
-    flex-direction: row;
-    width: 90%;
-    height: 95%;
-    background-color: #ae3e2d;
-    align-items: center;
-}
-
-.carta_mano {
-    box-sizing: border-box;
-    border: 1px solid black;
-    width: 100%;
-    height: 100%;
-    max-width: 30vh;
-    transform-origin: bottom center;
-    transition: 0.3s;
-    margin-left: 1vw;
-}
-
-.carta_mano:hover {
-  transform: scale(1.5);
-  z-index: 10;
-  position: relative;
-}
-
-#carta_mano_ultima:hover {
-  transform-origin: bottom right; /* Hace que la carta crezca hacia la izquierda y arriba */
-}
-
-.carta_seleccionada {
-    border: 0.6vh solid #ebde2e;
-}
-
-.carta-desgracia {
-    filter: grayscale(100%);
-    opacity: 0.7;
-    cursor: not-allowed;
+.carta-desgracia:not(.carta_mano_mi_turno) {
     pointer-events: none;
+    cursor: not-allowed;
+}
+
+.carta-desgracia.carta_seleccionada {
+    filter: grayscale(0%);
+    opacity: 1;
 }

@@ -66,7 +66,7 @@ function validarSet(selected: string[]): boolean {
 
 
 function JugarSet ({selectedDescription, selectedCards, setSelectedCards, setMyCards,
-                    setSelectedDescription, myPlayerID, gameId, setDescarteCompleto }) {
+                    setSelectedDescription, myPlayerID, gameId, setDescarteCompleto, enDesgracia }) {
     const [isValid, setIsValid] = useState(false);
 
     useEffect(() => {
@@ -94,7 +94,7 @@ function JugarSet ({selectedDescription, selectedCards, setSelectedCards, setMyC
     }
 
     return(
-        <button className="JugarSet_btn" disabled={!isValid} onClick={handleJugarSet}>
+        <button className="JugarSet_btn" disabled={!isValid || enDesgracia} onClick={handleJugarSet}>
           Jugar Set
         </button>       
     );

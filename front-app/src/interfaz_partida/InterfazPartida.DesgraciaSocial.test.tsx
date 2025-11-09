@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, act } from '@testing-library/react';
 import { vi, describe, test, expect, beforeEach } from 'vitest';
 
 const { MockPanelJugador } = vi.hoisted(() => {
@@ -113,7 +113,7 @@ describe('InterfazPartida - Lógica de Desgracia Social', () => {
     });
   });
 
-  test('Saltea el turno (llama a Api.putData) si miTurno=true y enDesgracia=true', async () => {
+  test('NO saltea el turno automáticamente si miTurno=true y enDesgracia=true', async () => {
     (Api.getData as vi.Mock).mockResolvedValue({
       players: [
         { 
@@ -129,14 +129,16 @@ describe('InterfazPartida - Lógica de Desgracia Social', () => {
     render(<InterfazPartida setScreen={mockSetScreen} gameId={mockGameId} player={mockPlayer} setGanadores={mockSetGanadores} />);
 
     await waitFor(() => {
-      expect(Api.putData).toHaveBeenCalledWith(
-        `robar/${mockGameId}/${mockPlayer.player_id}`,
-        {}
-      );
-      expect(Api.putData).toHaveBeenCalledWith(
-        `pasar_turno/${mockGameId}`, 
-        {}
-      );
+      expect(MockPanelJugador.mock.calls.length).toBeGreaterThan(0);
     });
+
+    expect(Api.putData).not.toHaveBeenCalledWith(
+      `robar/${mockGameId}/${mockPlayer.player_id}`,
+      {}
+    );
+    expect(Api.putData).not.toHaveBeenCalledWith(
+      `pasar_turno/${mockGameId}`, 
+      {}
+    );
   });
 });
