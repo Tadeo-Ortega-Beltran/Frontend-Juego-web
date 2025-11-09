@@ -12,6 +12,7 @@ import SeleccionarSecreto from "../Seleccionar/SeleccionarSecreto";
 import SeleccionarSet from "../Seleccionar/SeleccionarSet";
 import VentanaDelayEscape from "../VentanaDelayEscape/VentanaDelayEscape";
 import VentanaEarlyTrainToPaddington from "../VentanaEarlyTrainToPaddington/VentanaEarlyTrainToPaddington";
+import VentanaRecibirDevious from "../VentanaRecibirDevious/VentanaRecibirDevious";
 
 export interface Secret {
   secret_id: number;
@@ -355,6 +356,12 @@ function InterfazPartida({
         isOpen={mostrarEarlyTrain}
         mensaje={mensajeEarlyTrain}
         onCerrar={() => setMostrarEarlyTrain(false)}
+      />
+      <VentanaRecibirDevious
+        myPlayerID={myPlayerID}
+        isOpen={mostrarVentanaRecibirDevious}
+        mensaje={mensajeVentanaRecibirDevious}
+        onCerrar={() => setMostrarVentanaRecibirDevious(false)}
       />
     </div>
   );
