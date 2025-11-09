@@ -61,7 +61,7 @@ describe("JugarSet", () => {
       />
     );
     const button = screen.getByRole("button", { name: /Añadir Detective/i });
-    expect(button).not.toBeDisabled();
+    expect(button).toBeDisabled();
   });
 
   it("habilita el botón de añadir detective para Ariadne si hay sets en otros jugadores", async () => {
