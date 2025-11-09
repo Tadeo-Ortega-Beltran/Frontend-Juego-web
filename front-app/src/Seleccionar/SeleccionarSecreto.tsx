@@ -205,7 +205,11 @@ function SeleccionarSecreto({ myPlayerID, players }) {
   return (
     <div className="overlay">
       <div className="seleccionarSecreto">
-        <p> Seleccionar Secreto </p>
+        {activeEvent === "Point Your Suspicions" ? (
+          <p>Fuiste el más votado, Selecciona un Secreto</p>
+        ) : (
+          <p>Seleccionar Secreto</p>
+        )}
         {playerIds.length === 0 ? (
           <div className="noSecrets">
             <p>No hay secretos Revelados</p>
