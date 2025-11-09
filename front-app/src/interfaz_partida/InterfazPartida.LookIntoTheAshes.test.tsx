@@ -5,7 +5,9 @@ import InterfazPartida from './InterfazPartida';
 import Api from '../services/Api';
 import { on } from '../services/Websocket';
 
-
+vi.mock("../NotSoFastComponent/NotSoFast", () => ({
+  default: () => <div>Mocked NotSoFast</div>,
+}));
 
 vi.mock('../services/Api');
 vi.mock('../services/Websocket');
@@ -26,18 +28,19 @@ vi.mock('../Seleccionar/SeleccionarSecreto', () => ({ default: () => <div data-t
 vi.mock('../Seleccionar/SeleccionarSet', () => ({ default: () => <div data-testid="seleccionar-set-mock"></div> }));
 
 vi.mock('./ModalSeleccionCartas/ModalSeleccionCartas', () => ({ 
-  default: ({ cartas, onCartaSeleccionada }: { cartas: any[], onCartaSeleccionada: (carta: any) => void }) => (
-    <div data-testid="modal-ashes-mock">
-      <h1>Selecciona una carta</h1>
-      
-      {cartas.map(carta => (
-        <img 
-          key={carta.card_id}
-          alt={`Carta ${carta.description}`}
-          onClick={() => onCartaSeleccionada(carta)}
-        />
-      ))}
-    </div>
+  default: ({ cartas, onCartaSeleccionada, mostrarModalAshes }) => (
+    mostrarModalAshes ? (
+      <div data-testid="modal-ashes-mock">
+        <h1>Selecciona una carta</h1>
+        {cartas.map(carta => (
+          <img 
+            key={carta.card_id}
+            alt={`Carta ${carta.description}`}
+            onClick={() => onCartaSeleccionada(carta)}
+          />
+        ))}
+      </div>
+    ) : null
   )
 }));
 
@@ -87,7 +90,7 @@ describe('InterfazPartida - Flujo de Look into the Ashes', () => {
     const elegirCartasHandler = onMock.mock.calls.find(call => call[0] === 'elegir_cartas')[1];
     
 
-    elegirCartasHandler({ player_id: 1, available_cards: mockCartasDelBroadcast });
+    elegirCartasHandler({ event_name: "look_into_ashes", player_id: 1, available_cards: mockCartasDelBroadcast });
 
 
     expect(await screen.findByText('Selecciona una carta')).toBeInTheDocument();
@@ -103,7 +106,7 @@ describe('InterfazPartida - Flujo de Look into the Ashes', () => {
     const onMock = on as vi.Mock;
     const elegirCartasHandler = onMock.mock.calls.find(call => call[0] === 'elegir_cartas')[1];
     
-    elegirCartasHandler({ player_id: 1, available_cards: mockCartasDelBroadcast });
+    elegirCartasHandler({event_name: "look_into_ashes", player_id: 1, available_cards: mockCartasDelBroadcast });
 
     const cartaParaElegir = await screen.findByAltText('Carta 3');
     

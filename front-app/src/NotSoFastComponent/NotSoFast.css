@@ -1,0 +1,13 @@
+.notSoFast_btn {
+  transition: 0.5S;
+  margin-top: 1.5vh;
+}
+
+.notSoFast_btn:hover {
+  transform: scale(1.07);
+}
+
+.notSoFast_btn:disabled {
+  opacity: 0.7;
+}
+
