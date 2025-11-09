@@ -12,7 +12,7 @@ import SeleccionarSecreto from "../Seleccionar/SeleccionarSecreto";
 import SeleccionarSet from "../Seleccionar/SeleccionarSet";
 import VentanaDelayEscape from "../VentanaDelayEscape/VentanaDelayEscape";
 import VentanaEarlyTrainToPaddington from "../VentanaEarlyTrainToPaddington/VentanaEarlyTrainToPaddington";
-import ElegirDireccion from "../ElegirDireccion/ElegirDireccion";
+import NSFNotification from "../NotSoFastComponent/NSFNotification";
 
 export interface Secret {
   secret_id: number;
@@ -59,12 +59,11 @@ function InterfazPartida({
   const [primerTurno, setPrimerTurno] = useState<number | null>(null);
   const [asesino, setAsesinoId] = useState<number | null>(null);
   const [complice, setCompliceId] = useState<number | null>(null);
-  const [mostrarModalAshes, setMostrarModalAshes] = useState(false);
+  const [mostrarModalAshes, setMostrarModalAshes] = useState<boolean | null>(null);
   const [cartasParaElegir, setCartasParaElegir] = useState<Card[]>([]);
   const [cartaEventoEnJuego, setCartaEventoEnJuego] = useState<Card | null>(
     null,
   );
-  const [eventoIdFromPayload, setEventoIdFromPayload] = useState<number | null>(null);
   const [draftCards, setDraftCards] = useState<Card[]>([]);
   const [turnos, setTurnos] = useState<number[]>([]);
   const [descarteCompleto, setDescarteCompleto] = useState(false);
@@ -72,6 +71,9 @@ function InterfazPartida({
   const [mensajeNotificacion, setMensajeNotificacion] = useState("");
   const [mostrarEarlyTrain, setMostrarEarlyTrain] = useState(false);
   const [mensajeEarlyTrain, setMensajeEarlyTrain] = useState("");
+
+  const [cardId, setCardId] = useState(0); // solo para look into the ashes
+  const [actorId, setActorId] = useState(0); // solo para look in to the ashes
 
   // ADAPTADOR DE DATOS DEL BACKEND
   const adaptPlayers = (playersRaw: any[]): Player[] =>
@@ -177,68 +179,47 @@ function InterfazPartida({
     on("partida_termino", handlePartidaTermino);
 
     const handleShowAshesOptions = (payload: any) => {
-      if (payload.player_id === myPlayerID) {
-        const cardOptions = payload.available_cards;
-        if (cardOptions && Array.isArray(cardOptions)) {
-          console.log(
-            "Recibidas cartas para 'Look into the Ashes':",
-            cardOptions,
-          );
-          setCartasParaElegir(cardOptions);
-          setMostrarModalAshes(true);
+      if(payload.event_name === "look_into_ashes"){
+        setActorId(payload.player_id);
+        setCardId(payload.event_card_id);
+
+        if (payload.player_id === myPlayerID) {
+          const cardOptions = payload.available_cards; //acá hay que ver que campo es el que debo poner
+          if (cardOptions && Array.isArray(cardOptions)) {
+            setCartasParaElegir(cardOptions);
+            setMostrarModalAshes(true); // Abre el modal ahora
+          }
+        }  else {
+          // Si NO soy yo → soy espectador
+          setMostrarModalAshes(false); // Mostrar NotSoFast
         }
       }
     };
-
-
-    const handleDeadCardFolly_ElegirCarta = (payload: any) => {
-    setCartasParaElegir(myCards); 
-    setMostrarModalAshes(true);
-    
-    console.log(
-      "Recibidas cartas para 'Dead Card Folly':",
-      myCards,
-    );
-  };
-
-  const handleElegirCartasRouter = (payload: any) => {
-    const eventName = payload.event_name; 
-
-    if (eventName === "dead_card_folly") {
-      setEventoIdFromPayload(payload.event_card_id);
-      handleDeadCardFolly_ElegirCarta(payload);
-    } 
-    else {
-      setEventoIdFromPayload(null);
-      handleShowAshesOptions(payload);
-    }
-  };
-  on("elegir_cartas", handleElegirCartasRouter);
+    on("elegir_cartas", handleShowAshesOptions);
 
     const handleEventoJugado = (payload: any) => {
       const datos = payload?.datos ?? payload;
-      const eventName = String(datos?.event_name ?? datos?.eventName);
-      if (eventName === "delay_murderer_escape") {
-        setMensajeNotificacion("Se retrasa el escape del asesino");
+      if ( payload.event_code === "23") {
+        setMensajeNotificacion("Se Jugo Delay The Murderer Scape");
         setMostrarNotificacion(true);
-      } else if (eventName === "early_train_to_paddington") {
+      } else if ( payload.event_code === "24") {
         setMensajeEarlyTrain(
-          "El escape del Asesino está cerca, las primeras 6 cartas del mazo regular han sido descartadas",
+          "Se Jugo Early Train To Paddington",
         );
         setMostrarEarlyTrain(true);
       } else {
         console.warn("evento_jugado desconocido", datos);
       }
     };
-    on("evento_jugado", handleEventoJugado);
+    on("evento_pendiente", handleEventoJugado);
 
     return () => {
       off("partida_termino", handlePartidaTermino);
-      off("elegir_cartas", handleElegirCartasRouter);
-      off("evento_jugado", handleEventoJugado);
+      off("elegir_cartas", handleShowAshesOptions);
+      off("evento_pendiente", handleEventoJugado);
     };
     // eslint-disable-next-line
-  }, [gameId, myCards]);
+  }, [gameId]);
 
   const handleEndTurn = async () => {
     try {
@@ -249,7 +230,7 @@ function InterfazPartida({
         setMiTurno(false);
         return;
       }
-
+      console.log("robar:", gameId, myPlayerID);
       await Api.putData(`robar/${gameId}/${myPlayerID}`, {});
 
       const data = await Api.putData(`pasar_turno/${gameId}`, {});
@@ -267,13 +248,15 @@ function InterfazPartida({
       card_ids: [cartaJugada.card_id],
     };
 
-    if (cartaJugada.description === "20" || cartaJugada.description === "19") {
+    if (cartaJugada.description === "20") {
       setCartaEventoEnJuego(cartaJugada);
     }
 
     try {
+      console.log("datos de la jugada:", datosDeLaJugada);
       const respuestaJugar = await Api.putData(`jugar_carta`, datosDeLaJugada);
-      console.log("Respuesta de /jugar_carta:", respuestaJugar);
+      // console.log("Respuesta de /jugar_carta:", respuestaJugar);
+      // El frontend ya no abre el modal, espera el evento del WebSocket.
     } catch (error) {
       console.error("El servidor rechazó la jugada:", error);
       alert("No puedes jugar esa carta en este momento.");
@@ -282,17 +265,7 @@ function InterfazPartida({
   };
 
   const handleCartaElegidaDeCenizas = async (cartaElegida: Card) => {
-    let evento_id_a_enviar: number | null = null;
-    
-    if (eventoIdFromPayload) {
-      // Es "Dead Card Folly", usamos el ID que guardamos del payload
-      evento_id_a_enviar = eventoIdFromPayload;
-    } else if (cartaEventoEnJuego) {
-      // Es "Look into the Ashes", usamos el ID que guardamos al jugar la carta
-      evento_id_a_enviar = cartaEventoEnJuego.card_id;
-    }
-
-    if (!evento_id_a_enviar) {
+    if (!cartaEventoEnJuego) {
       console.error(
         "Error crítico: No se encontró la carta de evento original.",
       );
@@ -304,7 +277,7 @@ function InterfazPartida({
       game_id: gameId,
       selected_card_id: cartaElegida.card_id,
       event_name: "card_selection",
-      event_card_id: evento_id_a_enviar,
+      event_card_id: cartaEventoEnJuego.card_id,
       available_cards: cartasParaElegir,
     };
 
@@ -313,10 +286,8 @@ function InterfazPartida({
         `elegir_carta`,
         datosDeLaEleccion,
       );
-      console.log("Respuesta de /elegir_carta:", respuestaElegir);
-      setMostrarModalAshes(false);
+      setMostrarModalAshes(null);
       setCartaEventoEnJuego(null);
-      setEventoIdFromPayload(null);
     } catch (error) {
       console.error("El servidor rechazó la elección:", error);
       alert("No se pudo procesar tu elección.");
@@ -324,7 +295,7 @@ function InterfazPartida({
   };
 
   const handleCerrarModal = () => {
-    setMostrarModalAshes(false);
+    setMostrarModalAshes(null);
     setCartaEventoEnJuego(null);
   };
 
@@ -362,40 +333,52 @@ function InterfazPartida({
         descarteCompleto={descarteCompleto}
         setDescarteCompleto={setDescarteCompleto}
       />
-      <SeleccionarJugador myPlayerID={myPlayerID} players={players} />
+      <SeleccionarJugador myPlayerID={myPlayerID} players={players} myCards={myCards}/>
       <SeleccionarJugadorEvento
         myPlayerID={myPlayerID}
         players={players}
         gameId={gameId}
+        myCards={myCards}
       />
 
-      <SeleccionarSecreto myPlayerID={myPlayerID} players={players} />
-      {mostrarModalAshes && (
-        <ModalSeleccionCartas
-          cartas={cartasParaElegir}
-          onCartaSeleccionada={handleCartaElegidaDeCenizas}
-          onCerrar={handleCerrarModal}
-        />
-      )}
+      <SeleccionarSecreto myPlayerID={myPlayerID} players={players} myCards={myCards}/>
+      
+      <ModalSeleccionCartas
+        cartas={cartasParaElegir}
+        onCartaSeleccionada={handleCartaElegidaDeCenizas}
+        onCerrar={handleCerrarModal}
+        myCards={myCards}
+        mostrarModalAshes={mostrarModalAshes}
+        setMostrarModalAshes={setMostrarModalAshes}
+        gameId={gameId}
+        myPlayerId={myPlayerID}
+        eventCardId={cardId}
+        actorId={actorId}
+      />
+
       <SeleccionarSet
         myPlayerID={myPlayerID}
         players={players}
         setDescarteCompleto={setDescarteCompleto}
+        myCards={myCards}
       />
       <VentanaDelayEscape
         isOpen={mostrarNotificacion}
         mensaje={mensajeNotificacion}
         onCerrar={() => setMostrarNotificacion(false)}
+        myCards={myCards}
+        myPlayerID={myPlayerID}
+        gameId={gameId}
       />
       <VentanaEarlyTrainToPaddington
         isOpen={mostrarEarlyTrain}
         mensaje={mensajeEarlyTrain}
         onCerrar={() => setMostrarEarlyTrain(false)}
+        myCards={myCards}
+        myPlayerID={myPlayerID}
+        gameId={gameId}
       />
-      <ElegirDireccion 
-        myPlayerID={myPlayerID} 
-        players={players} 
-      />
+      <NSFNotification players={players}/>
     </div>
   );
 }
