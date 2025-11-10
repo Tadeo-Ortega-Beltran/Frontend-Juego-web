@@ -20,6 +20,7 @@ function PanelJugador({
   descarteCompleto,
   setDescarteCompleto,
   enDesgracia,
+  setDrawDraft,
 }: {
   gameId: number;
   myPlayerID: number;
@@ -34,6 +35,7 @@ function PanelJugador({
   descarteCompleto: boolean;
   setDescarteCompleto: React.Dispatch<React.SetStateAction<boolean>>;
   enDesgracia: boolean;
+  setDrawDraft: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
   const [selectedCards, setSelectedCards] = useState<number[]>([]);
   const [selectedDescription, setSelectedDescription] = useState<string[]>([]);
@@ -161,19 +163,16 @@ function PanelJugador({
     setSelectedDescription([]);
   };
 
-  const deshabilitarDescartar = 
-    selectedCards.length === 0 ||
-    (enDesgracia && selectedCards.length > 1);
+  const deshabilitarDescartar =
+    selectedCards.length === 0 || (enDesgracia && selectedCards.length > 1);
 
-    const NOT_SO_FAST_ID = "16";
+  const NOT_SO_FAST_ID = "16";
 
-    const isNotSoFastSelected = 
-      selectedCards.length === 1 && 
-      selectedDescription[0] === NOT_SO_FAST_ID;
+  const isNotSoFastSelected =
+    selectedCards.length === 1 && selectedDescription[0] === NOT_SO_FAST_ID;
 
-      const deshabilitarJugarEvento = 
-      selectedCards.length !== 1 || 
-      (enDesgracia && !isNotSoFastSelected);
+  const deshabilitarJugarEvento =
+    selectedCards.length !== 1 || (enDesgracia && !isNotSoFastSelected);
 
   return (
     <div id="panel">
@@ -216,6 +215,7 @@ function PanelJugador({
                 setDescarteCompleto={setDescarteCompleto}
                 enDesgracia={enDesgracia}
                 detectiveSetsByPlayer={detectiveSetsByPlayer}
+                setDrawDraft={setDrawDraft}
               />
             }
           </div>
@@ -223,7 +223,7 @@ function PanelJugador({
       </div>
       <div id="cartas_mano">
         {myCards.map((card, idx) => (
-          <img 
+          <img
             key={card.card_id}
             id={idx === myCards.length - 1 ? "carta_mano_ultima" : undefined}
             className={`carta_mano${miTurno ? " carta_mano_mi_turno" : ""} ${
