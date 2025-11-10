@@ -13,6 +13,7 @@ import SeleccionarSet from "../Seleccionar/SeleccionarSet";
 import SeleccionarSetAñadirDet from "../VentanaAñadirDetective/SeleccionarSetAñadirDet";
 import VentanaDelayEscape from "../VentanaDelayEscape/VentanaDelayEscape";
 import VentanaEarlyTrainToPaddington from "../VentanaEarlyTrainToPaddington/VentanaEarlyTrainToPaddington";
+import VentanaCardTrade from "../VentanaCardTrade/VentanaCardTrade";
 import NSFNotification from "../NotSoFastComponent/NSFNotification";
 import ModalElegirDireccion from "../ElegirDireccion/ElegirDireccion";
 import ElegirCartasDeadCardFolly from "../ElegirCartasDeadCardFolly/ElegirCartasDeadCardFolly";
@@ -84,8 +85,8 @@ function InterfazPartida({
   const [mensajeNotificacion, setMensajeNotificacion] = useState("");
   const [mostrarEarlyTrain, setMostrarEarlyTrain] = useState(false);
   const [mensajeEarlyTrain, setMensajeEarlyTrain] = useState("");
+  const [mostrarVentanaCardTrade, setMostrarVentanaCardTrade] = useState(false);
   const [enDesgracia, setEnDesgracia] = useState(false);
-
   const [cardId, setCardId] = useState(0); // solo para look into the ashes
   const [actorId, setActorId] = useState(0); // solo para look in to the ashes
   const [mostrarModalDCF, setMostrarModalDCF] = useState(false);
@@ -643,6 +644,9 @@ function InterfazPartida({
         myCards={myCards}
         myPlayerID={myPlayerID}
         gameId={gameId}
+      />
+      <VentanaCardTrade
+        myPlayerID={myPlayerID}
       />
       <NSFNotification players={players}/>
       <ModalElegirDireccion 

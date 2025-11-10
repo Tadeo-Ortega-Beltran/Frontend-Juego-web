@@ -74,14 +74,26 @@ function PanelJugador({
       }
     };
 
+    // Handler para el evento carta_enviada (Card Trade)
+    const handleCartaEnviada = (payload: any) => {
+      const p = payload.datos ?? payload;
+      if (p.from_player_id === myPlayerID) {
+        setMyCards(p.from_player_hand);
+      } else if (p.to_player_id === myPlayerID) {
+        setMyCards(p.to_player_hand);
+      }
+    };
+
     on("jugador_repone", handleJugadorRepone);
     on("jugador_descarta", handleJugadorDescarto);
     on("cambio_de_turno", handleCambioDeTurno);
+    on("carta_enviada", handleCartaEnviada);
 
     return () => {
       off("jugador_descarta", handleJugadorDescarto);
       off("cambio_de_turno", handleCambioDeTurno);
       off("jugador_repone", handleJugadorRepone);
+      off("carta_enviada", handleCartaEnviada);
     };
   }, [myPlayerID, setMyCards, setDescarteCompleto]);
 
