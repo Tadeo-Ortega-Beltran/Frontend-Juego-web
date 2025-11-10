@@ -388,12 +388,41 @@ function InterfazPartida({
     };
     on("carta_enviada", handleCartaEnviada);
 
+    const handleDSActualizada = (payload: any) => {
+      // Verificar que el payload tenga la estructura esperada
+      if (!payload || !Array.isArray(payload.players_social_disgrace)) {
+        console.warn(
+          "Payload de desgracia_social_actualizada inválido:",
+          payload,
+        );
+        return;
+      }
+
+      // Buscar mi jugador en el array de updates
+      const miActualizacion = payload.players_social_disgrace.find(
+        (update: any) => update.player_id === myPlayerID,
+      );
+
+      // Si encontré mi actualización y desgracia_social es true
+      if (miActualizacion && miActualizacion.desgracia_social === true) {
+        setEnDesgracia(true);
+      } else if (
+        miActualizacion &&
+        miActualizacion.desgracia_social === false
+      ) {
+        // Opcional: resetear si vuelve a false
+        setEnDesgracia(false);
+      }
+    };
+
+    on("desgracia_social_actualizada", handleDSActualizada);
     return () => {
       off("partida_termino", handlePartidaTermino);
       off("elegir_cartas", handleElegirCartasRouter);
       off("evento_pendiente", handleEventoJugado);
       off("enviar_carta", handleEnviarCarta);
       off("carta_enviada", handleCartaEnviada);
+      off("desgracia_social_actualizada", handleDSActualizada);
     };
     // eslint-disable-next-line
   }, [gameId]);
@@ -439,18 +468,6 @@ function InterfazPartida({
       console.log("Error al intentar terminal el turno:", err);
     }
   };
-
-  useEffect(() => {
-    const todosRevelados =
-      mySecrets.length > 0 &&
-      mySecrets.every((secreto) => secreto.revelado === true);
-
-    setEnDesgracia(todosRevelados);
-
-    if (todosRevelados) {
-      console.log("LOG: Has entrado en Desgracia Social.");
-    }
-  }, [mySecrets]);
 
   const handleJugarCarta = async (cartaJugada: Card) => {
     const datosDeLaJugada = {
