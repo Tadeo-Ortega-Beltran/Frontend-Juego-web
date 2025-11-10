@@ -121,7 +121,7 @@ export default function VentanaCardTrade({ myPlayerID }) {
     return (
       <div className="overlay-notificacion">
         <div className="modal-notificacion">
-          <p>Dos jugadores están intercambiando cartas...</p>
+          <p>Se jugó Card Trade y dos jugadores están intercambiando cartas...</p>
           <button onClick={() => setCerrarEspectador(true)}>
             Cerrar
           </button>
@@ -130,22 +130,14 @@ export default function VentanaCardTrade({ myPlayerID }) {
     );
   }
 
-  if (!esPropio) {
+  else if (visible && esPropio) {
     return (
-      <div className="ventana-card-trade">
-        <h2>Se están intercambiando cartas</h2>
-      </div>
+        <ModalSeleccionCartas
+        cartas={miChoice?.hand ?? []}
+        onCartaSeleccionada={handleCartaSeleccionada}
+        onCerrar={handleClose}
+        />
     );
   }
-
-  // Usar el modal reutilizable para selección de cartas, sacando las cartas de la mano del jugador
-  return (
-    <ModalSeleccionCartas
-      cartas={miChoice?.hand ?? []}
-      onCartaSeleccionada={handleCartaSeleccionada}
-      onCerrar={handleClose}
-    />
-  );
 }
-
 
