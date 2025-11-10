@@ -17,6 +17,7 @@ import NSFNotification from "../NotSoFastComponent/NSFNotification";
 import ModalElegirDireccion from "../ElegirDireccion/ElegirDireccion";
 import ElegirCartasDeadCardFolly from "../ElegirCartasDeadCardFolly/ElegirCartasDeadCardFolly";
 import VentanaEsperaDCF from "../VentanaEsperaDCF/VentanaEsperaDCF";
+import VotacionPYS from "../VotacionPYS/VotacionPYS";
 
 export interface Secret {
   secret_id: number;
@@ -81,6 +82,7 @@ function InterfazPartida({
   const [mensajeNotificacion, setMensajeNotificacion] = useState("");
   const [mostrarEarlyTrain, setMostrarEarlyTrain] = useState(false);
   const [mensajeEarlyTrain, setMensajeEarlyTrain] = useState("");
+  const [enDesgracia, setEnDesgracia] = useState(false);
 
   const [cardId, setCardId] = useState(0); // solo para look into the ashes
   const [actorId, setActorId] = useState(0); // solo para look in to the ashes
@@ -189,7 +191,7 @@ function InterfazPartida({
         setGanadores(ganadoresNombres);
         setScreen("victory");
 
-        return currentPlayers; // No modificar el estado
+        return currentPlayers;
       });
     };
 
@@ -408,6 +410,19 @@ function InterfazPartida({
     }
   };
 
+
+  useEffect(() => {
+    const todosRevelados =
+      mySecrets.length > 0 && mySecrets.every((secreto) => secreto.revelado === true);
+
+    setEnDesgracia(todosRevelados);
+
+    if (todosRevelados) {
+      console.log("LOG: Has entrado en Desgracia Social.");
+    }
+  }, [mySecrets]);
+
+
   const handleJugarCarta = async (cartaJugada: Card) => {
     const datosDeLaJugada = {
       player_id: myPlayerID,
@@ -541,6 +556,7 @@ function InterfazPartida({
         onJugarCarta={handleJugarCarta}
         descarteCompleto={descarteCompleto}
         setDescarteCompleto={setDescarteCompleto}
+        enDesgracia={enDesgracia}
       />
       <SeleccionarJugador myPlayerID={myPlayerID} players={players} myCards={myCards}/>
       <SeleccionarJugadorEvento
@@ -603,6 +619,7 @@ function InterfazPartida({
         onCartaSeleccionada={handleCartaElegidaDeDCF}
       />
       <VentanaEsperaDCF isOpen={esperandoJugadoresDCF} />
+      <VotacionPYS myPlayerID={myPlayerID} players={players} />
     </div>
   );
 }
