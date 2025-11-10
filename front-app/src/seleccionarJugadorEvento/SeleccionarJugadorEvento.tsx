@@ -59,7 +59,12 @@ function SeleccionarJugadorEvento({
         setMessageEvent("And Then There Was One More");
         setMostrarNSF(true);
       }
-      if (myPlayerID === data.actor_player_id) {
+      if (data.event_name === "point_your_suspicions"){
+        setEventSecretId(data.secret_id);
+        setEventCardId(data.event_card_id ?? null);
+        setSelectPlayer(true);
+      }
+      else if (myPlayerID === data.actor_player_id) {
         if(data.secret_id) {
           setEventSecretId(data.secret_id);
           setEventCardId(data.event_card_id ?? null);
