@@ -40,6 +40,7 @@ function App() {
     };
 
     const revelarAsesino = (data) => {
+      console.log("asesino:", data)
       const asesinoObj = data.asesino;
       const compliceObj = data.complice;
       setAsesino(asesinoObj);

@@ -126,6 +126,10 @@ function SeleccionarJugadorEvento({
     <div className="overlay">
       <div className="seleccionarJugador">
         <h2>Seleccionar Jugador</h2>
+        { (messageEvent === "Point your suspicions") ? 
+            <NotSoFast myCards={myCards} myPlayerId={myPlayerID} gameId={gameId} effect_type={"event"} 
+                         event_card_id={eventCardId} actor_player_id={actorId} setId={0} /> : (null)
+        }
         <div className="jugadores">
           { (messageEvent === "Point your suspicions") ? 
             <NotSoFast myCards={myCards} myPlayerId={myPlayerID} gameId={gameId} effect_type={"event"} 

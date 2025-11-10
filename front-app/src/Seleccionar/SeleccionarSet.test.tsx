@@ -3,6 +3,7 @@ import SeleccionarSet from "./SeleccionarSet";
 import { vi, describe, it, beforeEach, expect } from "vitest";
 import * as Websocket from "../services/Websocket";
 import * as Api from "../services/Api";
+import NotSoFast from "../NotSoFastComponent/NotSoFast";
 
 vi.mock("../NotSoFastComponent/NotSoFast", () => ({
   default: () => <div>Mocked NotSoFast</div>,
@@ -18,6 +19,10 @@ vi.mock("../services/Api", () => ({
   default: {
     putData: vi.fn(),
   },
+}));
+
+vi.mock("../NotSoFastComponent/NotSoFast", () => ({
+  default: () => <div>Mocked NotSoFast</div>,
 }));
 
 describe("SeleccionarSet", () => {
@@ -119,7 +124,7 @@ describe("SeleccionarSet", () => {
       player_id: 1,
       game_id: 99,
       set_id: 10,
-      event_type: "Another Victim",
+      event_type: "another_victim",
       card_id: 123,
     });
 

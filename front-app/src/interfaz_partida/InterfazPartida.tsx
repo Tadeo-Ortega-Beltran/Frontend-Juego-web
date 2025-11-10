@@ -14,6 +14,9 @@ import SeleccionarSetAñadirDet from "../VentanaAñadirDetective/SeleccionarSetA
 import VentanaDelayEscape from "../VentanaDelayEscape/VentanaDelayEscape";
 import VentanaEarlyTrainToPaddington from "../VentanaEarlyTrainToPaddington/VentanaEarlyTrainToPaddington";
 import NSFNotification from "../NotSoFastComponent/NSFNotification";
+import ModalElegirDireccion from "../ElegirDireccion/ElegirDireccion";
+import ElegirCartasDeadCardFolly from "../ElegirCartasDeadCardFolly/ElegirCartasDeadCardFolly";
+import VentanaEsperaDCF from "../VentanaEsperaDCF/VentanaEsperaDCF";
 import VotacionPYS from "../VotacionPYS/VotacionPYS";
 
 export interface Secret {
@@ -65,6 +68,7 @@ function InterfazPartida({
   const [primerTurno, setPrimerTurno] = useState<number | null>(null);
   const [asesino, setAsesinoId] = useState<number | null>(null);
   const [complice, setCompliceId] = useState<number | null>(null);
+  const [mostrarModalAshes, setMostrarModalAshes] = useState<boolean | null>(null);
   // Sets de detective por jugador: player_id -> array de { setId, images }
   const [detectiveSetsByPlayer, setDetectiveSetsByPlayer] = useState<Record<number, DetectiveSetInfo[]>>({});
   const [mostrarModalAshes, setMostrarModalAshes] = useState<boolean | null>(null);
@@ -79,6 +83,17 @@ function InterfazPartida({
   const [mensajeNotificacion, setMensajeNotificacion] = useState("");
   const [mostrarEarlyTrain, setMostrarEarlyTrain] = useState(false);
   const [mensajeEarlyTrain, setMensajeEarlyTrain] = useState("");
+  const [enDesgracia, setEnDesgracia] = useState(false);
+
+  const [cardId, setCardId] = useState(0); // solo para look into the ashes
+  const [actorId, setActorId] = useState(0); // solo para look in to the ashes
+  const [mostrarModalDCF, setMostrarModalDCF] = useState(false);
+  const [eventoIdFromPayload, setEventoIdFromPayload] = useState<number | null>(null);
+  const [dcfToPlayerId, setDcfToPlayerId] = useState<number | null>(null);
+  const [cartasSnapshotDCF, setCartasSnapshotDCF] = useState<Card[]>([]);
+  const [esperandoJugadoresDCF, setEsperandoJugadoresDCF] = useState(false);
+  const [dcfPlayerCount, setDcfPlayerCount] = useState(0); // Cuántos jugadores esperamos
+  const [dcfCounter, setDcfCounter] = useState(0); // Cuántos han terminado
 
   const [cardId, setCardId] = useState(0); // solo para look into the ashes
   const [actorId, setActorId] = useState(0); // solo para look in to the ashes
@@ -180,30 +195,67 @@ function InterfazPartida({
         setGanadores(ganadoresNombres);
         setScreen("victory");
 
-        return currentPlayers; // No modificar el estado
+        return currentPlayers;
       });
     };
 
     on("partida_termino", handlePartidaTermino);
 
-    const handleShowAshesOptions = (payload: any) => {
-      if(payload.event_name === "look_into_ashes"){
+    const handleElegirCartasRouter = (payload: any) => {
+      
+      if (payload.event_name === "look_into_ashes") {
         setActorId(payload.player_id);
         setCardId(payload.event_card_id);
-
         if (payload.player_id === myPlayerID) {
-          const cardOptions = payload.available_cards; //acá hay que ver que campo es el que debo poner
+          const cardOptions = payload.available_cards;
           if (cardOptions && Array.isArray(cardOptions)) {
             setCartasParaElegir(cardOptions);
-            setMostrarModalAshes(true); // Abre el modal ahora
+            setMostrarModalAshes(true);
           }
-        }  else {
-          // Si NO soy yo → soy espectador
-          setMostrarModalAshes(false); // Mostrar NotSoFast
+        } else {
+          setMostrarModalAshes(false);
         }
+      } 
+      else if (payload.event_name === "dead_card_folly") {
+        
+        console.log("Payload 'elegir_cartas' (DCF) RECIBIDO:", payload);
+
+        // ... (Tu lógica para encontrar 'myPairing' se queda igual)
+        const pairs = payload.pairs;
+        if (!pairs || !Array.isArray(pairs)) {
+          console.error("DCF Error: 'pairs' no es un array en el payload 'elegir_cartas'", payload);
+          return;
+        }
+        const myPairing = pairs.find(pair => pair.from_player_id === myPlayerID);
+        if (!myPairing) {
+          console.error(`DCF Error: No pude encontrar mi player_id (${myPlayerID}) en la lista 'pairs'`, pairs);
+          return;
+        }
+        
+        // Guardamos los IDs
+        setEventoIdFromPayload(payload.event_card_id);
+        setDcfToPlayerId(myPairing.to_player_id);
+
+        // --- ¡AQUÍ ESTÁ EL ARREGLO! ---
+        
+        // 4. Creamos la "foto" (snapshot) de la mano actual
+        // (Esto también arregla el bug anterior de que se veía la carta jugada)
+        const manoActualFiltrada = myCards.filter(carta => {
+          // Excluye la carta que se acaba de jugar (si 'cartaEventoEnJuego' existe)
+          return !cartaEventoEnJuego || carta.card_id !== cartaEventoEnJuego.card_id;
+        });
+
+        // 5. Guardamos esa "foto" en el NUEVO estado
+        setCartasSnapshotDCF(manoActualFiltrada);
+
+        setDcfPlayerCount(pairs.length);
+        // 2. Reseteamos el contador de "terminados"
+        setDcfCounter(0);
+        // 3. Abrimos el modal de selección
+        setMostrarModalDCF(true);
       }
     };
-    on("elegir_cartas", handleShowAshesOptions);
+    on("elegir_cartas", handleElegirCartasRouter);
 
     const handleEventoJugado = (payload: any) => {
       const datos = payload?.datos ?? payload;
@@ -221,13 +273,126 @@ function InterfazPartida({
     };
     on("evento_pendiente", handleEventoJugado);
 
+    const handleEnviarCarta = async (payload: any) => {
+      console.log("RAW PAYLOAD 'enviar_carta' RECIBIDO:", payload);
+      
+      // Usamos el 'payload' directamente como me dijiste
+      if (!payload) {
+        console.error("Payload 'enviar_carta' inválido:", payload);
+        return;
+      }
+
+      // Comprobamos si el payload es para mí
+      // (Usamos una comprobación robusta por si acaso)
+      const remitente_id = payload.player_id || payload.from_player_id;
+      if (remitente_id !== myPlayerID) {
+        return;
+      }
+
+      // Leemos el 'eventoIdFromPayload' del estado
+      // (¡OJO! Esto puede causar 'stale state', pero es lo que pediste)
+      if (!eventoIdFromPayload) {
+        console.error("Error: 'enviar_carta' recibido, pero 'eventoIdFromPayload' (state) es null.");
+        return; 
+      }
+
+      const body = {
+        game_id: payload.game_id,
+        from_player_id: remitente_id,
+        to_player_id: payload.to_player_id,
+        card_id: payload.selected_card.card_id,
+        event_card_id: eventoIdFromPayload // <-- Lo lee del estado
+      };
+      
+      if (!body.card_id) {
+          console.error("Error: 'enviar_carta' no trajo 'selected_card.card_id'", payload);
+          return;
+      }
+      if (!body.to_player_id) {
+        // ¡Si esto pasa, el bug del backend (to_player_id: null) sigue ahí!
+        console.error("Error: 'enviar_carta' recibido, pero 'to_player_id' sigue siendo null.", payload);
+        alert("Error del servidor: El destinatario de la carta es nulo.");
+        return;
+      }
+
+      console.log("Intentando llamar a /enviar_carta con este body:", body);
+
+      try {
+        await Api.putData(`enviar_carta`, body);
+        console.log("LOG: Carta enviada exitosamente via /enviar_carta.");
+        
+        // Limpiamos AMBOS estados
+        setEventoIdFromPayload(null);
+        setDcfToPlayerId(null); // <-- Limpiamos el nuevo estado
+
+      } catch (err) {
+        console.error("Error al llamar a /enviar_carta:", err, "Body enviado:", body);
+        alert("Error al enviar tu carta. El juego puede estar desincronizado.");
+      }
+    };
+    on("enviar_carta", handleEnviarCarta);
+
+    const handleCartaEnviada = (payload: any) => {
+      if (!payload) {
+        console.error("Payload 'carta_enviada' inválido, sin 'datos':", payload);
+        return;
+      }
+
+      setDcfCounter(prev => prev + 1);
+      
+      const fromId = payload.from_player_id;
+      const toId = payload.to_player_id;
+      const fromHand = payload.from_player_hand;
+      const toHand = payload.to_player_hand;
+
+      console.log(`LOG: 'carta_enviada' recibida. ${fromId} -> ${toId}`);
+
+      if (myPlayerID === fromId) {
+        setMyCards(fromHand);
+      } else if (myPlayerID === toId) {
+        setMyCards(toHand);
+      }
+      setPlayers(currentPlayers => 
+        currentPlayers.map(player => {
+          if (player.player_id === fromId) {
+            return { ...player, player_cards: fromHand };
+          }
+          if (player.player_id === toId) {
+            return { ...player, player_cards: toHand };
+          }
+          return player; 
+        })
+      );
+    };
+    on("carta_enviada", handleCartaEnviada);
+
     return () => {
       off("partida_termino", handlePartidaTermino);
-      off("elegir_cartas", handleShowAshesOptions);
+      off("elegir_cartas", handleElegirCartasRouter);
       off("evento_pendiente", handleEventoJugado);
+      off("enviar_carta", handleEnviarCarta);
+      off("carta_enviada", handleCartaEnviada);
     };
     // eslint-disable-next-line
   }, [gameId]);
+
+  useEffect(() => {
+    // No hacer nada si el contador o el total es 0
+    if (dcfCounter === 0 || dcfPlayerCount === 0) {
+      return;
+    }
+
+    console.log(`Progreso DCF: ${dcfCounter} / ${dcfPlayerCount} intercambios completados.`);
+
+    // Si el número de "cartas enviadas" es igual o mayor al de jugadores
+    if (dcfCounter >= dcfPlayerCount) {
+      console.log("¡Todos los intercambios DCF completados! Cerrando modal de espera.");
+      
+      setEsperandoJugadoresDCF(false); // <-- ¡Cerrar modal!
+      setDcfCounter(0); // <-- Reset
+      setDcfPlayerCount(0); // <-- Reset
+    }
+  }, [dcfCounter, dcfPlayerCount]);
 
   const handleEndTurn = async () => {
     try {
@@ -249,6 +414,19 @@ function InterfazPartida({
     }
   };
 
+
+  useEffect(() => {
+    const todosRevelados =
+      mySecrets.length > 0 && mySecrets.every((secreto) => secreto.revelado === true);
+
+    setEnDesgracia(todosRevelados);
+
+    if (todosRevelados) {
+      console.log("LOG: Has entrado en Desgracia Social.");
+    }
+  }, [mySecrets]);
+
+
   const handleJugarCarta = async (cartaJugada: Card) => {
     const datosDeLaJugada = {
       player_id: myPlayerID,
@@ -256,7 +434,7 @@ function InterfazPartida({
       card_ids: [cartaJugada.card_id],
     };
 
-    if (cartaJugada.description === "20") {
+    if (cartaJugada.description === "20" || cartaJugada.description === "19") {
       setCartaEventoEnJuego(cartaJugada);
     }
 
@@ -307,6 +485,45 @@ function InterfazPartida({
     setCartaEventoEnJuego(null);
   };
 
+  const handleCartaElegidaDeDCF = async (cartaElegida: Card) => {
+    
+    // Leemos AMBOS estados
+    const evento_id_a_enviar = eventoIdFromPayload;
+    const to_player_id_a_enviar = dcfToPlayerId; // <-- Leemos el nuevo estado
+
+    if (!evento_id_a_enviar) {
+      console.error("Error crítico DCF: eventoIdFromPayload es null.");
+      return; 
+    }
+    if (!to_player_id_a_enviar) {
+      console.error("Error crítico DCF: dcfToPlayerId es null (el estado está vacío).");
+      return; 
+    }
+    
+    const datosDeLaEleccion = {
+      player_id: myPlayerID,
+      game_id: gameId,
+      selected_card_id: cartaElegida.card_id,
+      event_name: "dead_card_folly", 
+      event_card_id: evento_id_a_enviar,
+      available_cards: myCards,
+      to_player_id: to_player_id_a_enviar, // <-- ¡Añadimos el 'to_player_id' a la API!
+    };
+    
+    console.log("Intentando llamar a /elegir_carta con este body:", datosDeLaEleccion);
+
+    try {
+      await Api.putData(`elegir_carta`, datosDeLaEleccion);
+      setMostrarModalDCF(false);
+      setCartasSnapshotDCF([]);
+      setEsperandoJugadoresDCF(true);
+      // (No limpiamos los estados aquí, esperamos a 'handleEnviarCarta')
+    } catch (error) {
+      console.error("El servidor rechazó la elección (DCF):", error, "Body enviado:", datosDeLaEleccion);
+      alert("No se pudo procesar tu elección.");
+    }
+  };
+
   // HTML MODULO
 
   return (
@@ -343,6 +560,7 @@ function InterfazPartida({
         onJugarCarta={handleJugarCarta}
         descarteCompleto={descarteCompleto}
         setDescarteCompleto={setDescarteCompleto}
+        enDesgracia={enDesgracia}
       />
       <SeleccionarJugador myPlayerID={myPlayerID} players={players} myCards={myCards}/>
       <SeleccionarJugadorEvento
@@ -396,6 +614,16 @@ function InterfazPartida({
         gameId={gameId}
       />
       <NSFNotification players={players}/>
+      <ModalElegirDireccion 
+        myPlayerID={myPlayerID} 
+        players={players} 
+      />
+      <ElegirCartasDeadCardFolly
+        isOpen={mostrarModalDCF}
+        cartas={cartasSnapshotDCF}
+        onCartaSeleccionada={handleCartaElegidaDeDCF}
+      />
+      <VentanaEsperaDCF isOpen={esperandoJugadoresDCF} />
       <VotacionPYS myPlayerID={myPlayerID} players={players} />
     </div>
   );
