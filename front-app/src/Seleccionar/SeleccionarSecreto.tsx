@@ -2,18 +2,21 @@ import { useEffect, useState } from "react";
 import { on, off } from "../services/Websocket";
 import "./SeleccionarSecreto.css";
 import Api from "../services/Api";
+import NotSoFast from "../NotSoFastComponent/NotSoFast";
 
-function SeleccionarSecreto({ myPlayerID, players }) {
-  const [selectSecret, setSelectSecret] = useState(false);
-  const [selectSecretEV, setSelectSecretEV] = useState(false);
-  const [setId, setSetId] = useState(0);
-  const [eventCardId, setEventCardId] = useState(0);
-  const [gameId, setGameId] = useState(0);
-  const [groupedSecrets, setGroupedSecrets] = useState({});
-  const [verSecrets, setVerSecrets] = useState(false);
-  const [actorPlayer, setActorPlayer] = useState(null);
-  const [eventSelect, setEventSelect] = useState(false);
-  const [activeEvent, setActiveEvent] = useState<string | null>(null);
+function SeleccionarSecreto({ myPlayerID, players, myCards}) {
+    const [selectSecret, setSelectSecret] = useState(false);
+    const [selectSecretEV, setSelectSecretEV] = useState(false);
+    const [setId, setSetId] = useState(0);
+    const [eventCardId, setEventCardId] = useState(0);
+    const [gameId, setGameId] = useState(0);
+    const [groupedSecrets, setGroupedSecrets] = useState({});
+    const [verSecrets, setVerSecrets] = useState(false);
+    const [actorPlayer, setActorPlayer] = useState(null);
+    const [actorId, setActorId] = useState(0);
+    const [eventSelect, setEventSelect] = useState(false);
+    const [mostrarNSF, setMostrarNSF] = useState(false);
+    const [activeEvent, setActiveEvent] = useState<string | null>(null);
 
   const elegirSecretoSet = async (secretId) => {
     try {
@@ -85,25 +88,38 @@ function SeleccionarSecreto({ myPlayerID, players }) {
           setVerSecrets(false);
           setGroupedSecrets(agruparPorJugador(filtrados));
           setSelectSecret(true);
+          setMostrarNSF(false);
         } else {
           setActorPlayer(
             players.find((p) => p.player_id === data.actor_player_id) || null,
           );
           setEventSelect(false);
+          setMostrarNSF(true);
         }
       } else if (data.set_name === "Parker Pyne") {
+        filtrados = data.secrets.filter((s) => s.revealed);
+        // Si NO hay secretos revelados → no mostrar nada a nadie
+        if (filtrados.length === 0) {
+            setActorPlayer(null);
+            setSelectSecret(false);
+            setSelectSecretEV(false);
+            setVerSecrets(false);
+            setMostrarNSF(false);
+            return;
+        }
         if (myPlayerID === data.actor_player_id) {
-          filtrados = data.secrets.filter((s) => s.revealed);
           setSetId(data.set_id);
           setGameId(data.game_id);
           setVerSecrets(true);
           setGroupedSecrets(agruparPorJugador(filtrados));
           setSelectSecret(true);
+          setMostrarNSF(false);
         } else {
           setActorPlayer(
             players.find((p) => p.player_id === data.actor_player_id) || null,
           );
           setEventSelect(false);
+          setMostrarNSF(true);
         }
       } else {
         if (myPlayerID === data.target_player_id) {
@@ -115,11 +131,13 @@ function SeleccionarSecreto({ myPlayerID, players }) {
           setVerSecrets(true);
           setGroupedSecrets(agruparPorJugador(filtrados));
           setSelectSecret(true);
+          setMostrarNSF(true);
         } else {
           setActorPlayer(
             players.find((p) => p.player_id === data.target_player_id) || null,
           );
           setEventSelect(false);
+          setMostrarNSF(false);
         }
       }
     };
@@ -128,6 +146,9 @@ function SeleccionarSecreto({ myPlayerID, players }) {
 
     const handleElegirSecretoEv = (data) => {
       let filtrados = [];
+      setActorId(data.actor_player_id);
+      setEventCardId(data.event_card_id);
+      setGameId(data.game_id);
 
       if (myPlayerID === data.actor_player_id) {
         console.log(data);
@@ -145,6 +166,7 @@ function SeleccionarSecreto({ myPlayerID, players }) {
         setGameId(data.game_id);
         setSelectSecretEV(true);
         setGroupedSecrets(agruparPorJugador(filtrados));
+        setMostrarNSF(false);
       } else {
         setActorPlayer(
           players.find((p) => p.player_id === data.actor_player_id) || null,
@@ -154,29 +176,37 @@ function SeleccionarSecreto({ myPlayerID, players }) {
         } else {
           setActiveEvent("And Then There Was One More");
         }
+        setMostrarNSF(true);
         setEventSelect(true);
       }
     };
 
     const handleQuitarEspectador = () => {
-      setActorPlayer(null);
-    };
+        setActorPlayer(null);
+        setSelectSecret(false);
+        setSelectSecretEV(false);
+        setEventSelect(false);
+        setMostrarNSF(false);
+    }
 
     on("elegir_secreto_evento", handleElegirSecretoEv);
     on("revelar_secreto", handleQuitarEspectador);
     on("ocultar_secreto", handleQuitarEspectador);
     on("robar_secreto", handleQuitarEspectador);
     on("robar_secreto_evento", handleQuitarEspectador);
+    on("elegir_jugador_evento", handleQuitarEspectador);
+    on("not_so_fast_jugada", handleQuitarEspectador)
 
     return () => {
-      off("elegir_secreto_set", handleElegirSecreto);
-      off("elegir_secreto_evento", handleElegirSecretoEv);
-      off("revelar_secreto", handleQuitarEspectador);
-      off("ocultar_secreto", handleQuitarEspectador);
-      off("robar_secreto", handleQuitarEspectador);
-      off("robar_secreto_evento", handleQuitarEspectador);
+        off("elegir_secreto_set", handleElegirSecreto);
+        off("elegir_secreto_evento", handleElegirSecretoEv);
+        off("revelar_secreto", handleQuitarEspectador);
+        off("ocultar_secreto", handleQuitarEspectador);
+        off("robar_secreto", handleQuitarEspectador);
+        off("robar_secreto_evento", handleQuitarEspectador);
+        off("not_so_fast_jugada", handleQuitarEspectador);
     };
-  }, [actorPlayer, selectSecret, selectSecretEV, players, eventSelect]);
+  }, [myPlayerID, players]);
 
   if (actorPlayer !== null) {
     if (activeEvent === "Point Your Suspicions") return null;
@@ -193,6 +223,15 @@ function SeleccionarSecreto({ myPlayerID, players }) {
             />
             <p className="jugadorNombre">{actorPlayer.player_name}</p>
           </div>
+          { (mostrarNSF) ? ( !eventSelect ? (
+              <NotSoFast myCards={myCards} myPlayerId={myPlayerID} gameId={gameId} 
+                          effect_type={"detective_set"} setId={setId} actor_player_id={0}
+                          event_card_id={0} />
+              ) : (
+              <NotSoFast myCards={myCards} myPlayerId={myPlayerID} gameId={gameId} 
+                          effect_type={"event"} setId={0} actor_player_id={actorId}
+                          event_card_id={eventCardId} />
+              )) : (null) }
         </div>
       </div>
     );
@@ -210,22 +249,10 @@ function SeleccionarSecreto({ myPlayerID, players }) {
         ) : (
           <p>Seleccionar Secreto</p>
         )}
-        {playerIds.length === 0 ? (
-          <div className="noSecrets">
-            <p>No hay secretos Revelados</p>
-            <button
-              className="btnCerrar"
-              onClick={() => {
-                setSelectSecret(false);
-                setVerSecrets(false);
-                setSelectSecretEV(false);
-              }}
-            >
-              Volver
-            </button>
-          </div>
-        ) : (
           <div className="secretos">
+            { (mostrarNSF) ? <NotSoFast myCards={myCards} myPlayerId={myPlayerID} gameId={gameId}
+                                                effect_type={"detective_set"} setId={setId} actor_player_id={0}
+                                                event_card_id={0} /> : (null) }
             {playerIds.map((pid) => {
               const { player_name, player_avatar } = getPlayerInfo(pid);
               return (
@@ -266,7 +293,6 @@ function SeleccionarSecreto({ myPlayerID, players }) {
               );
             })}
           </div>
-        )}
       </div>
     </div>
   );

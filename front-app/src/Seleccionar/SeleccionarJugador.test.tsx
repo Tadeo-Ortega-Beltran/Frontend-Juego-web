@@ -25,6 +25,10 @@ vi.mock("../services/Api", () => ({
   },
 }));
 
+vi.mock("../NotSoFastComponent/NotSoFast", () => ({
+  default: () => <div>Mocked NotSoFast</div>,
+}));
+
 describe("SeleccionarJugador", () => {
   const myPlayerID = 1;
   const players = [
