@@ -10,7 +10,7 @@ vi.mock('./Jugadores', () => ({ default: () => <div data-testid="jugadores-mock"
 vi.mock('./Barajas', () => ({ default: () => <div data-testid="barajas-mock"></div> }));
 vi.mock('./PanelJugador', () => ({ default: () => <div data-testid="panel-jugador-mock"></div> }));
 vi.mock('../Seleccionar/SeleccionarJugador', () => ({ default: () => <div data-testid="seleccionar-jugador-mock"></div> }));
-vi.mock('../Seleccionar/SeleccionarJugadorEvento', () => ({ default: () => <div data-testid="seleccionar-jugador-evento-mock"></div> }));
+vi.mock('../seleccionarJugadorEvento/SeleccionarJugadorEvento', () => ({ default: () => <div data-testid="seleccionar-jugador-evento-mock"></div> }));
 vi.mock('../Seleccionar/SeleccionarSecreto', () => ({ default: () => <div data-testid="seleccionar-secreto-mock"></div> }));
 vi.mock('../Seleccionar/SeleccionarSet', () => ({ default: () => <div data-testid="seleccionar-set-mock"></div> }));
 vi.mock('./ModalSeleccionCartas/ModalSeleccionCartas', () => ({ default: () => <div data-testid="modal-ashes-mock"></div> }));
@@ -30,15 +30,21 @@ const mockPlayer = { player_id: 1, name: 'Jugador 1' };
 const mockSetGanadores = vi.fn();
 
 describe('InterfazPartida - Flujo de Early Train', () => {
+  const handlers = {};
+
   beforeEach(() => {
     vi.clearAllMocks();
     (Api.getData as any).mockResolvedValue({
       players: [mockPlayer],
       current_turn_player_id: 1,
     });
+
+    (on as any).mockImplementation((event, cb) => {
+      handlers[event] = cb;
+    });
   });
 
-  test('debería abrir el modal "VentanaEarlyTrainToPaddington" al recibir el evento "evento_jugado"', async () => {
+  test('debería abrir el modal "VentanaEarlyTrainToPaddington" al recibir el evento "evento_pendiente"', async () => {
     render(
       <InterfazPartida
         setScreen={() => {}}
@@ -48,14 +54,12 @@ describe('InterfazPartida - Flujo de Early Train', () => {
       />
     );
 
-    const onMock = on as any;
-    const handler = onMock.mock.calls.find((call: any[]) => call[0] === 'evento_jugado')[1];
-    expect(handler).toBeDefined();
+    expect(screen.queryByText('Se Jugo Early Train To Paddington')).not.toBeInTheDocument();
 
     act(() => {
-      handler({ datos: { event_name: 'early_train_to_paddington', game_id: 1 } });
+      handlers["evento_pendiente"]({ event_code: "24", game_id: 1 });
     });
 
-    expect(await screen.findByText('El escape del Asesino está cerca, las primeras 6 cartas del mazo regular han sido descartadas')).toBeInTheDocument();
+    expect(await screen.findByText('Se Jugo Early Train To Paddington')).toBeInTheDocument();
   });
 });

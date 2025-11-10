@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { on, off } from "../services/Websocket";
 
 import Api from "../services/Api";
-import ModalSeleccionCartas from "../interfaz_partida/ModalSeleccionCartas/ModalSeleccionCartas";
+import ModalSeleccionCartasCT from "../VentanaCardTrade/ModalVentanaCardTrade";
 
 
 
@@ -204,7 +204,7 @@ export default function VentanaCardTrade({ myPlayerID }) {
 
   else if (visible && esPropio) {
     return (
-        <ModalSeleccionCartas
+        <ModalSeleccionCartasCT
         cartas={miChoice?.hand ?? []}
         onCartaSeleccionada={handleCartaSeleccionada}
         onCerrar={handleClose}

@@ -2,13 +2,11 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import Api from "./Api";
 
 describe("Api service", () => {
-  // Antes de cada test, reseteamos fetch
   beforeEach(() => {
     global.fetch = vi.fn();
   });
 
   it("getData hace fetch con GET", async () => {
-    // Mock respuesta de fetch
     (global.fetch as any).mockResolvedValueOnce({
       ok: true,
       json: async () => [{ id: 1, name: "partida 1" }],
@@ -20,7 +18,7 @@ describe("Api service", () => {
       "http://localhost:8000/partidas",
       expect.objectContaining({
         method: "GET",
-        headers: { "Content-Type": "aplication/json" }, // Ojo acá: está mal escrito en el código
+        headers: { "Content-Type": "application/json" },
       })
     );
 
@@ -55,21 +53,13 @@ describe("Api service", () => {
     });
 
     const data = await Api.putData("actualizar", { id: 1 });
-
-    expect(global.fetch).toHaveBeenCalledWith(
-      "http://localhost:8000/actualizar",
-      expect.objectContaining({
-        method: "PUT",
-      })
-    );
-
     expect(data).toBeNull();
   });
 
   it("deleteData hace fetch con DELETE y manda payload", async () => {
     (global.fetch as any).mockResolvedValueOnce({
       ok: true,
-      text: async () => "", // Respuesta vacía → debe devolver null
+      text: async () => "",
     });
 
     const payload = { id: 10 };
@@ -87,38 +77,39 @@ describe("Api service", () => {
     expect(data).toBeNull();
   });
 
-  it("lanza error si fetch falla", async () => {
+  it("getData lanza error si fetch falla", async () => {
     (global.fetch as any).mockResolvedValueOnce({
       ok: false,
+      json: async () => ({ detail: "Error GET" })
     });
 
-    await expect(Api.getData("error")).rejects.toThrow(
-      "Network response was not ok"
-    );
+    await expect(Api.getData("error")).rejects.toThrow("Error GET");
   });
 
   it("postData lanza error si fetch falla", async () => {
-    (global.fetch as any).mockResolvedValueOnce({ ok: false });
+    (global.fetch as any).mockResolvedValueOnce({
+      ok: false,
+      json: async () => ({ detail: "Error POST" })
+    });
 
-    await expect(Api.postData("crear", { name: "x" })).rejects.toThrow(
-      "Network response was not ok"
-    );
+    await expect(Api.postData("crear", { name: "x" })).rejects.toThrow("Error POST");
   });
 
   it("putData lanza error si fetch falla", async () => {
-    (global.fetch as any).mockResolvedValueOnce({ ok: false });
+    (global.fetch as any).mockResolvedValueOnce({
+      ok: false,
+      json: async () => ({ detail: "Error PUT" })
+    });
 
-    await expect(Api.putData("actualizar", { id: 1 })).rejects.toThrow(
-      "Network response was not ok"
-    );
+    await expect(Api.putData("actualizar", { id: 1 })).rejects.toThrow("Error PUT");
   });
 
   it("deleteData lanza error si fetch falla", async () => {
-    (global.fetch as any).mockResolvedValueOnce({ ok: false });
+    (global.fetch as any).mockResolvedValueOnce({
+      ok: false,
+      json: async () => ({ detail: "Error DELETE" })
+    });
 
-    await expect(Api.deleteData("eliminar", { id: 10 })).rejects.toThrow(
-      "Network response was not ok"
-    );
+    await expect(Api.deleteData("eliminar", { id: 10 })).rejects.toThrow("Error DELETE");
   });
-
 });

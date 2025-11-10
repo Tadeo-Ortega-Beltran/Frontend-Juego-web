@@ -5,7 +5,9 @@ import InterfazPartida from './InterfazPartida';
 import Api from '../services/Api';
 // 'on' ya no es necesario directamente; los handlers se capturan vía mock
 
-
+vi.mock("../NotSoFastComponent/NotSoFast", () => ({
+  default: () => <div>Mocked NotSoFast</div>,
+}));
 
 vi.mock('../services/Api');
 // Capturamos todos los handlers registrados por 'on'
@@ -38,26 +40,20 @@ vi.mock('../Seleccionar/SeleccionarSecreto', () => ({ default: () => <div data-t
 vi.mock('../Seleccionar/SeleccionarSet', () => ({ default: () => <div data-testid="seleccionar-set-mock"></div> }));
 
 vi.mock('./ModalSeleccionCartas/ModalSeleccionCartas', () => ({ 
-  default: ({ cartas, onCartaSeleccionada }: { cartas: any[], onCartaSeleccionada: (carta: any) => void }) => {
-    return (
+  default: ({ cartas, onCartaSeleccionada, mostrarModalAshes }) => (
+    mostrarModalAshes ? (
       <div data-testid="modal-ashes-mock">
         <h1>Selecciona una carta</h1>
-        {Array.isArray(cartas) && cartas.map(carta => (
-          <img
+        {cartas.map(carta => (
+          <img 
             key={carta.card_id}
             alt={`Carta ${carta.description}`}
-            data-testid={`carta-${carta.card_id}`}
             onClick={() => onCartaSeleccionada(carta)}
           />
         ))}
       </div>
-    );
-  }
-}));
-
-// Mock VentanaCardTrade para que no registre su propio on('elegir_cartas') y no interfiera
-vi.mock('../VentanaCardTrade/VentanaCardTrade', () => ({
-  default: () => <div data-testid="ventana-card-trade-mock" />
+    ) : null
+  )
 }));
 
 
@@ -104,29 +100,27 @@ describe('InterfazPartida - Flujo de Look into the Ashes', () => {
 
   test('debería abrir el modal al recibir el evento "elegir_cartas"', async () => {
     render(<InterfazPartida setScreen={() => {}} gameId={1} player={mockPlayer} setGanadores={mockSetGanadores} />);
-    // Disparamos manualmente TODOS los handlers registrados para 'elegir_cartas'
-    act(() => {
-      (wsHandlers['elegir_cartas'] || []).forEach(h => h({
-        player_id: 1,
-        available_cards: mockCartasDelBroadcast,
-        event_name: 'look_into_ashes'
-      }));
-    });
-    // Busca el heading en vez del texto plano
-    expect(await screen.findByRole('heading', { name: /Selecciona una carta/i })).toBeInTheDocument();
+    const onMock = on as vi.Mock;
+    const elegirCartasHandler = onMock.mock.calls.find(call => call[0] === 'elegir_cartas')[1];
+    
+
+    elegirCartasHandler({ event_name: "look_into_ashes", player_id: 1, available_cards: mockCartasDelBroadcast });
+
+
+    expect(await screen.findByText('Selecciona una carta')).toBeInTheDocument();
+
     expect(screen.getByAltText('Carta 4')).toBeInTheDocument();
   });
   
   test('handleCartaElegidaDeCenizas debería llamar a la API con el payload correcto', async () => {
     render(<InterfazPartida setScreen={() => {}} gameId={1} player={mockPlayer} setGanadores={mockSetGanadores} />);
     capturedPanelJugadorProps.onJugarCarta(mockLookIntoAshesCard);
-    act(() => {
-      (wsHandlers['elegir_cartas'] || []).forEach(h => h({
-        player_id: 1,
-        available_cards: mockCartasDelBroadcast,
-        event_name: 'look_into_ashes'
-      }));
-    });
+    
+    const onMock = on as vi.Mock;
+    const elegirCartasHandler = onMock.mock.calls.find(call => call[0] === 'elegir_cartas')[1];
+    
+    elegirCartasHandler({event_name: "look_into_ashes", player_id: 1, available_cards: mockCartasDelBroadcast });
+
     const cartaParaElegir = await screen.findByAltText('Carta 3');
     fireEvent.click(cartaParaElegir);
     await waitFor(() => {

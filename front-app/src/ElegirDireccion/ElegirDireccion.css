@@ -1,0 +1,109 @@
+@keyframes popup-appear {
+  0% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.seleccionarJugador_espectador {
+  background: #681818;
+  border-radius: 15px;
+  padding: 30px 40px;
+  text-align: center;
+  display: flex;
+  width: 25vw;
+  height: 30vh;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  animation: popup-appear 0.3s ease-out forwards;
+  color: white;
+}
+
+.jugadorCard {
+  background: #cf3535;
+  border-radius: 10px;
+  width: 100%; 
+  max-width: 150px; 
+  padding: 15px;
+  text-align: center;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+}
+
+.jugadorAvatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 10px;
+}
+
+.jugadorNombre {
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: #ffffff;
+}
+
+.modal-direccion-actor {
+  background: #681818;
+  color: white;
+  border-radius: 15px;
+  padding: 30px 40px;
+  text-align: center;
+  width: auto;
+  min-width: 400px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  animation: popup-appear 0.3s ease-out forwards;
+}
+
+.modal-direccion-actor h2 {
+  margin-top: 0;
+}
+
+.modal-direccion-actor p {
+  font-size: 1.1rem;
+  margin-bottom: 25px;
+}
+
+.botones-direccion {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.btn-direccion {
+  background-color: #1d1d1d;
+  color: white;
+  border: none;
+  padding: 12px 25px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 1rem;
+  transition: background 0.2s;
+}
+
+.btn-direccion:hover {
+  background-color: #8b2525;
+}

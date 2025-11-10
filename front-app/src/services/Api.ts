@@ -4,11 +4,13 @@ async function getData(endpoint: any) {
   const response = await fetch(`${API_URL}/${endpoint}`, {
     method: "GET",
     headers: {
-        "Content-Type": "aplication/json",
+        "Content-Type": "application/json",
     },
   });
   if (!response.ok) {
-    throw new Error("Network response was not ok");
+    const error = await response.json();
+    console.error("DELETE Error:", error.detail);
+    throw new Error(error.detail);
   }
   const data = await response.json();
   return data;
@@ -23,7 +25,9 @@ async function postData(endpoint: any, payload: any) {
     body: JSON.stringify(payload),
   });
   if (!response.ok) {
-    throw new Error("Network response was not ok");
+    const error = await response.json();
+    console.error("DELETE Error:", error.detail);
+    throw new Error(error.detail);
   }
   const data = await response.json();
   return data;
@@ -38,8 +42,11 @@ async function putData(endpoint: any, payload: any) {
     },
     body: JSON.stringify(payload),
   });
+
   if (!response.ok) {
-    throw new Error("Network response was not ok");
+    const error = await response.json();
+    console.error("DELETE Error:", error.detail);
+    throw new Error(error.detail);
   }
   
   // Verifica si la respuesta tiene contenido antes de intentar parsearla como JSON
@@ -59,7 +66,9 @@ async function deleteData(endpoint: any, payload: any) {
   });
 
   if (!response.ok) {
-    throw new Error("Network response was not ok");
+    const error = await response.json();
+    console.error("DELETE Error:", error.detail);
+    throw new Error(error.detail);
   }
 
   // Algunas APIs no devuelven contenido en DELETE:

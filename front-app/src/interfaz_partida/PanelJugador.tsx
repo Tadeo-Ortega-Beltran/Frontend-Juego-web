@@ -19,6 +19,7 @@ function PanelJugador({
   onJugarCarta,
   descarteCompleto,
   setDescarteCompleto,
+  enDesgracia,
 }: {
   gameId: number;
   myPlayerID: number;
@@ -32,6 +33,7 @@ function PanelJugador({
   onJugarCarta: (carta: Card) => void;
   descarteCompleto: boolean;
   setDescarteCompleto: React.Dispatch<React.SetStateAction<boolean>>;
+  enDesgracia: boolean;
 }) {
   const [selectedCards, setSelectedCards] = useState<number[]>([]);
   const [selectedDescription, setSelectedDescription] = useState<string[]>([]);
@@ -93,7 +95,7 @@ function PanelJugador({
       off("jugador_repone", handleJugadorRepone);
       off("carta_enviada", handleCartaEnviada);
     };
-  }, [myPlayerID, setMyCards, setDescarteCompleto, selectedCards]);
+  }, [myPlayerID, setMyCards, setDescarteCompleto]);
 
   // --- SELECCIONAR CARTA ---
   const toggleCardSelection = (cardID: number, cardDescription: string) => {
@@ -159,6 +161,20 @@ function PanelJugador({
     setSelectedDescription([]);
   };
 
+  const deshabilitarDescartar = 
+    selectedCards.length === 0 ||
+    (enDesgracia && selectedCards.length > 1);
+
+    const NOT_SO_FAST_ID = "16";
+
+    const isNotSoFastSelected = 
+      selectedCards.length === 1 && 
+      selectedDescription[0] === NOT_SO_FAST_ID;
+
+      const deshabilitarJugarEvento = 
+      selectedCards.length !== 1 || 
+      (enDesgracia && !isNotSoFastSelected);
+
   return (
     <div id="panel">
       <div id="turno_holder">
@@ -171,13 +187,13 @@ function PanelJugador({
               <>
                 <button
                   onClick={handleJugarClick}
-                  disabled={selectedCards.length !== 1}
+                  disabled={deshabilitarJugarEvento}
                 >
                   JUGAR EVENTO
                 </button>
                 <button
                   onClick={handleDescartar}
-                  disabled={selectedCards.length === 0}
+                  disabled={deshabilitarDescartar}
                 >
                   DESCARTAR
                 </button>
@@ -198,6 +214,7 @@ function PanelJugador({
                 myPlayerID={myPlayerID}
                 gameId={gameId}
                 setDescarteCompleto={setDescarteCompleto}
+                enDesgracia={enDesgracia}
                 detectiveSetsByPlayer={detectiveSetsByPlayer}
               />
             }
@@ -206,12 +223,12 @@ function PanelJugador({
       </div>
       <div id="cartas_mano">
         {myCards.map((card, idx) => (
-          <img
+          <img 
             key={card.card_id}
             id={idx === myCards.length - 1 ? "carta_mano_ultima" : undefined}
             className={`carta_mano${miTurno ? " carta_mano_mi_turno" : ""} ${
               selectedCards.includes(card.card_id) ? " carta_seleccionada" : ""
-            }`}
+            } ${enDesgracia ? " carta-desgracia" : ""}`}
             src={`/cartas/${card.description}.png`}
             alt={`Carta ${card.description}`}
             onClick={() => toggleCardSelection(card.card_id, card.description)}

@@ -50,8 +50,13 @@
   cursor: pointer;
   font-weight: bold;
   transition: background 0.2s;
+  margin-top: 1vh;
 }
 
 .modal-notificacion button:hover {
   background-color: #8b2525;
+}
+
+.btn_confirm:disabled {
+  opacity: 0.7;
 }

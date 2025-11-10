@@ -16,6 +16,10 @@ vi.mock("../services/Api", () => ({
   },
 }));
 
+vi.mock("../NotSoFastComponent/NotSoFast", () => ({
+  default: () => <div>Mocked NotSoFast</div>,
+}));
+
 describe("SeleccionarSecreto", () => {
   const players = [
     { player_id: 1, player_name: "Carlos", player_avatar: "/avatars/carlos.png" },
@@ -29,7 +33,18 @@ describe("SeleccionarSecreto", () => {
     { secret_id: 103, player_id: 3, description: "12", revealed: false },
   ];
 
+  const baseProps = {
+    myPlayerID: "p1",
+    players: [
+      { id: "p1", name: "Poirot" },
+      { id: "p2", name: "Miss Marple" }
+    ],
+    myCards: [],
+  };
+
   const mockedPutData = (Api as any).putData as ReturnType<typeof vi.fn>;
+
+  const mockMyCards=[]
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -37,7 +52,7 @@ describe("SeleccionarSecreto", () => {
 
   // 🔹 Hercule Poirot / Miss Marple
   it("muestra secretos solo al jugador actor (Hercule Poirot) y envía el request correctamente", async () => {
-    render(<SeleccionarSecreto myPlayerID={1} players={players} />);
+    render(<SeleccionarSecreto myPlayerID={1} players={players} myCards={mockMyCards} />);
 
     const handler = (on as any).mock.calls.find(([event]) => event === "elegir_secreto_set")[1];
 
@@ -70,7 +85,7 @@ describe("SeleccionarSecreto", () => {
 
   // 🔹 Evento para otro jugador
   it("no muestra secretos si el evento es para otro jugador", () => {
-    render(<SeleccionarSecreto myPlayerID={3} players={players} />);
+    render(<SeleccionarSecreto myPlayerID={3} players={players} myCards={mockMyCards}/>);
 
     const handler = (on as any).mock.calls.find(([event]) => event === "elegir_secreto_set")[1];
 
@@ -89,7 +104,7 @@ describe("SeleccionarSecreto", () => {
 
   // 🔹 Parker Pyne
   it("muestra solo secretos revelados de otros jugadores para Parker Pyne", async () => {
-    render(<SeleccionarSecreto myPlayerID={1} players={players} />);
+    render(<SeleccionarSecreto myPlayerID={1} players={players} myCards={mockMyCards}/>);
 
     const handler = (on as any).mock.calls.find(([event]) => event === "elegir_secreto_set")[1];
 
@@ -122,7 +137,7 @@ describe("SeleccionarSecreto", () => {
 
   // Otro set, target_player_id = myPlayerID
   it("muestra secretos no revelados del jugador objetivo si target_player_id coincide", async () => {
-    render(<SeleccionarSecreto myPlayerID={1} players={players} />);
+    render(<SeleccionarSecreto myPlayerID={1} players={players} myCards={mockMyCards}/>);
 
     const handler = (on as any).mock.calls.find(([event]) => event === "elegir_secreto_set")[1];
 
@@ -159,50 +174,23 @@ describe("SeleccionarSecreto", () => {
     });
   });
 
-  it("muestra mensaje 'No hay secretos Revelados' si no hay secretos para seleccionar", async () => {
-    render(<SeleccionarSecreto myPlayerID={1} players={players} />);
+  it("no muestra nada si no hay secretos disponibles", () => {
+    // Caso Parker Pyne → no hay cartas de secreto → componente NO se muestra
+    const { container } = render(<SeleccionarSecreto {...baseProps} />);
 
-    const handler = (on as any).mock.calls.find(([event]) => event === "elegir_secreto_set")[1];
-
-    // Todos los secretos están revelados o no son del target, así que no hay nada que mostrar
-    const secretsEmpty = [
-        { secret_id: 301, player_id: 2, description: "30", revealed: true },
-        { secret_id: 302, player_id: 3, description: "31", revealed: true },
-    ];
-
-    act(() => {
-        handler({
-        target_player_id: 1,
-        set_id: 200,
-        game_id: 300,
-        set_name: "Otro Set",
-        secrets: secretsEmpty,
-        });
-    });
-
-    // El modal sigue apareciendo
-    expect(await screen.findByText("Seleccionar Secreto")).toBeInTheDocument();
-
-    // Pero muestra el mensaje de que no hay secretos
-    expect(screen.getByText("No hay secretos Revelados")).toBeInTheDocument();
-
-    // Y el botón "Volver" funciona para cerrar
-    const cerrarBtn = screen.getByText("Volver");
-    fireEvent.click(cerrarBtn);
-
-    // Ahora el modal debería desaparecer
-    expect(screen.queryByText("Seleccionar Secreto")).not.toBeInTheDocument();
+    // El componente debe renderizar null → container debe estar vacío
+    expect(container.firstChild).toBeNull();
   });
 
   // Desmontaje
   it("desuscribe el evento al desmontar", () => {
-    const { unmount } = render(<SeleccionarSecreto myPlayerID={1} players={players} />);
+    const { unmount } = render(<SeleccionarSecreto myPlayerID={1} players={players} myCards={mockMyCards}/>);
     unmount();
     expect(off).toHaveBeenCalledWith("elegir_secreto_set", expect.any(Function));
   });
 
   it("muestra solo secretos revelados de de todos los jugadores cuando llega un evento", async () => {
-    render(<SeleccionarSecreto myPlayerID={1} players={players} />);
+    render(<SeleccionarSecreto myPlayerID={1} players={players} myCards={mockMyCards}/>);
 
     const handler = (on as any).mock.calls.find(([event]) => event === "elegir_secreto_evento")[1];
 
@@ -235,7 +223,7 @@ describe("SeleccionarSecreto", () => {
 
   // Mostrar espectador cuando otro jugador está eligiendo un secreto
   it("muestra el mensaje de espectador cuando otro jugador está eligiendo un secreto", async () => {
-    render(<SeleccionarSecreto myPlayerID={1} players={players} />);
+    render(<SeleccionarSecreto myPlayerID={1} players={players} myCards={mockMyCards}/>);
 
     const handler = (on as any).mock.calls.find(([event]) => event === "elegir_secreto_set")[1];
 
@@ -256,7 +244,7 @@ describe("SeleccionarSecreto", () => {
 
   // Quitar mensaje de espectador cuando llega el evento que lo elimina
   it("quita el mensaje de espectador cuando llega el evento revelar_secreto", async () => {
-    render(<SeleccionarSecreto myPlayerID={1} players={players} />);
+    render(<SeleccionarSecreto myPlayerID={1} players={players} myCards={mockMyCards}/>);
 
     // Primero simulamos que Ana está eligiendo un secreto
     const handlerSet = (on as any).mock.calls.find(([event]) => event === "elegir_secreto_set")[1];

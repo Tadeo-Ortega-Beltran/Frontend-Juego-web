@@ -1,18 +1,19 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect } from "react";
 import { connectWebSocket, on, off } from "./services/Websocket";
-import Homepage from './Homepage/Homepage'
-import FormularioCrearPartida from './FormularioCrearPartida/FormularioCrearPartida'
-import Lobby from './Lobby/Lobby';
-import FormularioUnirse from './FormularioUnirse/FormularioUnirse'
-import InterfazPartida from './interfaz_partida/InterfazPartida'
-import './App.css'
-import PantallaVictoria from './PantallaVictoria/PantallaVictoria';
-import PantallaRevelarAsesino from './PantallaRevelarAsesino/PantallaRevelarAsesino';
+import Homepage from "./Homepage/Homepage";
+import FormularioCrearPartida from "./FormularioCrearPartida/FormularioCrearPartida";
+import Lobby from "./Lobby/Lobby";
+import FormularioUnirse from "./FormularioUnirse/FormularioUnirse";
+import InterfazPartida from "./interfaz_partida/InterfazPartida";
+import "./App.css";
+import PantallaVictoria from "./PantallaVictoria/PantallaVictoria";
+import PantallaRevelarAsesino from "./PantallaRevelarAsesino/PantallaRevelarAsesino";
+import PantallaGanarDS from "./PantallaGanarDS/PantallaGanarDS";
 
 interface Player {
-  player_id: number
-  name: string
-  avatar: string
+  player_id: number;
+  name: string;
+  avatar: string;
 }
 
 function App() {
@@ -39,55 +40,112 @@ function App() {
     };
 
     const revelarAsesino = (data) => {
+      console.log("asesino:", data)
       const asesinoObj = data.asesino;
       const compliceObj = data.complice;
       setAsesino(asesinoObj);
-      if(data.complice) {
+      if (data.complice) {
         setComplice(compliceObj);
       }
       setScreen("asesinoRevelado");
-    }
+    };
+
+    const handleGanarDS = (data) => {
+      const asesinoObj = data.asesino;
+      const compliceObj = data.complice;
+      setAsesino(asesinoObj);
+      if (data.complice) {
+        setComplice(compliceObj);
+      }
+      setScreen("ganarDesSoc");
+    };
 
     // 3. Escuchar el evento "ws_id" que manda el back
     on("websocket id", handleWsId);
     on("revelar_asesino", revelarAsesino);
+    on("victoria_desgracia_social", handleGanarDS);
 
     // 4. Limpieza al desmontar
     return () => {
       off("websocket id", handleWsId);
+      off("revelar_asesino", revelarAsesino);
+      off("victoria_desgracia_social", handleGanarDS);
     };
   }, [wsId, asesino, complice]);
 
   useEffect(() => {
     if (wsId) {
-    console.log("Estado actualizado, wsId ahora es:", wsId);
+      console.log("Estado actualizado, wsId ahora es:", wsId);
     }
   }, [wsId]);
 
-  const screenRender = () => {  
-    switch(screen) {
+  const screenRender = () => {
+    switch (screen) {
       case "homepage":
-        return <Homepage setScreen={setScreen} setGameId={setGameId}/>
+        return <Homepage setScreen={setScreen} setGameId={setGameId} />;
       case "form_create_game":
-        return <FormularioCrearPartida wsId = {wsId} setGameId={setGameId} setPlayer={setPlayer} setScreen={setScreen} />
+        return (
+          <FormularioCrearPartida
+            wsId={wsId}
+            setGameId={setGameId}
+            setPlayer={setPlayer}
+            setScreen={setScreen}
+          />
+        );
       case "lobby":
-        return <Lobby player={player} gameId={gameId} setScreen={setScreen} wsId={wsId}/>
+        return (
+          <Lobby
+            player={player}
+            gameId={gameId}
+            setScreen={setScreen}
+            wsId={wsId}
+          />
+        );
       case "form_unirse_partida":
-        return <FormularioUnirse wsId = {wsId} setPlayer={setPlayer} gameId={gameId} setScreen={setScreen}/>
+        return (
+          <FormularioUnirse
+            wsId={wsId}
+            setPlayer={setPlayer}
+            gameId={gameId}
+            setScreen={setScreen}
+          />
+        );
       case "interfaz_partida":
-        return <InterfazPartida setScreen={setScreen} gameId={gameId} player={player} setGanadores={setGanadores}/>;
+        return (
+          <InterfazPartida
+            setScreen={setScreen}
+            gameId={gameId}
+            player={player}
+            setGanadores={setGanadores}
+          />
+        );
+
       case "victory":
-        return <PantallaVictoria ganadores={ganadores}/>;
+        return <PantallaVictoria ganadores={ganadores} />;
       case "asesinoRevelado":
-        return <PantallaRevelarAsesino asesino={asesino} complice={complice} setScreen={setScreen}/>
+        return (
+          <PantallaRevelarAsesino
+            asesino={asesino}
+            complice={complice}
+            setScreen={setScreen}
+          />
+        );
+      case "ganarDesSoc":
+        return (
+          <PantallaGanarDS
+            asesino={asesino}
+            complice={complice}
+            setScreen={setScreen}
+          />
+        );
     }
   };
 
   return (
     <>
-      <div className='App'>{screenRender()}</div>
+      <div className="App">{screenRender()}</div>
     </>
-  )
+  );
 }
 
-export default App
+export default App;

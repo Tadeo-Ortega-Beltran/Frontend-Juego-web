@@ -107,7 +107,8 @@ function JugarSet({
   myPlayerID,
   gameId,
   setDescarteCompleto,
-  detectiveSetsByPlayer, 
+  detectiveSetsByPlayer,
+  enDesgracia,
 }: {
   selectedDescription: string[];
   selectedCards: number[];
@@ -118,6 +119,7 @@ function JugarSet({
   gameId: number;
   setDescarteCompleto: React.Dispatch<React.SetStateAction<boolean>>;
   detectiveSetsByPlayer: Record<number, DetectiveSetInfo[]>; // <-- nuevo tipo
+  enDesgracia: boolean;
 }) {
     
   const [isValid, setIsValid] = useState(false);
@@ -172,7 +174,7 @@ function JugarSet({
 
     return(
       <>
-        <button className="JugarSet_btn" disabled={!isValid} onClick={handleJugarSet}>
+        <button className="JugarSet_btn" disabled={!isValid || enDesgracia} onClick={handleJugarSet}>
           Jugar Set
         </button>
         <button className="JugarSet_btn" disabled={!isValidAddDetective} onClick={handleAddDetective}>
