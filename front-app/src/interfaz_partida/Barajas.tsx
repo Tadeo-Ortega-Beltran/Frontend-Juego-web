@@ -10,11 +10,15 @@ function Barajas({
   setDraftCards,
   myPlayerID,
   gameId,
+  drawDraft,
+  setDrawDraft,
 }: {
   draft_cards: Card[];
   setDraftCards: React.Dispatch<React.SetStateAction<Card[]>>;
   myPlayerID: number;
   gameId: number;
+  drawDraft: boolean;
+  setDrawDraft: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
   const [ultimaCarta, setUltimaCarta] = useState(1);
 
@@ -24,6 +28,7 @@ function Barajas({
       player_id: myPlayerID,
       card_id: card_id,
     };
+    if (!drawDraft) return;
     try {
       await Api.putData(`robar_draft`, datosDraft);
       //const new_draft = Array.isArray(data.draft_cards) ? data.draft_cards : [];
@@ -40,6 +45,9 @@ function Barajas({
         const ultimaCarta_v =
           payload.discarded_cards[payload.discarded_cards.length - 1];
         setUltimaCarta(ultimaCarta_v.description);
+      }
+      if (payload.player_id === myPlayerID) {
+        setDrawDraft(true);
       }
     };
     // Suscribirse al evento
@@ -58,9 +66,15 @@ function Barajas({
       setDraftCards(newDraftCards);
     };
     on("robar_draft", handleRobarDraft);
-    // Cleanup al desmontar
+
+    const handleEndTurn = () => {
+      setDrawDraft(false);
+    };
+    on("cambio_de_turno", handleEndTurn);
     return () => {
       off("jugador_descarta", handleJugadorDescarta);
+      off("robar_draft", handleRobarDraft);
+      off("cambio_de_turno", handleEndTurn);
     };
   }, [setUltimaCarta, ultimaCarta]);
 
