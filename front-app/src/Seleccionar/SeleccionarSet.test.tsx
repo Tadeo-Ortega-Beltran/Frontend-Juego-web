@@ -5,6 +5,10 @@ import * as Websocket from "../services/Websocket";
 import * as Api from "../services/Api";
 import NotSoFast from "../NotSoFastComponent/NotSoFast";
 
+vi.mock("../NotSoFastComponent/NotSoFast", () => ({
+  default: () => <div>Mocked NotSoFast</div>,
+}));
+
 // --- Mock de los módulos externos ---
 vi.mock("../services/Websocket", () => ({
   on: vi.fn(),
@@ -29,7 +33,7 @@ describe("SeleccionarSet", () => {
   ];
 
   const mockedWebsocket = vi.mocked(Websocket, true);
-  const mockedApi = (Api.default as { putData: ReturnType<typeof vi.fn> });
+  const mockedApi = Api.default;
   const mockMyCards = []
 
   beforeEach(() => {

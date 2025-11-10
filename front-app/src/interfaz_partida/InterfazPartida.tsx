@@ -71,6 +71,7 @@ function InterfazPartida({
   const [mostrarModalAshes, setMostrarModalAshes] = useState<boolean | null>(null);
   // Sets de detective por jugador: player_id -> array de { setId, images }
   const [detectiveSetsByPlayer, setDetectiveSetsByPlayer] = useState<Record<number, DetectiveSetInfo[]>>({});
+  const [mostrarModalAshes, setMostrarModalAshes] = useState<boolean | null>(null);
   const [cartasParaElegir, setCartasParaElegir] = useState<Card[]>([]);
   const [cartaEventoEnJuego, setCartaEventoEnJuego] = useState<Card | null>(
     null,
@@ -93,6 +94,9 @@ function InterfazPartida({
   const [esperandoJugadoresDCF, setEsperandoJugadoresDCF] = useState(false);
   const [dcfPlayerCount, setDcfPlayerCount] = useState(0); // Cuántos jugadores esperamos
   const [dcfCounter, setDcfCounter] = useState(0); // Cuántos han terminado
+
+  const [cardId, setCardId] = useState(0); // solo para look into the ashes
+  const [actorId, setActorId] = useState(0); // solo para look in to the ashes
 
   // ADAPTADOR DE DATOS DEL BACKEND
   const adaptPlayers = (playersRaw: any[]): Player[] =>
@@ -591,6 +595,7 @@ function InterfazPartida({
         myPlayerID={myPlayerID}
         players={players}
         setDescarteCompleto={setDescarteCompleto}
+        myCards={myCards}
       />
       <VentanaDelayEscape
         isOpen={mostrarNotificacion}

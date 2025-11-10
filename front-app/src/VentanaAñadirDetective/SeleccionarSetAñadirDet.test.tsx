@@ -5,6 +5,11 @@ import * as Websocket from "../services/Websocket";
 import * as Api from "../services/Api";
 
 // --- Mock de los módulos externos ---
+
+vi.mock("../NotSoFastComponent/NotSoFast", () => ({
+  default: () => <div>Mocked NotSoFast</div>,
+}));
+
 vi.mock("../services/Websocket", () => ({
   on: vi.fn(),
   off: vi.fn(),

@@ -610,6 +610,26 @@ function Jugadores({
       });
     };
 
+    const handleSetDevuelto = (payload: any) => {
+      const datos = payload?.datos ?? payload;
+      const setId = Number(datos?.set_id);
+
+      if (!Number.isFinite(setId)) return;
+
+      setDetectiveSetsByPlayer((prev) => {
+        const newState = structuredClone(prev);
+
+        for (const playerId of Object.keys(newState)) {
+          newState[playerId] = newState[playerId].filter(
+            (setInfo) => setInfo.setId !== setId
+          );
+        }
+
+        console.log("✅ Estado después de borrar el set:", newState);
+        return newState;
+      });
+    };
+
     // Handler para set_actualizado (movido de otro useEffect)
     const handleSetActualizadoWS = (data) => {
       const payload = data.datos ?? data;
@@ -642,6 +662,7 @@ function Jugadores({
     on("robar_secreto", handleRobarSecreto);
     on("set_robado", handleSetRobado);
     on("set_actualizado", handleSetActualizadoWS);
+    on("set_devuelto", handleSetDevuelto);
 
     return () => {
       // --- LIMPIEZA DE WEBSOCKETS ---
@@ -653,6 +674,7 @@ function Jugadores({
       off("robar_secreto_evento", handleRobarSecretoEV);
       off("robar_secreto", handleRobarSecreto);
       off("set_robado", handleSetRobado);
+      off("set_devuelto", handleSetDevuelto);
       off("set_actualizado", handleSetActualizadoWS);
     };
   }, [setPlayers, setDetectiveSetsByPlayer, _setMySecrets, myPlayerID]); // Dependencias del useEffect principal
