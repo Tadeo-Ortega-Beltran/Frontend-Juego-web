@@ -139,7 +139,7 @@ function JugarSet({
     );
   }, [selectedDescription, detectiveSetsByPlayer, myPlayerID]);
 
-  const handleJugarSet = () => {
+  const handleJugarSet = async () => {
     try {
       const request = {
         player_id: myPlayerID,
@@ -147,7 +147,7 @@ function JugarSet({
         card_ids: selectedCards,
       };
       setDrawDraft(true);
-      const data = Api.putData("jugar_carta", request);
+      const data = await Api.putData("jugar_carta", request);
       setSelectedCards([]);
       setSelectedDescription([]);
       setDescarteCompleto(true);
@@ -161,14 +161,14 @@ function JugarSet({
     }
   };
 
-  const handleAddDetective = () => {
+  const handleAddDetective = async () => {
     try {
       const request = {
         player_id: myPlayerID,
         game_id: gameId,
         card_ids: selectedCards,
       };
-      const data = Api.putData("jugar_carta", request);
+      const data = await Api.putData("jugar_carta", request);
       setSelectedCards([]);
       setSelectedDescription([]);
       setDescarteCompleto(true);

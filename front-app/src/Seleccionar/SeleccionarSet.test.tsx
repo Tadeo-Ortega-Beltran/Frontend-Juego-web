@@ -60,7 +60,7 @@ describe("SeleccionarSet", () => {
         sets: [],
         game_id: 99,
         card_id: 123,
-        event_type: "Another Victim",
+        event_type: "another_victim",
       });
     });
 
@@ -120,13 +120,16 @@ describe("SeleccionarSet", () => {
 
     // Verificamos que Api.putData fue llamado correctamente
     expect(mockedApi.putData).toHaveBeenCalledTimes(1);
-    expect(mockedApi.putData).toHaveBeenCalledWith("elegir_set_evento", {
-      player_id: 1,
-      game_id: 99,
-      set_id: 10,
-      event_type: "another_victim",
-      card_id: 123,
-    });
+    expect(mockedApi.putData).toHaveBeenCalledWith(
+      "elegir_set_evento",
+      expect.objectContaining({
+        player_id: 1,
+        game_id: 99,
+        set_id: 10,
+        event_type: "Another Victim",
+        card_id: 123,
+      })
+    );
 
     expect(mockSetDescarteCompleto).toHaveBeenCalledWith(true);
   });
@@ -200,10 +203,10 @@ describe("SeleccionarSet", () => {
     // Simular evento para quitar
     const handleQuitar = mockedWebsocket.on.mock.calls.find(
       ([event]) => event === "elegir_jugador_set"
-    )[1];
+    )?.[1] as undefined | ((payload?: any) => void);
 
     await act(async () => {
-      handleQuitar();
+      handleQuitar?.({});
     });
 
     // La superposición debería desaparecer

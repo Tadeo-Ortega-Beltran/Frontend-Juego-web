@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { on, off } from "../services/Websocket";
 import Api from "../services/Api";
 import Jugadores from "./Jugadores";
@@ -13,6 +13,7 @@ import SeleccionarSet from "../Seleccionar/SeleccionarSet";
 import SeleccionarSetAñadirDet from "../VentanaAñadirDetective/SeleccionarSetAñadirDet";
 import VentanaDelayEscape from "../VentanaDelayEscape/VentanaDelayEscape";
 import VentanaEarlyTrainToPaddington from "../VentanaEarlyTrainToPaddington/VentanaEarlyTrainToPaddington";
+import VentanaCardTrade from "../VentanaCardTrade/VentanaCardTrade";
 import NSFNotification from "../NotSoFastComponent/NSFNotification";
 import ModalElegirDireccion from "../ElegirDireccion/ElegirDireccion";
 import ElegirCartasDeadCardFolly from "../ElegirCartasDeadCardFolly/ElegirCartasDeadCardFolly";
@@ -27,6 +28,8 @@ export interface Secret {
 }
 export interface Card {
   card_id: number;
+  game_id: number;
+  player_id: number;
   card_type?: string;
   description: string;
   discarded?: boolean;
@@ -86,8 +89,8 @@ function InterfazPartida({
   const [mensajeNotificacion, setMensajeNotificacion] = useState("");
   const [mostrarEarlyTrain, setMostrarEarlyTrain] = useState(false);
   const [mensajeEarlyTrain, setMensajeEarlyTrain] = useState("");
+  const [mostrarVentanaCardTrade, setMostrarVentanaCardTrade] = useState(false);
   const [enDesgracia, setEnDesgracia] = useState(false);
-
   const [cardId, setCardId] = useState(0); // solo para look into the ashes
   const [actorId, setActorId] = useState(0); // solo para look in to the ashes
   const [mostrarModalDCF, setMostrarModalDCF] = useState(false);
@@ -99,6 +102,7 @@ function InterfazPartida({
   const [esperandoJugadoresDCF, setEsperandoJugadoresDCF] = useState(false);
   const [dcfPlayerCount, setDcfPlayerCount] = useState(0); // Cuántos jugadores esperamos
   const [dcfCounter, setDcfCounter] = useState(0); // Cuántos han terminado
+  const mySelectedCardIdRef = useRef<number | null>(null);
 
   // ADAPTADOR DE DATOS DEL BACKEND
   const adaptPlayers = (playersRaw: any[]): Player[] =>
@@ -112,6 +116,15 @@ function InterfazPartida({
       accomplice: !!p.accomplice,
       is_host: !!p.is_host,
     }));
+
+  const normalizeCardForApi = (c: any): Card => ({
+    card_id: Number(c.card_id),
+    game_id: Number(c.game_id ?? gameId),
+    player_id: Number(c.player_id ?? myPlayerID),
+    card_type: c.card_type ?? c.type ?? "",
+    description: c.description ?? "",
+    discarded: !!c.discarded,
+  });
 
   const getDataPartida = async () => {
     try {
@@ -170,7 +183,10 @@ function InterfazPartida({
 
   useEffect(() => {
     getDataPartida();
+    // eslint-disable-next-line
+  }, [gameId]);
 
+  useEffect(() => {
     const handlePartidaTermino = (payload: any) => {
       // 1. Extraer IDs de ganadores (filtrando campos del sistema)
       const ganadoresIds: number[] = Object.keys(payload)
@@ -305,7 +321,7 @@ function InterfazPartida({
         return;
       }
 
-      const body = {
+      let body = {
         game_id: payload.game_id,
         from_player_id: remitente_id,
         to_player_id: payload.to_player_id,
@@ -328,6 +344,16 @@ function InterfazPartida({
         );
         alert("Error del servidor: El destinatario de la carta es nulo.");
         return;
+      }
+
+      if (myPlayerID === payload.to_player_id) {
+        body = {
+          game_id: payload.game_id,
+          from_player_id: remitente_id,
+          to_player_id: payload.to_player_id,
+          card_id: mySelectedCardIdRef.current,
+          event_card_id: eventoIdFromPayload, // <-- Lo lee del estado
+        };
       }
 
       console.log("Intentando llamar a /enviar_carta con este body:", body);
@@ -425,7 +451,7 @@ function InterfazPartida({
       off("desgracia_social_actualizada", handleDSActualizada);
     };
     // eslint-disable-next-line
-  }, [gameId]);
+  }, [gameId, myCards, cartaEventoEnJuego, eventoIdFromPayload]);
 
   useEffect(() => {
     // No hacer nada si el contador o el total es 0
@@ -543,14 +569,25 @@ function InterfazPartida({
       return;
     }
 
+    const sourceCards =
+      cartasSnapshotDCF && cartasSnapshotDCF.length
+        ? cartasSnapshotDCF
+        : myCards;
+    const available_cards_payload = sourceCards
+      .filter(
+        (c) =>
+          !(cartaEventoEnJuego && c.card_id === cartaEventoEnJuego.card_id),
+      )
+      .map(normalizeCardForApi);
+
     const datosDeLaEleccion = {
       player_id: myPlayerID,
       game_id: gameId,
       selected_card_id: cartaElegida.card_id,
       event_name: "dead_card_folly",
       event_card_id: evento_id_a_enviar,
-      available_cards: myCards,
-      to_player_id: to_player_id_a_enviar, // <-- ¡Añadimos el 'to_player_id' a la API!
+      available_cards: available_cards_payload,
+      to_player_id: to_player_id_a_enviar,
     };
 
     console.log(
@@ -559,6 +596,7 @@ function InterfazPartida({
     );
 
     try {
+      mySelectedCardIdRef.current = cartaElegida.card_id;
       await Api.putData(`elegir_carta`, datosDeLaEleccion);
       setMostrarModalDCF(false);
       setCartasSnapshotDCF([]);
@@ -675,6 +713,7 @@ function InterfazPartida({
         myPlayerID={myPlayerID}
         gameId={gameId}
       />
+      <VentanaCardTrade myPlayerID={myPlayerID} />
       <NSFNotification players={players} />
       <ModalElegirDireccion myPlayerID={myPlayerID} players={players} />
       <ElegirCartasDeadCardFolly
