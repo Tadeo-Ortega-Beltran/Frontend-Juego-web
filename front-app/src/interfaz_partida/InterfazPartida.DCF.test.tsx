@@ -2,8 +2,8 @@
 
 import React from "react";
 import { render, screen, waitFor, act } from "@testing-library/react";
-import InterfazPartida, { Card } from "./InterfazPartida";
-import { vi } from "vitest";
+import InterfazPartida, { type Card } from "./InterfazPartida";
+import { vi, describe, test, expect, beforeEach } from "vitest";
 
 /* ---------- HOISTED MOCKS & HELPERS ---------- */
 let listeners: Record<string, (payload: any) => void> = {};
@@ -41,7 +41,7 @@ vi.mock("../services/Websocket", () => ({
 }));
 
 const { MockPanelJugador } = vi.hoisted(() => ({
-  MockPanelJugador: vi.fn((props: any) =>
+  MockPanelJugador: vi.fn(() =>
     React.createElement("div", { "data-testid": "panel-jugador-mock" })
   ),
 }));
@@ -73,9 +73,9 @@ const myPlayerID = 1;
 const otherPlayerID = 2;
 const mockGameId = 10;
 
-const dcfCard: Card = { card_id: 19, description: "19", card_type: "event" };
-const cardToTrade: Card = { card_id: 101, description: "AAA", card_type: "set" };
-const otherCard: Card = { card_id: 102, description: "BBB", card_type: "set" };
+const dcfCard: Card = { card_id: 19, description: "19", card_type: "event", game_id: mockGameId, player_id: myPlayerID };
+const cardToTrade: Card = { card_id: 101, description: "AAA", card_type: "set", game_id: mockGameId, player_id: myPlayerID };
+const otherCard: Card = { card_id: 102, description: "BBB", card_type: "set", game_id: mockGameId, player_id: myPlayerID };
 
 const initialHand: Card[] = [dcfCard, cardToTrade, otherCard];
 
@@ -122,15 +122,17 @@ test("InterfazPartida - flujo completo Dead Card Folly (DCF)", async () => {
 
   // 1) Esperar que PanelJugador sea renderizado y reciba las 3 cartas iniciales
   await waitFor(() => {
-    const lastCall = MockPanelJugador.mock.calls[MockPanelJugador.mock.calls.length - 1];
-    expect(lastCall).toBeDefined();
-    const panelProps = lastCall[0];
+    const lastCallArgs = (MockPanelJugador.mock.calls as any[]).at(-1);
+    const panelProps = lastCallArgs?.[0] as any;
+    expect(panelProps).toBeDefined();
     expect(Array.isArray(panelProps.myCards)).toBe(true);
     expect(panelProps.myCards).toHaveLength(3);
   });
 
   // 2) Simular que el jugador juega la carta DCF utilizando el handler que InterfazPartida pasa
-  const panelProps = MockPanelJugador.mock.calls[MockPanelJugador.mock.calls.length - 1][0];
+  const panelPropsCallArgs = (MockPanelJugador.mock.calls as any[]).at(-1);
+  const panelProps = panelPropsCallArgs?.[0] as any;
+  if (!panelProps) throw new Error("PanelJugador props no disponibles");
   // El nombre exacto del handler puede variar: adaptalo si tu PanelJugador usa otra prop
   const jugarFn = panelProps.onJugarCarta ?? panelProps.onPlayCard ?? panelProps.playCard ?? panelProps.jugarCarta;
   if (typeof jugarFn !== "function") throw new Error("PanelJugador mock no expone el handler esperado para jugar carta.");
@@ -179,16 +181,38 @@ test("InterfazPartida - flujo completo Dead Card Folly (DCF)", async () => {
     await elegirFn(cardToTrade);
   });
 
-  // Debe haberse llamado a la API elegir_carta
-  expect(MockApi.putData).toHaveBeenCalledWith("elegir_carta", {
-    player_id: myPlayerID,
-    game_id: mockGameId,
-    selected_card_id: cardToTrade.card_id,
-    event_name: "dead_card_folly",
-    event_card_id: dcfGlobalEventId,
-    available_cards: initialHand,
-    to_player_id: otherPlayerID,
-  });
+  // Buscar la llamada a elegir_carta entre todas las llamadas
+  const elegirCartaCall = MockApi.putData.mock.calls.find(([endpoint]) => endpoint === "elegir_carta");
+  expect(elegirCartaCall).toBeTruthy();
+  const [, elegirPayload] = elegirCartaCall!;
+  expect(elegirPayload).toEqual(
+    expect.objectContaining({
+      player_id: myPlayerID,
+      game_id: mockGameId,
+      selected_card_id: cardToTrade.card_id,
+      event_name: "dead_card_folly",
+      event_card_id: dcfGlobalEventId,
+      to_player_id: otherPlayerID,
+    })
+  );
+  // available_cards debe contener las cartas set, ignorando posibles campos extra añadidos
+  expect(elegirPayload.available_cards).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ card_id: cardToTrade.card_id, description: cardToTrade.description }),
+      expect.objectContaining({ card_id: otherCard.card_id, description: otherCard.description }),
+    ])
+  );
+
+  // Verificar también que la primera llamada fue jugar_carta
+  const firstCall = MockApi.putData.mock.calls[0];
+  expect(firstCall[0]).toBe("jugar_carta");
+  expect(firstCall[1]).toEqual(
+    expect.objectContaining({
+      player_id: myPlayerID,
+      game_id: mockGameId,
+      card_ids: expect.arrayContaining([dcfCard.card_id]),
+    })
+  );
 
   // Modal de espera se abre
   await waitFor(() => {

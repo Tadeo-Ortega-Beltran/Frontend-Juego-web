@@ -1,17 +1,26 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import VentanaCardTrade from './VentanaCardTrade';
 
-// Mock ModalSeleccionCartas
+// Mock ModalSeleccionCartas para asemejarse al componente real (heading + imágenes con alt)
 vi.mock('../interfaz_partida/ModalSeleccionCartas/ModalSeleccionCartas', () => ({
   default: ({ cartas, onCartaSeleccionada, onCerrar }) => (
-    <div data-testid="modal-seleccion-cartas">
-      <button data-testid="close-modal" onClick={onCerrar}>Cerrar Modal</button>
-      {cartas.map((carta) => (
-        <button key={carta.card_id} data-testid={`carta-${carta.card_id}`} onClick={() => onCartaSeleccionada(carta)}>
-          {carta.description}
-        </button>
-      ))}
+    <div className="modal-overlay">
+      <div className="modal-content" data-testid="modal-seleccion-cartas">
+        <h2>Selecciona una carta</h2>
+        <div className="cartas-container">
+          {cartas.map((carta) => (
+            <div key={carta.card_id} className="carta-seleccionable">
+              <img
+                alt={`Carta ${carta.description}`}
+                src={`/cartas/${carta.description}.png`}
+                onClick={() => onCartaSeleccionada(carta)}
+              />
+            </div>
+          ))}
+        </div>
+        <button onClick={onCerrar}>Cerrar</button>
+      </div>
     </div>
   )
 }));
@@ -27,7 +36,7 @@ vi.mock('../services/Api', () => ({
 let listeners = {};
 vi.mock('../services/Websocket', () => ({
   on: (event, cb) => { listeners[event] = cb; },
-  off: (event, cb) => { delete listeners[event]; }
+  off: (event) => { delete listeners[event]; }
 }));
 
 const mockPayload = {
@@ -61,10 +70,10 @@ describe('VentanaCardTrade', () => {
     act(() => {
       listeners['elegir_cartas']({ datos: mockPayload });
     });
-    expect(screen.getByTestId('modal-seleccion-cartas')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /selecciona una carta/i })).toBeInTheDocument();
     // Selecciona una carta
     await act(async () => {
-      fireEvent.click(screen.getByTestId('carta-a'));
+      fireEvent.click(screen.getByAltText('Carta A'));
     });
     // Modal se cierra y muestra "El otro jugador está eligiendo su carta"
     expect(screen.getByText('El otro jugador está eligiendo su carta')).toBeInTheDocument();
@@ -87,7 +96,7 @@ describe('VentanaCardTrade', () => {
       listeners['elegir_cartas']({ datos: mockPayload });
     });
     await act(async () => {
-      fireEvent.click(screen.getByTestId('carta-a'));
+      fireEvent.click(screen.getByAltText('Carta A'));
     });
     expect(screen.getByText('El otro jugador está eligiendo su carta')).toBeInTheDocument();
     // Cierra cartel
@@ -97,7 +106,7 @@ describe('VentanaCardTrade', () => {
 
   it('no muestra nada si no hay evento', () => {
     render(<VentanaCardTrade myPlayerID={'1'} />);
-    expect(screen.queryByTestId('modal-seleccion-cartas')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /selecciona una carta/i })).not.toBeInTheDocument();
     expect(screen.queryByText('El otro jugador está eligiendo su carta')).not.toBeInTheDocument();
   });
 });
