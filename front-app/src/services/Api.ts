@@ -4,7 +4,7 @@ async function getData(endpoint: any) {
   const response = await fetch(`${API_URL}/${endpoint}`, {
     method: "GET",
     headers: {
-        "Content-Type": "aplication/json",
+        "Content-Type": "application/json",
     },
   });
   if (!response.ok) {

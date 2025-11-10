@@ -10,9 +10,11 @@ import SeleccionarJugador from "../Seleccionar/SeleccionarJugador";
 import SeleccionarJugadorEvento from "../seleccionarJugadorEvento/SeleccionarJugadorEvento";
 import SeleccionarSecreto from "../Seleccionar/SeleccionarSecreto";
 import SeleccionarSet from "../Seleccionar/SeleccionarSet";
+import SeleccionarSetAñadirDet from "../VentanaAñadirDetective/SeleccionarSetAñadirDet";
 import VentanaDelayEscape from "../VentanaDelayEscape/VentanaDelayEscape";
 import VentanaEarlyTrainToPaddington from "../VentanaEarlyTrainToPaddington/VentanaEarlyTrainToPaddington";
 import NSFNotification from "../NotSoFastComponent/NSFNotification";
+import VotacionPYS from "../VotacionPYS/VotacionPYS";
 
 export interface Secret {
   secret_id: number;
@@ -37,6 +39,10 @@ export interface Player {
   is_host?: boolean;
 }
 
+// Tipo para sets de detective
+export type DetectiveSetInfo = { setId: number; images: string[] };
+
+
 function InterfazPartida({
   setScreen,
   gameId,
@@ -59,6 +65,8 @@ function InterfazPartida({
   const [primerTurno, setPrimerTurno] = useState<number | null>(null);
   const [asesino, setAsesinoId] = useState<number | null>(null);
   const [complice, setCompliceId] = useState<number | null>(null);
+  // Sets de detective por jugador: player_id -> array de { setId, images }
+  const [detectiveSetsByPlayer, setDetectiveSetsByPlayer] = useState<Record<number, DetectiveSetInfo[]>>({});
   const [mostrarModalAshes, setMostrarModalAshes] = useState<boolean | null>(null);
   const [cartasParaElegir, setCartasParaElegir] = useState<Card[]>([]);
   const [cartaEventoEnJuego, setCartaEventoEnJuego] = useState<Card | null>(
@@ -307,6 +315,8 @@ function InterfazPartida({
         players={players}
         setPlayers={setPlayers}
         myPlayerID={myPlayerID}
+        detectiveSetsByPlayer={detectiveSetsByPlayer}
+        setDetectiveSetsByPlayer={setDetectiveSetsByPlayer}
         asesino={asesino}
         complice={complice}
         primerTurno={primerTurno}
@@ -323,6 +333,7 @@ function InterfazPartida({
       <PanelJugador
         gameId={gameId}
         myPlayerID={myPlayerID}
+        detectiveSetsByPlayer={detectiveSetsByPlayer}
         miTurno={miTurno}
         setMiTurno={setMiTurno}
         setPrimerTurno={setPrimerTurno}
@@ -362,6 +373,12 @@ function InterfazPartida({
         setDescarteCompleto={setDescarteCompleto}
         myCards={myCards}
       />
+      <SeleccionarSetAñadirDet
+        myPlayerID={myPlayerID}
+        players={players}
+        setDescarteCompleto={setDescarteCompleto}
+        myCards={myCards}
+      />
       <VentanaDelayEscape
         isOpen={mostrarNotificacion}
         mensaje={mensajeNotificacion}
@@ -379,6 +396,7 @@ function InterfazPartida({
         gameId={gameId}
       />
       <NSFNotification players={players}/>
+      <VotacionPYS myPlayerID={myPlayerID} players={players} />
     </div>
   );
 }

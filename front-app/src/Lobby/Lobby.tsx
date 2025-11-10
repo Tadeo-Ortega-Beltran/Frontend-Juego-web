@@ -66,13 +66,23 @@ function Lobby({player, gameId, setScreen, wsId}) {
             setScreen("homepage");
         }
 
+        const handleJugadorAbandona = (data) => {
+            alert(data.exit_player_name + " ha abandonado la partida.");
+
+            setPlayers((prevPlayers) => 
+                prevPlayers.filter(p => p.player_id !== data.exit_player_id)
+            );
+        };
+
         on("jugador_entro_lobby", handleJugadorSeUnio);
         on("partida_empieza", handleIniciar);
         on("partida_cancelada", handleCancelarPartida);
+        on("jugador_abandona_lobby", handleJugadorAbandona);
         return () => {
             off("jugador_entro_lobby", handleJugadorSeUnio);
             off("partida_empieza", handleIniciar);
             off("partida_cancelada", handleCancelarPartida);
+            off("jugador_abandona_lobby", handleJugadorAbandona);
         }
     }, []);
 
