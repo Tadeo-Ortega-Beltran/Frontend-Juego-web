@@ -78,6 +78,7 @@ function InterfazPartida({
   const [mensajeNotificacion, setMensajeNotificacion] = useState("");
   const [mostrarEarlyTrain, setMostrarEarlyTrain] = useState(false);
   const [mensajeEarlyTrain, setMensajeEarlyTrain] = useState("");
+  const [enDesgracia, setEnDesgracia] = useState(false);
 
   // ADAPTADOR DE DATOS DEL BACKEND
   const adaptPlayers = (playersRaw: any[]): Player[] =>
@@ -176,7 +177,7 @@ function InterfazPartida({
         setGanadores(ganadoresNombres);
         setScreen("victory");
 
-        return currentPlayers; // No modificar el estado
+        return currentPlayers;
       });
     };
 
@@ -184,14 +185,14 @@ function InterfazPartida({
 
     const handleShowAshesOptions = (payload: any) => {
       if (payload.player_id === myPlayerID) {
-        const cardOptions = payload.available_cards; //acá hay que ver que campo es el que debo poner
+        const cardOptions = payload.available_cards;
         if (cardOptions && Array.isArray(cardOptions)) {
           console.log(
             "Recibidas cartas para 'Look into the Ashes':",
             cardOptions,
           );
           setCartasParaElegir(cardOptions);
-          setMostrarModalAshes(true); // Abre el modal ahora
+          setMostrarModalAshes(true);
         }
       }
     };
@@ -242,6 +243,19 @@ function InterfazPartida({
     }
   };
 
+
+  useEffect(() => {
+    const todosRevelados =
+      mySecrets.length > 0 && mySecrets.every((secreto) => secreto.revelado === true);
+
+    setEnDesgracia(todosRevelados);
+
+    if (todosRevelados) {
+      console.log("LOG: Has entrado en Desgracia Social.");
+    }
+  }, [mySecrets]);
+
+
   const handleJugarCarta = async (cartaJugada: Card) => {
     const datosDeLaJugada = {
       player_id: myPlayerID,
@@ -256,7 +270,7 @@ function InterfazPartida({
     try {
       const respuestaJugar = await Api.putData(`jugar_carta`, datosDeLaJugada);
       console.log("Respuesta de /jugar_carta:", respuestaJugar);
-      // El frontend ya no abre el modal, espera el evento del WebSocket.
+
     } catch (error) {
       console.error("El servidor rechazó la jugada:", error);
       alert("No puedes jugar esa carta en este momento.");
@@ -336,6 +350,7 @@ function InterfazPartida({
         onJugarCarta={handleJugarCarta}
         descarteCompleto={descarteCompleto}
         setDescarteCompleto={setDescarteCompleto}
+        enDesgracia={enDesgracia}
       />
       <SeleccionarJugador myPlayerID={myPlayerID} players={players} />
       <SeleccionarJugadorEvento
