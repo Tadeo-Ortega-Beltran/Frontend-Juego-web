@@ -33,6 +33,9 @@ function SeleccionarSet ({myPlayerID, players, setDescarteCompleto, myCards}) {
 
   useEffect(() => {
     const handleElegirSet = (data) => {
+      setActorId(data.actor_player_id);
+      setCardId(data.card_id);
+      setGameId(data.game_id);
       console.log("WS elegir_set payload:", data); // <-- LOG para debug
       // Normaliza event_type para comparar
       const normalizedEventType = (data.event_type || "").replace(/\s+/g, "_").toLowerCase();
@@ -44,6 +47,7 @@ function SeleccionarSet ({myPlayerID, players, setDescarteCompleto, myCards}) {
         setEventType(data.event_type);
         setElegirSet(true);
       } else {
+        setSets(data.sets);
         setActorPlayer(
             players.find((p) => p.player_id === data.actor_player_id) || null
         );
@@ -69,6 +73,7 @@ function SeleccionarSet ({myPlayerID, players, setDescarteCompleto, myCards}) {
   if(!elegirSet && actorPlayer === null) return null;
 
   if (actorPlayer !== null) {
+    if(sets.length === 0) return null;
         return (
         <div className="overlay">
             <div className="seleccionarSet_espectador">

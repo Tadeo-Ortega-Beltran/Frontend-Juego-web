@@ -131,6 +131,10 @@ function SeleccionarJugadorEvento({
                          event_card_id={eventCardId} actor_player_id={actorId} setId={0} /> : (null)
         }
         <div className="jugadores">
+          { (messageEvent === "Point your suspicions") ? 
+            <NotSoFast myCards={myCards} myPlayerId={myPlayerID} gameId={gameId} effect_type={"event"} 
+                         event_card_id={eventCardId} actor_player_id={actorId} setId={0} /> : (null)
+          }
           {otherPlayers.map((player) => (
             <div key={player.player_id} className="jugadorCard">
               <img

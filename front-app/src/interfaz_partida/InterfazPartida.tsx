@@ -640,6 +640,7 @@ function InterfazPartida({
         myPlayerID={myPlayerID}
         players={players}
         setDescarteCompleto={setDescarteCompleto}
+        myCards={myCards}
       />
       <VentanaDelayEscape
         isOpen={mostrarNotificacion}
