@@ -56,6 +56,7 @@ describe("SeleccionarSet", () => {
         sets: [],
         game_id: 99,
         card_id: 123,
+        event_type: "Another Victim",
       });
     });
 
@@ -98,6 +99,7 @@ describe("SeleccionarSet", () => {
         sets,
         game_id: 99,
         card_id: 123,
+        event_type: "Another Victim",
       });
     });
 
@@ -150,6 +152,7 @@ describe("SeleccionarSet", () => {
         ],
         game_id: 99,
         card_id: 123,
+        event_type: "Another Victim",
       });
     });
 
@@ -184,6 +187,7 @@ describe("SeleccionarSet", () => {
         ],
         game_id: 99,
         card_id: 123,
+        event_type: "Another Victim",
       });
     });
 
