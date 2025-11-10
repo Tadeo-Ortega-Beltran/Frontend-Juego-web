@@ -470,6 +470,24 @@ function Jugadores({
       });
     };
 
+    const handleSetDevuelto = (payload: any) => {
+      const datos = payload?.datos ?? payload;
+      const setId = Number(datos?.set_id);
+
+      if (!Number.isFinite(setId)) return;
+
+      setDetectiveSetsByPlayer(prev => {
+        const updated: typeof prev = {};
+
+        for (const [playerIdStr, sets] of Object.entries(prev)) {
+          const filteredSets = sets.filter(s => s.setId !== setId);
+          updated[Number(playerIdStr)] = filteredSets;
+        }
+
+        return updated;
+      });
+    };
+
     on('cambio_de_turno', handleCambioDeTurno);
     on('set_creado', handleSetCreado);
     on('revelar_secreto', handleRevelarSecreto);
@@ -477,6 +495,7 @@ function Jugadores({
     on("robar_secreto_evento", handleRobarSecretoEV);
     on("robar_secreto", handleRobarSecreto);
     on("set_robado", handleSetRobado);
+    on("set_devuelto", handleSetDevuelto);
 
     return () => {
       off('cambio_de_turno', handleCambioDeTurno);
@@ -486,7 +505,7 @@ function Jugadores({
       off("robar_secreto_evento", handleRobarSecretoEV);
       off("robar_secreto", handleRobarSecreto);
       off("set_robado", handleSetRobado);
-
+      off("set_devuelto", handleSetDevuelto);
     };
   }, [setPlayers]);
 

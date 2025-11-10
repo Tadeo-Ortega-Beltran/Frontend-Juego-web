@@ -9,13 +9,14 @@ function NotSoFast({
   // para sets
    setId}) {
   const [nsf, setNsf] = useState(false);
+  const [notCancel, setNotCancel] = useState(true);
 
   const tengoNSF = () => {
     const tengonsf = myCards.some(card => card.description === "16");
     setNsf(tengonsf);
   }
 
-  const jugar_nsf = () => {
+  const jugar_nsf = async () => {
     const objRequest = {
       game_id: gameId,
       player_id: myPlayerId,
@@ -26,18 +27,21 @@ function NotSoFast({
     } 
     try {
       console.log("request:", objRequest);
-      const data = Api.putData("jugar_not_so_fast", objRequest);
+      await Api.putData("jugar_not_so_fast", objRequest);
     } catch (err) {
+      setNotCancel(true)
       console.error("error al usar not so fast:", err);
     }
   }
 
   useEffect(() => {
+    setNotCancel(false);
     tengoNSF();
-  }, []);
+  }, [myCards]);
 
   return(
     <div>
+      { notCancel ? <p> No se puede cancelar esta accion </p> : null }
       <button className="notSoFast_btn" disabled={!nsf} onClick={() => {jugar_nsf()}}> Jugar Not So fast </button>
     </div>
   )

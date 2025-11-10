@@ -18,11 +18,17 @@ function SetActual () {
         const handleSetBajado = ((data) => {
             setCards(data.set_cards)
         });
+
+        const handleDevolver = (data) => {
+            setCards([]);
+        }
         
         on("set_creado", handleSetBajado);
+        on("set_devuelto", handleDevolver)
 
         return () => {
             off("set_creado", handleSetBajado);
+            off("set_devuelto", handleDevolver);
         }
     }, []);
 
