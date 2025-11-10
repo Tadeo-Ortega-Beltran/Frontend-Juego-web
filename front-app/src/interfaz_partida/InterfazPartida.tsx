@@ -370,7 +370,7 @@ function InterfazPartida({
       off("carta_enviada", handleCartaEnviada);
     };
     // eslint-disable-next-line
-  }, [gameId, myCards, eventoIdFromPayload, cartaEventoEnJuego]);
+  }, [gameId]);
 
   useEffect(() => {
     // No hacer nada si el contador o el total es 0

@@ -173,6 +173,7 @@ function JugarSet({
     };
 
     return(
+      <>
         <button className="JugarSet_btn" disabled={!isValid || enDesgracia} onClick={handleJugarSet}>
           Jugar Set
         </button>

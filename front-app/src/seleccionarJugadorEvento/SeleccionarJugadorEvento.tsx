@@ -59,7 +59,13 @@ function SeleccionarJugadorEvento({
         setMessageEvent("And Then There Was One More");
         setMostrarNSF(true);
       }
-      if (myPlayerID === data.actor_player_id) {
+      if (data.event_name === "point_your_suspicions"){
+        setMessageEvent("Point your suspicions");
+        setEventSecretId(data.secret_id);
+        setEventCardId(data.event_card_id ?? null);
+        setSelectPlayer(true);
+      }
+      else if (myPlayerID === data.actor_player_id) {
         if(data.secret_id) {
           setEventSecretId(data.secret_id);
           setEventCardId(data.event_card_id ?? null);
@@ -120,6 +126,10 @@ function SeleccionarJugadorEvento({
     <div className="overlay">
       <div className="seleccionarJugador">
         <h2>Seleccionar Jugador</h2>
+        { (messageEvent === "Point your suspicions") ? 
+            <NotSoFast myCards={myCards} myPlayerId={myPlayerID} gameId={gameId} effect_type={"event"} 
+                         event_card_id={eventCardId} actor_player_id={actorId} setId={0} /> : (null)
+        }
         <div className="jugadores">
           {otherPlayers.map((player) => (
             <div key={player.player_id} className="jugadorCard">
