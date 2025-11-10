@@ -8,38 +8,108 @@ import ModalSeleccionCartas from "../interfaz_partida/ModalSeleccionCartas/Modal
 
 export default function VentanaCardTrade({ myPlayerID }) {
   const payloadRef = useRef<any>(null);
+  const playersChoicesRef = useRef<any[]>([]);
+  const actorIdRef = useRef<number | null>(null);
+  const targetIdRef = useRef<number | null>(null);
   const [visible, setVisible] = useState(false);
   const [esperandoOtroJugador, setEsperandoOtroJugador] = useState(false);
   const [cerrarEspectador, setCerrarEspectador] = useState(false);
+  const mySelectedCardIdRef = useRef<number | null>(null);
+
+  const resetTradeState = () => {
+    payloadRef.current = null;
+    playersChoicesRef.current = [];
+    setVisible(false);
+    setEsperandoOtroJugador(false);
+    setCerrarEspectador(false);
+  };
 
   useEffect(() => {
     const handlerElegirCartas = (data: any) => {
       const p = data.datos ?? data;
+      if (p.event_name !== "card_trade") return;
+
+      // Guardar payload completo
       payloadRef.current = p;
-      if (p.event_name === "card_trade") {
-        setVisible(true);
-        setEsperandoOtroJugador(false); // Oculta el cartel si llega un nuevo evento
-      }
+
+      // Persistir sólo una vez la lista de choices
+      /*if (playersChoicesRef.current.length === 0 && Array.isArray(p.players_choices)) {
+        playersChoicesRef.current = p.players_choices.map(c => ({ ...c })); // copia defensiva
+      }*/
+
+      if (playersChoicesRef.current.length === 0 && Array.isArray(p.players_choices)) {
+        playersChoicesRef.current = p.players_choices.map(c => ({ ...c }));
+        // Deducción de actor y target según estructura conocida
+        const first = p.players_choices[0];
+        if (first) {
+          actorIdRef.current = Number(first.player_id);
+          targetIdRef.current = Number(first.to_player_id);
+        }
+      }  
+
+      setVisible(true);
+      setEsperandoOtroJugador(false);
     };
 
     const handlerEnviarCarta = async (data: any) => {
       console.log("Evento WS 'enviar_carta' recibido:", data);
-      setEsperandoOtroJugador(false); // Oculta el cartel para todos
+      setEsperandoOtroJugador(false);
 
       const p = data.datos ?? data;
+      if (!playersChoicesRef.current.length) return;
 
-      // Construir el body con los valores correctos del evento recibido
+      const isActor = Number(myPlayerID) === Number(actorIdRef.current);
+      const isTarget = Number(myPlayerID) === Number(targetIdRef.current);
+
+      if (!isActor && !isTarget) {
+        // Espectador
+        return;
+      }
+
+      // NUEVO: solo actuar cuando este tick de envío es mío
+      const fromId = p.from_player_id ?? p.player_id;
+      if (String(fromId) !== String(myPlayerID)) {
+        // No es mi turno de enviar (p.ej. está enviando el actor)
+        return;
+      }
+
+      // Base del body
+      let from_player_id = p.player_id;
+      let to_player_id = p.to_player_id;
+      let card_id: number | null = p.selected_card?.card_id ?? null;
+
+      if (isTarget) {
+        // Requisito 1: invertir IDs
+        from_player_id = p.player_id;
+        to_player_id = p.to_player_id;
+        // Requisito 2: usar la carta seleccionada propia almacenada
+        card_id = mySelectedCardIdRef.current;
+      }
+
+      if (!card_id) {
+        console.error("[CardTrade] card_id inexistente al enviar", {
+          isActor,
+          isTarget,
+          stored: mySelectedCardIdRef.current,
+          payload: p
+        });
+        return;
+      }
+
       const body = {
         game_id: p.game_id,
-        from_player_id: p.player_id,
-        to_player_id: p.to_player_id,
-        card_id: p.selected_card.card_id,
+        from_player_id,
+        to_player_id,
+        card_id,
         event_card_id: p.event_card_id,
       };
 
       try {
         console.log("Body enviado a /enviar_carta:", body);
         await Api.putData("enviar_carta", body);
+        // Cerrar tras enviar mi parte
+        setVisible(false);
+        payloadRef.current = null;
       } catch (err) {
         console.error("Error enviando carta al backend:", err);
       }
@@ -81,7 +151,9 @@ export default function VentanaCardTrade({ myPlayerID }) {
   };
   try {
     console.log("Body enviado a /elegir_carta:", body);
+    mySelectedCardIdRef.current = cartaSeleccionada.card_id;
     await Api.putData("elegir_carta", body);
+    
   } catch (err) {
     console.error("Error enviando carta seleccionada:", err);
   }
