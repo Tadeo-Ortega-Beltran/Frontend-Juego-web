@@ -4,6 +4,7 @@ import type { Card, Player } from "./InterfazPartida.tsx";
 import "./Barajas.css";
 import SetActual from "../SetActual/SetActual";
 import Api from "../services/Api";
+import { loadSession, saveSession } from "../services/Session";
 
 function Barajas({
   draft_cards,
@@ -16,7 +17,12 @@ function Barajas({
   myPlayerID: number;
   gameId: number;
 }) {
-  const [ultimaCarta, setUltimaCarta] = useState(1);
+  // Última carta descartada persistida para sobrevivir F5
+  const initialLastDiscard = (() => {
+    const sess = loadSession();
+    return sess?.snapshot?.last_discard_card || sess?.lastDiscardCard || 1;
+  })();
+  const [ultimaCarta, setUltimaCarta] = useState(initialLastDiscard);
 
   const onClickRobarDraft = async (card_id: number) => {
     const datosDraft = {
@@ -37,9 +43,16 @@ function Barajas({
     // Handler para el evento jugador_descarta
     const handleJugadorDescarta = (payload: any) => {
       if (payload.discarded_cards && payload.discarded_cards.length > 0) {
-        const ultimaCarta_v =
-          payload.discarded_cards[payload.discarded_cards.length - 1];
-        setUltimaCarta(ultimaCarta_v.description);
+        const ultimaCartaObj = payload.discarded_cards[payload.discarded_cards.length - 1];
+        const lastDesc = ultimaCartaObj.description;
+        setUltimaCarta(lastDesc);
+        // Persistir en snapshot y campo directo para acceso rápido
+        const sess = loadSession();
+        const snap = sess.snapshot || {};
+        saveSession({
+          lastDiscardCard: lastDesc,
+          snapshot: { ...snap, last_discard_card: lastDesc }
+        });
       }
     };
     // Suscribirse al evento
@@ -62,7 +75,7 @@ function Barajas({
     return () => {
       off("jugador_descarta", handleJugadorDescarta);
     };
-  }, [setUltimaCarta, ultimaCarta]);
+  }, [setUltimaCarta]);
 
   return (
     <div id="barajas">

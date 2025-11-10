@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { on, off } from "../services/Websocket";
 import Api from "../services/Api";
+import { loadSession, saveSession, persistScreen } from "../services/Session";
 import Jugadores from "./Jugadores";
 import Barajas from "./Barajas";
 import PanelJugador from "./PanelJugador";
@@ -51,10 +52,13 @@ function InterfazPartida({
 
   // Usa player_id para identificar al jugador propio (más robusto que por nombre)
   const myPlayerID = player.player_id;
+  const initialSess = (() => { try { return loadSession(); } catch { return {}; } })() as any;
   const [players, setPlayers] = useState<Player[]>([]);
   const [myCards, setMyCards] = useState<Card[]>([]);
   const [mySecrets, setMySecrets] = useState<Secret[]>([]);
-  const [miTurno, setMiTurno] = useState<boolean>(false);
+  const [miTurno, setMiTurno] = useState<boolean>(
+    typeof initialSess?.turnoActivo === 'boolean' ? initialSess.turnoActivo : false
+  );
   const [primerTurno, setPrimerTurno] = useState<number | null>(null);
   const [asesino, setAsesinoId] = useState<number | null>(null);
   const [complice, setCompliceId] = useState<number | null>(null);
@@ -65,11 +69,18 @@ function InterfazPartida({
   );
   const [draftCards, setDraftCards] = useState<Card[]>([]);
   const [turnos, setTurnos] = useState<number[]>([]);
-  const [descarteCompleto, setDescarteCompleto] = useState(false);
+  const [descarteCompleto, setDescarteCompleto] = useState(
+    typeof initialSess?.descarteCompleto === 'boolean' ? initialSess.descarteCompleto : false
+  );
   const [mostrarNotificacion, setMostrarNotificacion] = useState(false);
   const [mensajeNotificacion, setMensajeNotificacion] = useState("");
   const [mostrarEarlyTrain, setMostrarEarlyTrain] = useState(false);
   const [mensajeEarlyTrain, setMensajeEarlyTrain] = useState("");
+
+  // Persistir pantalla al entrar a la interfaz de partida
+  useEffect(() => {
+    persistScreen("interfaz_partida");
+  }, []);
 
   // ADAPTADOR DE DATOS DEL BACKEND
   const adaptPlayers = (playersRaw: any[]): Player[] =>
@@ -248,6 +259,8 @@ function InterfazPartida({
     try {
       const respuestaJugar = await Api.putData(`jugar_carta`, datosDeLaJugada);
       console.log("Respuesta de /jugar_carta:", respuestaJugar);
+      // Tras jugar una carta, bloqueamos nuevas acciones principales hasta terminar turno
+      setDescarteCompleto(true);
       // El frontend ya no abre el modal, espera el evento del WebSocket.
     } catch (error) {
       console.error("El servidor rechazó la jugada:", error);
@@ -291,6 +304,11 @@ function InterfazPartida({
     setMostrarModalAshes(false);
     setCartaEventoEnJuego(null);
   };
+
+  // Persistir flags de turno y descarte tras cambios
+  useEffect(() => {
+    saveSession({ turnoActivo: miTurno, descarteCompleto });
+  }, [miTurno, descarteCompleto]);
 
   // HTML MODULO
 

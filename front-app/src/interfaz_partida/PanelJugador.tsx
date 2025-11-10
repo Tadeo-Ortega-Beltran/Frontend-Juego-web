@@ -3,6 +3,7 @@ import { on, off } from "../services/Websocket";
 import type { Card } from "./InterfazPartida";
 import "./PanelJugador.css";
 import Api from "../services/Api";
+import { saveSession } from "../services/Session";
 import JugarSet from "../JugarSet/JugarSet";
 
 function PanelJugador({
@@ -40,6 +41,7 @@ function PanelJugador({
       if (payload.player_id === myPlayerID) {
         setDescarteCompleto(true);
         setMyCards(payload.remaining_hand);
+        saveSession({ descarteCompleto: true });
       }
     };
 
@@ -49,10 +51,12 @@ function PanelJugador({
         setMiTurno(true);
         setPrimerTurno(myPlayerID);
         setDescarteCompleto(false);
+        saveSession({ turnoActivo: true, descarteCompleto: false });
       } else {
         setMiTurno(false);
         setPrimerTurno(payload.new_turn_player_id);
         setDescarteCompleto(false);
+        saveSession({ turnoActivo: false, descarteCompleto: false });
       }
     };
 
@@ -121,6 +125,7 @@ function PanelJugador({
       setSelectedCards([]);
       setSelectedDescription([]);
       setDescarteCompleto(true);
+      saveSession({ descarteCompleto: true });
     } catch (error) {
       console.error("Error al descartar:", error);
     }
@@ -142,6 +147,9 @@ function PanelJugador({
     onJugarCarta(cartaParaJugar);
     setSelectedCards([]);
     setSelectedDescription([]);
+    // Bloquear dobles jugadas hasta terminar turno
+    setDescarteCompleto(true);
+    saveSession({ descarteCompleto: true, turnoActivo: miTurno });
   };
 
   return (

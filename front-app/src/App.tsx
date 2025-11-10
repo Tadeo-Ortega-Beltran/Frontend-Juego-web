@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
-import { connectWebSocket, on, off } from "./services/Websocket";
+import { connectWebSocket, on, off, sendWebSocketMessage } from "./services/Websocket";
+import { loadSession, persistScreen, persistWsId, clearSession } from "./services/Session";
 import Homepage from './Homepage/Homepage'
 import FormularioCrearPartida from './FormularioCrearPartida/FormularioCrearPartida'
 import Lobby from './Lobby/Lobby';
@@ -16,14 +17,24 @@ interface Player {
 }
 
 function App() {
-  const [screen, setScreen] = useState("homepage");
-  const [wsId, setWsId] = useState<string | null>(null);
-  const [gameId, setGameId] = useState<number>(0);
-  const [player, setPlayer] = useState<Player | null>(null);
+  // Inicializar desde sessionStorage para evitar parpadeos al recargar
+  const initialSession = (() => {
+    try { return loadSession(); } catch { return {}; }
+  })() as any;
+  const [screen, setScreen] = useState(initialSession?.screen || "homepage");
+  const [wsId, setWsId] = useState<string | null>(initialSession?.wsId || null);
+  const [gameId, setGameId] = useState<number>(typeof initialSession?.gameId === 'number' ? initialSession.gameId : 0);
+  const [player, setPlayer] = useState<Player | null>(
+    typeof initialSession?.playerId === 'number' && initialSession?.playerName && initialSession?.playerAvatar
+      ? { player_id: initialSession.playerId, name: initialSession.playerName, avatar: initialSession.playerAvatar }
+      : null
+  );
   const [ganadores, setGanadores] = useState<string[]>([]);
 
   const [asesino, setAsesino] = useState(null);
   const [complice, setComplice] = useState(null);
+
+  // Nota: Ya inicializamos desde sesión en el primer render para evitar parpadeos.
 
   useEffect(() => {
     // 1. Conectar al WebSocket
@@ -31,10 +42,13 @@ function App() {
     // 2. Handler que se ejecuta cuando llega el ws_id
     const handleWsId = (datos: any) => {
       if (datos?.ws_id) {
-        setTimeout(() => {
-          setWsId(datos.ws_id);
-        }, 1000);
-        console.log("🆔 ID WebSocket recibido ws_id:", wsId);
+        setWsId(datos.ws_id);
+        persistWsId(datos.ws_id);
+        // 3. Intentar reconectar si hay datos guardados
+        const sess = loadSession();
+        if (sess?.gameId && sess?.playerId) {
+          sendWebSocketMessage({ action: "reconnect", game_id: sess.gameId, player_id: sess.playerId } as any);
+        }
       }
     };
 
@@ -52,17 +66,54 @@ function App() {
     on("websocket id", handleWsId);
     on("revelar_asesino", revelarAsesino);
 
-    // 4. Limpieza al desmontar
+    // 4. Reconnect feedback
+    const handleReconnectError = (datos: any) => {
+      console.error("reconnect_error:", datos);
+      clearSession();
+      setScreen("homepage");
+      setGameId(0);
+      setPlayer(null);
+    };
+    const handleReconnectState = (datos: any) => {
+      // datos: { game: { id, state, ... }, player: { id, name, avatar, ... } }
+      try {
+        const g = datos?.game;
+        const p = datos?.player;
+        if (p?.id && p?.name && p?.avatar) {
+          setPlayer({ player_id: p.id, name: p.name, avatar: p.avatar });
+        }
+        if (g?.id) setGameId(g.id);
+        if (g?.state === "waiting") {
+          setScreen("lobby");
+        } else {
+          setScreen("interfaz_partida");
+        }
+      } catch (e) {
+        console.error("Error procesando reconnect_state:", e);
+      }
+    };
+    on("reconnect_error", handleReconnectError);
+    on("reconnect_state", handleReconnectState);
+
+    // 5. Limpieza al desmontar
     return () => {
       off("websocket id", handleWsId);
+      off("revelar_asesino", revelarAsesino);
+      off("reconnect_error", handleReconnectError);
+      off("reconnect_state", handleReconnectState);
     };
-  }, [wsId, asesino, complice]);
+  }, []);
 
   useEffect(() => {
     if (wsId) {
     console.log("Estado actualizado, wsId ahora es:", wsId);
     }
   }, [wsId]);
+
+  // Persistir pantalla actual ante cambios
+  useEffect(() => {
+    if (screen) persistScreen(screen);
+  }, [screen]);
 
   const screenRender = () => {  
     switch(screen) {

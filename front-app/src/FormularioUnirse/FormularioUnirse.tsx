@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import './formularioUnirse.css';
 import Api from "../services/Api";
+import { persistGameAndPlayer, persistScreen } from "../services/Session";
 import poirot from '../assets/avatar/poirot.png'
 import marple from '../assets/avatar/marple.png'
 import quin from '../assets/avatar/quin.png'
@@ -73,12 +74,15 @@ const FormularioUnirse: React.FC<FormularioUnirseProps> = ({wsId, gameId, setPla
                 accomplice: false,
             }
         const respuesta_unirse = await Api.postData(`unirse_partida/${gameId}/${wsId}`, player );
-        let playerSet = {
+    let playerSet = {
                 player_id: respuesta_unirse.player_id,
                 name: respuesta_unirse.player_name,
                 avatar: respuesta_unirse.avatar,
         }
         setPlayer(playerSet);
+    // Persistir datos para reconexión
+    persistGameAndPlayer(gameId, playerSet);
+    persistScreen('lobby');
         setScreen('lobby');
         setMostrarFormulario(false);
         limpiarFormulario();

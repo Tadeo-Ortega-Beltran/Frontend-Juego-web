@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import './formularioCrearPartida.css';
 import Api from "../services/Api";
+import { persistGameAndPlayer, persistScreen } from "../services/Session";
 import poirot from '../assets/avatar/poirot.png'
 import marple from '../assets/avatar/marple.png'
 import quin from '../assets/avatar/quin.png'
@@ -104,6 +105,9 @@ const FormularioCrearPartida: React.FC<FormularioCrearPartidaProps> = ( { wsId, 
             avatar: respuesta_partida.avatar
         }
         setPlayer(player_object);
+        // Persistir datos para reconexión
+        persistGameAndPlayer(respuesta_partida.game_id, player_object);
+        persistScreen("lobby");
         setMostrarFormulario(false);
         limpiarFormulario();
         

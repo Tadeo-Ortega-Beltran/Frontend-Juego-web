@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react"
 import { on, off } from "../services/Websocket";
+import { loadSession, saveSession } from "../services/Session";
 import "./SetActual.css"
 
 export interface Card {
@@ -10,19 +11,31 @@ export interface Card {
 }
 
 function SetActual () {
-    const [cards, setCards] = useState<Card[]>([]);
+    const initialCards = (() => {
+        const sess = loadSession();
+        const snap = sess?.snapshot || {};
+        return Array.isArray(snap?.last_set_cards) ? snap.last_set_cards : [];
+    })();
+    const [cards, setCards] = useState<Card[]>(initialCards);
     const [playerName, setPlayerName] = useState("");
 
     useEffect(() =>{
 
         const handleSetBajado = ((data) => {
             setCards(data.set_cards)
+            const sess = loadSession();
+            const snap = sess?.snapshot || {};
+            saveSession({ snapshot: { ...snap, last_set_cards: data.set_cards } });
         });
         
         on("set_creado", handleSetBajado);
+        on("set_bajado", handleSetBajado);
+        on("set_jugado", handleSetBajado);
 
         return () => {
             off("set_creado", handleSetBajado);
+            off("set_bajado", handleSetBajado);
+            off("set_jugado", handleSetBajado);
         }
     }, []);
 

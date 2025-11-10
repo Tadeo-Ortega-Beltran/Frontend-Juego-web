@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Api from "../services/Api";
 import { on, off } from "../services/Websocket";
+import { persistScreen, loadSession } from "../services/Session";
 import "./Lobby.css";
 
 const avatars = import.meta.glob("../assets/avatar/*.{png,jpg,jpeg,svg}", { eager: true });
@@ -27,6 +28,8 @@ function Lobby({player, gameId, setScreen, wsId}) {
     const iniciarPartida = (() => {
         try {
             Api.putData(`iniciar_partida/${gameId}`, {});
+            // Pantalla se mantendrá en lobby hasta evento de inicio que la mueve
+            persistScreen("lobby");
             setScreen("lobby");
         } catch (err) {
             console.error("error al iniciar:", err);
@@ -36,6 +39,7 @@ function Lobby({player, gameId, setScreen, wsId}) {
     const abandonarPartida = () => {
         try {
             Api.deleteData(`abandonar_partida/${player.player_id}/${wsId}`, {});
+            persistScreen("homepage");
             setScreen("homepage");
         } catch (err) {
             console.error("error al abandonar", err);
@@ -44,6 +48,11 @@ function Lobby({player, gameId, setScreen, wsId}) {
 
     useEffect(() => {
         // setPlayers([player]);
+        // Validar que la sesión pertenezca a esta pestaña (isolation per-tab)
+        const sess = loadSession();
+        if (sess?.gameId !== gameId || sess?.playerId !== player?.player_id) {
+            // No forzar nada, pero evitar reusar datos de otra pestaña
+        }
         getGame();
 
         const handleJugadorSeUnio = ((data) => {
@@ -56,7 +65,7 @@ function Lobby({player, gameId, setScreen, wsId}) {
         });
 
         const handleIniciar = ((data) => {
-            // console.log("iniciarrrr");
+            persistScreen("interfaz_partida");
             setScreen("interfaz_partida");
         });
 
