@@ -82,6 +82,7 @@ describe("PanelJugador", () => {
         onEndTurn={() => {}}
         onJugarCarta={() => {}}
         setPrimerTurno={setPrimerTurno}
+        detectiveSetsByPlayer={{}}
       />,
     );
 
@@ -118,6 +119,7 @@ describe("PanelJugador", () => {
         setDescarteCompleto={setDescarteCompleto}
         onEndTurn={() => {}}
         onJugarCarta={() => {}}
+        detectiveSetsByPlayer={{}}
       />,
     );
 
@@ -144,6 +146,7 @@ describe("PanelJugador", () => {
         onEndTurn={() => {}}
         onJugarCarta={() => {}}
         setPrimerTurno={setPrimerTurno}
+        detectiveSetsByPlayer={{}}
       />,
     );
 
@@ -176,6 +179,7 @@ describe("PanelJugador", () => {
           onEndTurn={() => {}}
           onJugarCarta={() => {}}
           setPrimerTurno={() => {}}
+          detectiveSetsByPlayer={{}}
         />
       );
     }
@@ -215,6 +219,7 @@ describe("PanelJugador", () => {
           onJugarCarta={() => {}}
           descarteCompleto={descarteCompleto}
           setDescarteCompleto={setDescarteCompleto}
+          detectiveSetsByPlayer={{}}
         />
       );
     }
@@ -274,6 +279,7 @@ describe("PanelJugador", () => {
           onEndTurn={() => {}}
           onJugarCarta={() => {}}
           setPrimerTurno={() => {}}
+          detectiveSetsByPlayer={{}}
         />
       );
     }

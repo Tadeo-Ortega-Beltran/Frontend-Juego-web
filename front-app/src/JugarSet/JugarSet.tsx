@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
+import type { DetectiveSetInfo } from "../interfaz_partida/InterfazPartida";
 import "./JugarSet.css";
 import Api from "../services/Api";
+import type { Card } from "../interfaz_partida/InterfazPartida";
 
 const setRules: Record<string, number> = {
   "7": 3,  // Poirot
@@ -63,15 +65,72 @@ function validarSet(selected: string[]): boolean {
   return cantidad + harley === requeridas;
 }
 
+function validarDetective(
+  selected: string[],
+  detectiveSetsByPlayer: Record<number, DetectiveSetInfo[]>,
+  myPlayerID: number
+): boolean {
+  if (selected.length !== 1) return false;
+  const c_ID = selected[0];
+  const sets = detectiveSetsByPlayer[myPlayerID] ?? [];
 
+  // Si es un detective normal [7, 13]
+  if (/^(7|8|9|10|11|12|13)$/.test(c_ID)) {
+    // Caso especial: c_ID es 12 y hay sets con 13, o c_ID es 13 y hay sets con 12
+    if (c_ID === "12" && sets.some(set => set.images.includes("13"))) return true;
+    if (c_ID === "13" && sets.some(set => set.images.includes("12"))) return true;
+    // Caso normal
+    return sets.some(set => set.images.includes(c_ID));
+  }
 
-function JugarSet ({selectedDescription, selectedCards, setSelectedCards, setMyCards,
-                    setSelectedDescription, myPlayerID, gameId, setDescarteCompleto, enDesgracia }) {
-    const [isValid, setIsValid] = useState(false);
+  // Si es Harley (14)
+  if (c_ID === "14") {
+    return false; //sets.length > 0;
+  }
+
+  // Si es Ariadne Oliver (15)
+  if (c_ID === "15") {
+    return Object.entries(detectiveSetsByPlayer).some(
+      ([pid, sets]) => Number(pid) !== myPlayerID && sets.length > 0
+    );
+  }
+
+  return false;
+}
+
+function JugarSet({
+  selectedDescription,
+  selectedCards,
+  setSelectedCards,
+  setMyCards,
+  setSelectedDescription,
+  myPlayerID,
+  gameId,
+  setDescarteCompleto,
+  detectiveSetsByPlayer,
+  enDesgracia,
+}: {
+  selectedDescription: string[];
+  selectedCards: number[];
+  setSelectedCards: React.Dispatch<React.SetStateAction<number[]>>;
+  setMyCards: React.Dispatch<React.SetStateAction<Card[]>>;
+  setSelectedDescription: React.Dispatch<React.SetStateAction<string[]>>;
+  myPlayerID: number;
+  gameId: number;
+  setDescarteCompleto: React.Dispatch<React.SetStateAction<boolean>>;
+  detectiveSetsByPlayer: Record<number, DetectiveSetInfo[]>; // <-- nuevo tipo
+  enDesgracia: boolean;
+}) {
+    
+  const [isValid, setIsValid] = useState(false);
+  const [isValidAddDetective, setIsValidAddDetective] = useState(false);
 
     useEffect(() => {
         setIsValid(validarSet(selectedDescription));
-    }, [selectedDescription]);
+        setIsValidAddDetective(
+      validarDetective(selectedDescription, detectiveSetsByPlayer, myPlayerID)
+    );
+    }, [selectedDescription, detectiveSetsByPlayer, myPlayerID]);
 
     const handleJugarSet = () => {
       try {
@@ -93,10 +152,34 @@ function JugarSet ({selectedDescription, selectedCards, setSelectedCards, setMyC
       }
     }
 
+    const handleAddDetective = () => {
+      try {
+          const request = {
+            player_id: myPlayerID,
+            game_id: gameId,
+            card_ids: selectedCards,
+          }
+          const data = Api.putData("jugar_carta", request );
+          setSelectedCards([]);
+          setSelectedDescription([]);
+          setDescarteCompleto(true);
+
+          // Elimina las cartas descartadas de la mano local
+          setMyCards(prev => prev.filter(c => !selectedCards.includes(c.card_id)));
+
+        } catch (err) {
+          console.log("error al jugar set: ", err);
+        }
+    };
+
     return(
         <button className="JugarSet_btn" disabled={!isValid || enDesgracia} onClick={handleJugarSet}>
           Jugar Set
-        </button>       
+        </button>
+        <button className="JugarSet_btn" disabled={!isValidAddDetective} onClick={handleAddDetective}>
+          Añadir Detective
+        </button>
+      </>
     );
 };
 

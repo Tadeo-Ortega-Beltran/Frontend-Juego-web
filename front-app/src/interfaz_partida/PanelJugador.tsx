@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { on, off } from "../services/Websocket";
 import type { Card } from "./InterfazPartida";
+import type { DetectiveSetInfo } from "./InterfazPartida";
 import "./PanelJugador.css";
 import Api from "../services/Api";
 import JugarSet from "../JugarSet/JugarSet";
@@ -8,6 +9,7 @@ import JugarSet from "../JugarSet/JugarSet";
 function PanelJugador({
   gameId,
   myPlayerID,
+  detectiveSetsByPlayer,
   miTurno,
   setMiTurno,
   setPrimerTurno,
@@ -21,6 +23,7 @@ function PanelJugador({
 }: {
   gameId: number;
   myPlayerID: number;
+  detectiveSetsByPlayer: Record<number, DetectiveSetInfo[]>;
   miTurno: boolean;
   setMiTurno: React.Dispatch<React.SetStateAction<boolean>>;
   setPrimerTurno: React.Dispatch<React.SetStateAction<number | null>>;
@@ -200,6 +203,7 @@ function PanelJugador({
                 gameId={gameId}
                 setDescarteCompleto={setDescarteCompleto}
                 enDesgracia={enDesgracia}
+                detectiveSetsByPlayer={detectiveSetsByPlayer}
               />
             }
           </div>
