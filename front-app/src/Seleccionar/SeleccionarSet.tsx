@@ -2,12 +2,16 @@ import { useState, useEffect } from "react";
 import { on, off } from "../services/Websocket";
 import "./SeleccionarSet.css";
 import Api from "../services/Api";
+import NotSoFast from "../NotSoFastComponent/NotSoFast";
 
-function SeleccionarSet ({myPlayerID, players, setDescarteCompleto}) {
+function SeleccionarSet ({myPlayerID, players, setDescarteCompleto, myCards}) {
   const [elegirSet, setElegirSet] = useState(false);
   const [sets, setSets] = useState([]);
   const [gameId, setGameId] = useState(0);
   const [cardId, setCardId] = useState(0);
+  const [eventType, setEventType] = useState("");
+  const [actorPlayer, setActorPlayer] = useState(null);
+  const [actorId, setActorId] = useState(0);
 
   const elegirSetClick = (playerId, setId) => {
     try {
@@ -15,8 +19,10 @@ function SeleccionarSet ({myPlayerID, players, setDescarteCompleto}) {
         player_id: myPlayerID,
         game_id: gameId,
         set_id: setId,
+        event_type: eventType,
         card_id: cardId
       }
+      console.log("Request a endpoint:", request); // <-- LOG para debug
       const data = Api.putData("elegir_set_evento", request);
       setDescarteCompleto(true);
       setElegirSet(false);
@@ -27,21 +33,66 @@ function SeleccionarSet ({myPlayerID, players, setDescarteCompleto}) {
 
   useEffect(() => {
     const handleElegirSet = (data) => {
+      setActorId(data.actor_player_id);
+      setCardId(data.card_id);
+      setGameId(data.game_id);
+      console.log("WS elegir_set payload:", data); // <-- LOG para debug
+      // Normaliza event_type para comparar
+      const normalizedEventType = (data.event_type || "").replace(/\s+/g, "_").toLowerCase();
+      if (normalizedEventType !== "another_victim") return;
       if(myPlayerID === data.actor_player_id){
         setSets(data.sets);
         setGameId(data.game_id);
         setCardId(data.card_id);
+        setEventType(data.event_type);
         setElegirSet(true);
+      } else {
+        setSets(data.sets);
+        setActorPlayer(
+            players.find((p) => p.player_id === data.actor_player_id) || null
+        );
       }
+    }
+    const handleQuitarEspectador = (data) => {
+      setActorPlayer(null);
+      setElegirSet(false);
     }
 
     on("elegir_set", handleElegirSet);
+    on("elegir_jugador_set", handleQuitarEspectador);
+    on("elegir_secreto_set", handleQuitarEspectador);
+    on("not_so_fast_jugada", handleQuitarEspectador);
+
     return () => {
       off("elegir_set", handleElegirSet);
+      off("elegir_jugador_set", handleQuitarEspectador);
+      off("elegir_secreto_set", handleQuitarEspectador);
     }
-  })
+  }, [players, myPlayerID]);
 
-  if(!elegirSet) return;
+  if(!elegirSet && actorPlayer === null) return null;
+
+  if (actorPlayer !== null) {
+    if(sets.length === 0) return null;
+        return (
+        <div className="overlay">
+            <div className="seleccionarSet_espectador">
+              <p> Se jugo Another Victim </p>
+              <h2>{actorPlayer.player_name} está seleccionando un Set</h2>
+              <div className="jugadorCard">
+                  <img
+                  src={actorPlayer.player_avatar}
+                  alt={actorPlayer.player_name}
+                  className="jugadorAvatar"
+                  />
+                  <p className="jugadorNombre">{actorPlayer.player_name}</p>
+              </div>
+              <NotSoFast myCards={myCards} myPlayerId={myPlayerID} gameId={gameId} effect_type={"event"}
+                         setId={0} actor_player_id={actorId} event_card_id={cardId}/>
+            </div>
+        </div>
+        );
+  } 
 
   return (
     <div className="overlay">

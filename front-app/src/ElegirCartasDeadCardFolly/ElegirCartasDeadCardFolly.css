@@ -1,0 +1,65 @@
+/* 1. Estilo del Overlay (copiado de .modal-overlay) */
+.modal-dcf-overlay {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.75);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    position: fixed;
+}
+
+/* 2. Estilo del Contenido (copiado de .modal-content) */
+.modal-dcf-content {
+    color: #333;
+    padding: 25px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    max-width: 90%;
+    width: 700px;
+    background-color: #fdfdfd;
+    
+    /* Añadidos para modals con mucho contenido */
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+/* 3. Estilo del Título (copiado de .modal-content h2) */
+.modal-dcf-content h2 {
+    margin-top: 0;
+    color: #c42c2c; /* El color rojo de LITA */
+}
+
+/* 4. Estilo del Contenedor de Cartas (copiado de .cartas-container) */
+.modal-dcf-cartas {
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+    margin-top: 20px;
+    display: flex;
+}
+
+/* 5. Estilo de la Carta (fusión de .carta-seleccionable y .carta-seleccionable img) */
+.modal-dcf-carta-img {
+    /* De .carta-seleccionable img */
+    max-width: 120px; 
+    display: block;
+    height: auto;
+    
+    /* De .carta-seleccionable */
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.2s ease-out, border-color 0.2s ease-out;
+    border: 3px solid #ccc;
+    box-sizing: border-box; /* Añadido para que el borde no sume tamaño */
+}
+
+/* 6. Estilo del Hover (copiado de .carta-seleccionable:hover) */
+.modal-dcf-carta-img:hover {
+    transform: scale(1.05);
+    border-color: #c42c2c;
+}

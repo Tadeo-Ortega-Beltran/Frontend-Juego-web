@@ -61,6 +61,7 @@ describe('SeleccionarJugadorEvento', () => {
         myPlayerID={myPlayerID}
         players={mockPlayers}
         gameId={mockGameId}
+        myCards={[]}
       />
     );
     expect(screen.queryByText('Seleccionar Jugador')).not.toBeInTheDocument();
@@ -72,6 +73,7 @@ describe('SeleccionarJugadorEvento', () => {
         myPlayerID={myPlayerID}
         players={mockPlayers}
         gameId={mockGameId}
+        myCards={[]}
       />
     );
     simularEvento({ actor_player_id: myPlayerID });
@@ -87,6 +89,7 @@ describe('SeleccionarJugadorEvento', () => {
         myPlayerID={myPlayerID}
         players={mockPlayers}
         gameId={mockGameId}
+        myCards={[]}
       />
     );
     
@@ -109,6 +112,7 @@ describe('SeleccionarJugadorEvento', () => {
         myPlayerID={myPlayerID}
         players={mockPlayers}
         gameId={mockGameId}
+        myCards={[]}
       />
     );
     
@@ -143,7 +147,9 @@ describe('SeleccionarJugadorEvento', () => {
         myPlayerID={myPlayerID}
         players={mockPlayers}
         gameId={mockGameId}
+        myCards={[]}
       />
+      
     );
     
     // Primero simular evento regular
@@ -182,6 +188,7 @@ describe('SeleccionarJugadorEvento', () => {
         myPlayerID={myPlayerID}
         players={mockPlayers}
         gameId={mockGameId}
+        myCards={[]}
       />
     );
     simularEvento({ actor_player_id: 999 });
@@ -194,6 +201,7 @@ describe('SeleccionarJugadorEvento', () => {
         myPlayerID={myPlayerID}
         players={mockPlayers}
         gameId={mockGameId}
+        myCards={[]}
       />
     );
     simularEvento({ actor_player_id: myPlayerID });
@@ -219,6 +227,7 @@ describe('SeleccionarJugadorEvento', () => {
         myPlayerID={myPlayerID}
         players={mockPlayers}
         gameId={mockGameId}
+        myCards={[]}
       />
     );
     
@@ -254,9 +263,57 @@ describe('SeleccionarJugadorEvento', () => {
         myPlayerID={myPlayerID}
         players={mockPlayers}
         gameId={mockGameId}
+        myCards={[]}
       />
     );
     unmount();
     expect(off).toHaveBeenCalledWith('elegir_jugador_evento', expect.any(Function));
   });
+
+  test('debería renderizar la pantalla de espectador cuando otro jugador está eligiendo', async () => {
+    render(
+      <SeleccionarJugadorEvento 
+        myPlayerID={myPlayerID}
+        players={mockPlayers}
+        gameId={mockGameId}
+        myCards={[]}
+      />
+    );
+
+    // Simulamos evento donde el actor es otro jugador
+    simularEvento({
+      actor_player_id: 102,
+      event_name: 'some_event_name',
+    });
+
+    // Verificamos que se muestra la pantalla de espectador
+    expect(await screen.findByText('Oponente 1 está seleccionando un jugador')).toBeInTheDocument();
+    expect(screen.getByAltText('Oponente 1')).toHaveAttribute('src', '/avatar2.png');
+    expect(screen.queryByText('Seleccionar Jugador')).not.toBeInTheDocument();
+  });
+
+  test('debería mostrar el mensaje "Cards off the table" y NO mostrar NotSoFast', async () => {
+    render(
+      <SeleccionarJugadorEvento 
+        myPlayerID={myPlayerID}
+        players={mockPlayers}
+        gameId={mockGameId}
+        myCards={[]}
+      />
+    );
+
+    // Simulamos evento "Cards off the table" para otro jugador
+    simularEvento({
+      actor_player_id: 102,
+      event_name: 'Cards off the table',
+    });
+
+    // Esperamos que aparezca el mensaje correcto
+    expect(await screen.findByText('Se jugo Cards off the table')).toBeInTheDocument();
+    expect(screen.getByText('Oponente 1 está seleccionando un jugador')).toBeInTheDocument();
+
+    // Aseguramos que NO se renderiza NotSoFast
+    expect(screen.queryByText('NotSoFast')).not.toBeInTheDocument();
+  });
+
 });

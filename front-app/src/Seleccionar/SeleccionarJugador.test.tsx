@@ -25,6 +25,10 @@ vi.mock("../services/Api", () => ({
   },
 }));
 
+vi.mock("../NotSoFastComponent/NotSoFast", () => ({
+  default: () => <div>Mocked NotSoFast</div>,
+}));
+
 describe("SeleccionarJugador", () => {
   const myPlayerID = 1;
   const players = [
@@ -112,6 +116,48 @@ describe("SeleccionarJugador", () => {
       game_id: 99,
       set_id: 7,
       target_player_id: 2, // Ana
+    });
+  });
+
+  it("muestra el mensaje de espectador cuando otro jugador está eligiendo", async () => {
+    render(<SeleccionarJugador myPlayerID={myPlayerID} players={players} />);
+
+    act(() => {
+      handlers["elegir_jugador_set"].forEach((h) =>
+        h({
+          actor_player_id: 2,
+          set_id: 10,
+          game_id: 50,
+        })
+      );
+    });
+
+    expect(await screen.findByText("Ana está seleccionando un jugador")).toBeInTheDocument();
+    expect(screen.getByAltText("Ana")).toBeInTheDocument();
+    expect(screen.getByText("Ana")).toBeInTheDocument();
+  });
+
+  it("quita el mensaje de espectador cuando llega el evento elegir_secreto_set", async () => {
+    render(<SeleccionarJugador myPlayerID={myPlayerID} players={players} />);
+
+    act(() => {
+      handlers["elegir_jugador_set"].forEach((h) =>
+        h({
+          actor_player_id: 3,
+          set_id: 22,
+          game_id: 11,
+        })
+      );
+    });
+
+    expect(await screen.findByText("Luis está seleccionando un jugador")).toBeInTheDocument();
+
+    act(() => {
+      handlers["elegir_secreto_set"].forEach((h) => h());
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByText("Luis está seleccionando un jugador")).toBeNull();
     });
   });
 });

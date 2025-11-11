@@ -1,0 +1,52 @@
+@keyframes popup-appear {
+  0% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.NSFnotification {
+  background: #681818;
+  border-radius: 15px;
+  padding: 30px 40px;
+  text-align: center;
+  width: 25vw;
+  height: 30vh;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  animation: popup-appear 0.3s ease-out forwards;
+  display: flex; 
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2vh;
+}
+
+.nsf_avatar_player {
+  width: 10vh;
+  height: 10vh;
+  border-radius: 50%;
+}
+
+.btn_cerrar_nsf {
+  width: 10vw;
+}

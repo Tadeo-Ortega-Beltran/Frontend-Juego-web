@@ -3,6 +3,11 @@ import SeleccionarSet from "./SeleccionarSet";
 import { vi, describe, it, beforeEach, expect } from "vitest";
 import * as Websocket from "../services/Websocket";
 import * as Api from "../services/Api";
+import NotSoFast from "../NotSoFastComponent/NotSoFast";
+
+vi.mock("../NotSoFastComponent/NotSoFast", () => ({
+  default: () => <div>Mocked NotSoFast</div>,
+}));
 
 // --- Mock de los módulos externos ---
 vi.mock("../services/Websocket", () => ({
@@ -16,6 +21,10 @@ vi.mock("../services/Api", () => ({
   },
 }));
 
+vi.mock("../NotSoFastComponent/NotSoFast", () => ({
+  default: () => <div>Mocked NotSoFast</div>,
+}));
+
 describe("SeleccionarSet", () => {
   const mockSetDescarteCompleto = vi.fn();
   const mockPlayers = [
@@ -24,7 +33,8 @@ describe("SeleccionarSet", () => {
   ];
 
   const mockedWebsocket = vi.mocked(Websocket, true);
-  const mockedApi = (Api.default as { putData: ReturnType<typeof vi.fn> });
+  const mockedApi = Api.default;
+  const mockMyCards = []
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -36,6 +46,7 @@ describe("SeleccionarSet", () => {
         myPlayerID={1}
         players={mockPlayers}
         setDescarteCompleto={mockSetDescarteCompleto}
+        myCards={mockMyCards}
       />
     );
 
@@ -49,6 +60,7 @@ describe("SeleccionarSet", () => {
         sets: [],
         game_id: 99,
         card_id: 123,
+        event_type: "another_victim",
       });
     });
 
@@ -78,6 +90,7 @@ describe("SeleccionarSet", () => {
         myPlayerID={1}
         players={mockPlayers}
         setDescarteCompleto={mockSetDescarteCompleto}
+        myCards={mockMyCards}
       />
     );
 
@@ -90,6 +103,7 @@ describe("SeleccionarSet", () => {
         sets,
         game_id: 99,
         card_id: 123,
+        event_type: "Another Victim",
       });
     });
 
@@ -106,13 +120,97 @@ describe("SeleccionarSet", () => {
 
     // Verificamos que Api.putData fue llamado correctamente
     expect(mockedApi.putData).toHaveBeenCalledTimes(1);
-    expect(mockedApi.putData).toHaveBeenCalledWith("elegir_set_evento", {
-      player_id: 1,
-      game_id: 99,
-      set_id: 10,
-      card_id: 123,
-    });
+    expect(mockedApi.putData).toHaveBeenCalledWith(
+      "elegir_set_evento",
+      expect.objectContaining({
+        player_id: 1,
+        game_id: 99,
+        set_id: 10,
+        event_type: "Another Victim",
+        card_id: 123,
+      })
+    );
 
     expect(mockSetDescarteCompleto).toHaveBeenCalledWith(true);
   });
+
+  // Muestra superposición de espectador cuando otro jugador está eligiendo un set
+  it("muestra el mensaje de espectador cuando otro jugador está eligiendo un set", async () => {
+    render(
+      <SeleccionarSet
+        myPlayerID={1}
+        players={mockPlayers}
+        setDescarteCompleto={mockSetDescarteCompleto}
+        myCards={mockMyCards}
+      />
+    );
+
+    const handleElegirSet = mockedWebsocket.on.mock.calls[0][1];
+
+    await act(async () => {
+      handleElegirSet({
+        actor_player_id: 2, // Otro jugador
+        sets: [
+          {
+            set_id: 10,
+            owner_player_id: 2,
+            cards: [{ card_id: 100, description: "Carta1" }],
+          },
+        ],
+        game_id: 99,
+        card_id: 123,
+        event_type: "Another Victim",
+      });
+    });
+
+    expect(await screen.findByText(/Jugador 2 está seleccionando un Set/i)).toBeInTheDocument();
+    expect(screen.getByAltText("Jugador 2")).toBeInTheDocument();
+    expect(screen.getByText(/Se jugo Another Victim/i)).toBeInTheDocument();
+  });
+
+  // Quita superposición de espectador al recibir evento de otro tipo
+  it("quita la superposición de espectador al recibir evento elegir_jugador_set o elegir_secreto_set", async () => {
+    render(
+      <SeleccionarSet
+        myPlayerID={1}
+        players={mockPlayers}
+        setDescarteCompleto={mockSetDescarteCompleto}
+        myCards={mockMyCards}
+      />
+    );
+
+    const handleElegirSet = mockedWebsocket.on.mock.calls[0][1];
+
+    // Primero Ana está eligiendo
+    await act(async () => {
+      handleElegirSet({
+        actor_player_id: 2,
+        sets: [
+          {
+            set_id: 10,
+            owner_player_id: 2,
+            cards: [{ card_id: 100, description: "Carta1" }],
+          },
+        ],
+        game_id: 99,
+        card_id: 123,
+        event_type: "Another Victim",
+      });
+    });
+
+    expect(screen.getByText(/Jugador 2 está seleccionando un Set/i)).toBeInTheDocument();
+
+    // Simular evento para quitar
+    const handleQuitar = mockedWebsocket.on.mock.calls.find(
+      ([event]) => event === "elegir_jugador_set"
+    )?.[1] as undefined | ((payload?: any) => void);
+
+    await act(async () => {
+      handleQuitar?.({});
+    });
+
+    // La superposición debería desaparecer
+    expect(screen.queryByText(/Jugador 2 está seleccionando un Set/i)).toBeNull();
+  });
+
 });
